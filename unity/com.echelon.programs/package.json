@@ -1,0 +1,23 @@
+{
+  "name": "com.echelon.programs",
+  "version": "0.1.0",
+  "displayName": "Echelon Treadmill Programs",
+  "description": "Fixed treadmill speed and incline programs for Echelon Worlds and Unity clients.",
+  "unity": "2021.3",
+  "author": {
+    "name": "Echelon"
+  },
+  "samples": [
+    {
+      "displayName": "Basic Program Reader",
+      "description": "Reads a built-in treadmill profile and logs its minute targets.",
+      "path": "Samples~/BasicProgramReader"
+    }
+  ],
+  "keywords": [
+    "echelon",
+    "treadmill",
+    "workout",
+    "programs"
+  ]
+}

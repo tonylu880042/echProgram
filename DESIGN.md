@@ -17,7 +17,8 @@ space around the current workout state.
   feedback; it never competes with the workout.
 - Material: thin structural rules, matte charcoal surfaces, compact telemetry
   labels, and restrained 2–6dp corner radii. This is hardware software, not a
-  wellness scrapbook.
+  wellness scrapbook. The running workout is the exception: it is built from
+  opaque solid blocks with no outlines (see Buttons and controls).
 
 The customer’s goal is always the first readable noun. Use the four hero
 promises from the concept: **FAT BURN**, **GLUTE BLAST**, **VERTICAL**, and
@@ -97,7 +98,11 @@ cyan edge; inactive tiles stay carbon-neutral.
 
 Primary action is a solid Echelon Cyan rectangle with 4dp radius, steel text,
 and a tactile `graphicsLayer { translationY = 1.dp.toPx() }` press state.
-Secondary actions are carbon surfaces with structural lines. Focus uses a 2dp
+Secondary actions are carbon surfaces with structural lines. During a running
+workout there are no outlines, dashed lines, or gradients: every card, ladder
+row, tile, chart bar, tag, and button is an opaque solid block, and state is
+shown by changing the block's fill plus a text label (`NOW`, `NEXT`, `RESUME`).
+The fill table lives in `docs/LIVE_WORKOUT_V2.md` §3.1. Focus uses a 2dp
 cyan outline with 2dp offset. Every touch target is at least 44×44dp; during a
 running workout every control is at least 64×64dp and the action bar is 96dp
 tall.

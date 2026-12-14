@@ -62,6 +62,8 @@ Implement Screens 4, 5, and 6:
 - explicit personalized mode after a manual speed/incline override;
 - no unsafe command is sent outside the device capability contract.
 
+The live layout, states, and increments A–D follow `docs/LIVE_WORKOUT_V2.md`.
+
 Acceptance: deterministic session-state tests cover countdown, pause/resume,
 override, and device-limit rejection; Compose tests cover primary controls;
 landscape layout keeps the stop/end action visible.

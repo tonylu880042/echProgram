@@ -1,0 +1,212 @@
+# 運動中畫面 v2 規格（Live Workout v2）
+
+狀態：**草案，待 Sol review**。對應 `docs/PLAN.md` Gate 3 的 Screen 4（運動中）與
+Screen 5（換段倒數），另加暫停狀態。Screen 6（個人化／手動覆寫）不在本規格範圍。
+
+## 1. 為什麼要改
+
+現行運動中畫面（`LiveWorkoutActiveContent`）的問題：
+
+- 強度規劃看不到：畫面只列出目前區塊名稱與目標數字，沒有整段課程的強度曲線。
+- 數值太小、中間大片空白，跑步中一眼讀不到「現在該多用力、多久後要換」。
+- 按鈕偏小，跑步中不好按。
+- 換段只有一個 `COUNTDOWN` 數字，沒有事前提醒與前後對比。
+
+v2 的原則：**強度規劃放在最顯眼的位置**，大數字、大按鈕，換段前明確預告。
+
+## 2. 參考稿
+
+- Stitch 專案：「Echelon Console — Live Workout Intensity Guidance」
+  （ID `13905888289625919214`，私人專案）。
+- 參考圖（1280×800）：
+  - [1-running.png](live-workout-v2/1-running.png)：運動中
+  - [2-change-countdown.png](live-workout-v2/2-change-countdown.png)：換段前倒數
+  - [3-paused.png](live-workout-v2/3-paused.png)：暫停
+- 參考稿是方向，不是像素規格。**本文件與參考圖衝突時，以本文件為準**
+  （差異列在第 9 節）。
+
+## 3. 版面（1280×800dp 橫向，density 160）
+
+運動中為**全螢幕模式**：不顯示左側導覽列，避免跑步中誤觸切頁。
+
+```text
+┌──────────────────────────── 標頭 48dp ─────────────────────────────┐
+├──────────┬──────────────────────────────────────────┬──────────┤
+│ 坡度階梯 │ 強度規劃（最大元素，約 340dp 高）          │ 速度階梯 │
+│ 200dp    ├──────────────────────────────────────────┤ 200dp    │
+│          │ 倒數／下一段卡片（約 150dp）              │          │
+│          ├──────────────────────────────────────────┤          │
+│          │ 數據列（4 格，約 76dp）                   │          │
+├──────────┴──────────────────────────────────────────┴──────────┤
+│ 動作列 96dp：SKIP SEGMENT │ PAUSE / RESUME │ END                  │
+└──────────────────────────────────────────────────────────────────┘
+```
+
+- 外距 16dp，區塊間距 12dp，沿用 `DESIGN.md` 的 4dp 基準。
+- 寬度小於 1024dp 時：左右階梯收成中欄上方的一列（只顯示目標值與 −／+），
+  強度規劃與動作列不得被擠出畫面；**END 永遠可見，不需捲動**。
+- 顏色沿用 `DESIGN.md`：青色 `#28A8FF` 是唯一互動色；琥珀色 `#FFC857`
+  **只**用在換段倒數；紅色只用在 END。
+
+## 4. 元件
+
+### 4.1 標頭（48dp）
+
+- 置中：`● FAT BURN · SEGMENT 4 OF 9 · PUSH`（課程名、第幾段、區塊名）。
+  暫停時圓點改為鋼灰方塊，尾端改 `PAUSED`。
+- 右側：`PREVIEW ONLY` 晶片（`ProgramPreviewMode` 非真實控制時顯示）與設備狀態
+  （沿用 `EquipmentReadState`，不可用時顯示 `EQUIPMENT UNAVAILABLE`）。
+- 不放關閉（X）按鈕，結束運動只走 END。
+
+### 4.2 強度規劃（最大元素）
+
+- 每個區塊一根柱子：**寬度與時長成正比**（`endSecond - startSecond`），
+  **高度與強度等級成正比**（第 6 節的 `EffortLevel`，1–5）。
+- 左側格線與刻度：`EASY`、`MODERATE`、`HARD`、`VERY HARD`、`MAX`。
+- 柱子下方：區塊名稱，以及 `速度 · 坡度`，例如 `4.5 · 3%`。
+- 狀態樣式：
+
+  | 區塊 | 樣式 |
+  |---|---|
+  | 已完成 | 青色 40% 填滿 |
+  | 目前 | 青色實心，白色播放線依區塊內進度移動，上方 `NOW` 標籤，整欄淡青色底 |
+  | 下一段（一般） | 鋼灰虛線外框，`NEXT` 標籤 |
+  | 下一段（倒數中） | 琥珀色虛線外框，`NEXT 0:08` 標籤 |
+  | 未來 | `#253842` 外框，不填色 |
+
+- 標題列：`INTENSITY PLAN · EFFORT 4/5 VERY HARD — Only a few words at a time.`
+  右側 `30 MIN TOTAL`。強度說明文字見第 6 節。
+- 課程沒有強度等級資料時：柱子等高，標題列不顯示 EFFORT。不得自行推算假的強度。
+
+### 4.3 倒數／下一段卡片
+
+- **運動中**：左邊 `TIME LEFT IN PUSH` + 剩餘時間（約 96sp 等寬數字）+ 區塊提示語；
+  右邊 `NEXT · CLIMB  3.2 MPH ↓ / 10.0 % ↑  in 01:32`。
+- 區塊提示語取自課程規格的 UI coaching，例如 FAT BURN 的 PUSH 是
+  `CONTROLLED PUSH`（`docs/programs/01_fat_burn.txt` 第三節）。
+- **最後一段**：右邊改為 `FINAL SEGMENT · finish in 03:12`，不顯示 NEXT。
+
+### 4.4 速度／坡度階梯（左右 200dp）
+
+- 頂部：大字目標值（`4.5 MPH`、`3.0 %`）。有 telemetry 時，下方小字 `ACTUAL 3.9`。
+  坡度的 telemetry 是機台等級（`EquipmentInclineLevel`），換算成百分比的規則
+  尚未核准，**核准前不顯示坡度實際值**。
+- 中段：5 列，每列高 64dp。內容是「這個課程用到的目標值」由小到大排列，
+  取一個包含目前值與下一段值的 5 列視窗。
+  例如 FAT BURN 的坡度值為 1、2、3、5、8、10、12；目前 3、下一段 10 時，顯示 3、5、8、10、12。
+- 列的標籤：`NOW`（青色實心）、`NEXT`（倒數中琥珀外框）、`RESUME`（暫停時青色外框）。
+- 底部：64×64dp 的 − 與 +，兩者間距至少 8dp。
+- **目前（Gate 3B 前）階梯與 −／+ 只做顯示，不可點**：呈 40% 透明，
+  並以小字 `SET ON TREADMILL` 提示使用者在機台上手動調整。
+  接通控制前不得做出「點了會改機台」的外觀或回饋。
+
+### 4.5 數據列（4 格）
+
+| 欄位 | 來源 | 無資料時 |
+|---|---|---|
+| ELAPSED | `LiveWorkoutReadModel.elapsedSeconds` | 一定有 |
+| DISTANCE | `EquipmentTelemetry.distance`（依機台單位） | `--` |
+| PACE | 由 telemetry 實際速度換算（分:秒／mi 或 km） | 速度為空或 0 時 `--` |
+| CALORIES | `EquipmentTelemetry.calories`，標示為估計值 | `--` |
+
+不顯示心率格；Zone 2 等心率課程沿用既有的心率面板，放在數據列位置。
+
+### 4.6 動作列（96dp 高）
+
+| 按鈕 | 寬度 | 行為 |
+|---|---|---|
+| SKIP SEGMENT | 約 22% | **按住 1 秒**才觸發（防誤觸），按住時顯示進度。提案：暖身與緩和不可跳過（比照課程規格第四節 EFFORT ± 的原則） |
+| PAUSE / RESUME | 約 40% | 一次點擊。暫停時變成青色實心的 RESUME，是最醒目的按鈕 |
+| END | 約 38% | 一次點擊（與現行相同）。深紅底 `#5A1F22`、紅字 `#E34B4B`，與 PAUSE 間距 16dp |
+
+## 5. 狀態
+
+| 狀態 | 條件 | 畫面差異 |
+|---|---|---|
+| 運動中 | `Active`、未暫停，且距下一段 > 10 秒或沒有下一段 | 基本版面 |
+| 換段倒數 | `Active`、未暫停、`nextSegment != null` 且 `secondsUntilNextSegment ≤ 10` | 倒數卡片換成琥珀框 `GET READY · CLIMB IN`，大字 `0:08`，前後對比 `SPEED 4.5 → 3.2 MPH ↓`、`INCLINE 3.0 → 10.0 % ↑`，加下一段提示語；階梯的下一段列加琥珀外框與 `NEXT · 0:08`；強度規劃的下一段改琥珀虛線 |
+| 暫停 | `isPaused` | 強度規劃整體降低透明度、播放線凍結並標 `PAUSED`；倒數卡片顯示凍結的 `TIME LEFT IN PUSH 01:32` 與 `WHEN YOU RESUME · PUSH 4.5 MPH / 3.0 %`；RESUME 取代 PAUSE；SKIP 停用 |
+| 結束／完成 | `Stopped`／`Completed` | 沿用現行結束畫面，不在本規格範圍 |
+
+倒數門檻 10 秒為提案值，寫成具名常數，不散落在 UI。
+
+## 6. 需要新增的資料
+
+1. **強度等級 `EffortLevel`（domain）**：1–5 的列舉，掛在每個課程區塊上，
+   由課程目錄明確寫入，不由速度與坡度推算。
+
+   | 等級 | 標籤 | 說明（talk test） |
+   |---|---|---|
+   | 1 | EASY | You can hold a full conversation. |
+   | 2 | MODERATE | You can talk in full sentences. |
+   | 3 | HARD | You can speak in short phrases. |
+   | 4 | VERY HARD | Only a few words at a time. |
+   | 5 | MAX | Hard to speak at all. |
+
+   FAT BURN 提案值（待客戶確認）：Warm Up 1、Climb 3、Climb 3、Push 4、Climb 3、
+   Push 4、Big Climb 5、Finish 4、Cool Down 1。
+
+2. **區塊提示語**：把課程規格中的 UI coaching 文字放進區塊資料。
+
+3. **階梯列**：presentation 層的純函式，輸入課程所有目標值與目前、下一段的值，
+   輸出 5 列視窗。不需要新的 domain 型別。
+
+4. **跳過區塊 `LiveWorkoutAction.SkipSegment`**：需要 session coordinator 支援
+   「立即進入下一段」；「暖身與緩和不可跳過」為提案，待確認。這是獨立的增量（第 8 節 C）。
+
+除此之外，v2 只使用現有的 `LiveWorkoutReadModel` 與 `EquipmentTelemetry`。
+
+## 7. 無障礙
+
+- 所有按鈕至少 64×64dp，動作列 96dp 高；相鄰按鈕間距至少 8dp。
+- 強度規劃整體提供一段語意描述，例如
+  `Segment 4 of 9, Push, effort 4 of 5, 4.5 miles per hour, 3 percent, 1 minute 32 seconds left`。
+  不得只靠顏色區分已完成、目前、下一段，一律搭配 `NOW`／`NEXT` 文字標籤。
+- 進入倒數與換段時，以 polite live region 播報一次，不要每秒播報。
+- 遵守系統動畫比例與 reduced motion：不做持續閃爍或脈動，倒數只換數字。
+- 字級不低於 `DESIGN.md` 的下限；大數字使用等寬數字，避免跳動。
+
+## 8. 實作切分（每個增量都走 RED → GREEN → REFACTOR）
+
+- **A. 強度等級資料**：domain `EffortLevel`、課程目錄寫入 FAT BURN 的值、
+  `LiveWorkoutReadModel` 帶出目前與下一段的等級。domain 與 use case 測試。
+- **B. v2 版面（唯讀）**：運動中、換段倒數、暫停三個狀態；階梯只顯示；
+  不含 SKIP。測試：階梯視窗函式、倒數門檻、Compose 測試（END 一直可見、
+  按鈕尺寸、預覽模式下階梯不可點）。**同時修正 code review 第 6 點**：
+  重新進入運動畫面時，不得先顯示上一場的 `Stopped` 狀態。
+- **C. 跳過區塊**：`SkipSegment` 動作、按住 1 秒、暖身與緩和不可跳過。
+  session 狀態測試。
+- **D. 機台控制（Gate 3B，未核准）**：階梯與 −／+ 真正改變機台速度與坡度。
+  等 ACK、timeout、安全語意核准後才開始。
+
+## 9. 與 Stitch 參考稿的差異
+
+| 參考稿 | 本規格 | 原因 |
+|---|---|---|
+| 階梯列有 FLAT／ROLL／PUSH 等名稱 | 只顯示數值 | 同一數值可能對應多個區塊名稱，命名需產品決定（第 11 節） |
+| 標頭有 X 與時鐘 | 都拿掉 | X 與 END 重複；時鐘不影響運動決策 |
+| 一般狀態下一段用琥珀色 | 一般狀態用鋼灰虛線，只有倒數時用琥珀 | `DESIGN.md`：琥珀只用於提醒 |
+| 暫停卡片顯示暫停時長 `00:42` | 顯示凍結的區塊剩餘時間 | 不需新增暫停計時欄位 |
+| 階梯 −／+ 看起來可點 | 預覽模式下停用並提示 `SET ON TREADMILL` | 機台控制尚未核准 |
+| 提示語由 Stitch 撰寫 | 取自課程規格的 UI coaching | 課程規格是產品文案來源 |
+
+## 10. 驗收條件
+
+- 在 1280×800dp 上，強度規劃是畫面中面積最大的元素；END 在所有狀態都可見。
+- FAT BURN 跑到第 4 段時，強度規劃顯示 9 根柱子，寬度與時長、高度與強度等級一致，
+  第 4 根標示 `NOW`。
+- 距下一段 10 秒內出現 `GET READY` 與前後對比；最後一段不出現。
+- 暫停時 RESUME 是最寬的青色按鈕，階梯標出恢復後的目標。
+- 預覽模式下點階梯與 −／+ 沒有任何效果，也沒有按壓回饋。
+- 沒有 telemetry 時，DISTANCE、PACE、CALORIES 顯示 `--`，不出現假數字。
+- `./gradlew check` 與 `:app:assembleDebug` 通過。
+
+## 11. 未決問題
+
+1. **強度等級由誰定**：FAT BURN 的提案值需要客戶確認；其他 21 個課程也需要各自的值。
+2. **階梯列要不要有名稱**：例如 FLAT／HILL／PEAK。若要，需定義名稱與數值的對應，
+   以及多個區塊共用同一數值時如何命名。
+3. **END 要不要防誤觸**：本規格維持一次點擊（結束軟體上的運動要快），
+   但大按鈕緊鄰 PAUSE，是否改成按住或二次確認需要決定。
+4. **倒數門檻**：10 秒是提案值；速度與坡度變化很大時是否要更早提醒。
+5. **坡度實際值**：機台等級換算百分比的規則核准前，坡度只顯示目標值。

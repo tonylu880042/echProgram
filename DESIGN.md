@@ -81,7 +81,8 @@ console. Minimum body size is 14sp; minimum interactive label size is 12sp.
 The supported console landscape uses a 64dp left rail with line icons, an active
 cyan rule, and a text label visible on the goal library. A narrow Android window
 uses a 44dp+ top bar or a labeled menu; never hide the current location behind
-an unlabeled icon.
+an unlabeled icon. A running workout is full-screen and hides the rail so a
+moving user cannot switch pages by accident (see `docs/LIVE_WORKOUT_V2.md`).
 
 ### Goal and program tiles
 
@@ -97,7 +98,9 @@ cyan edge; inactive tiles stay carbon-neutral.
 Primary action is a solid Echelon Cyan rectangle with 4dp radius, steel text,
 and a tactile `graphicsLayer { translationY = 1.dp.toPx() }` press state.
 Secondary actions are carbon surfaces with structural lines. Focus uses a 2dp
-cyan outline with 2dp offset. Every touch target is at least 44×44dp.
+cyan outline with 2dp offset. Every touch target is at least 44×44dp; during a
+running workout every control is at least 64×64dp and the action bar is 96dp
+tall.
 
 Speed/incline controls show the value first, unit second, and `−`/`+` controls
 as labeled buttons. Do not rely on color alone to show an active state.
@@ -124,8 +127,10 @@ state is unknown.
 - Use a max-width 1440dp console frame with 24–40dp outer padding in the
   supported landscape window.
 - Use Compose grid primitives (`LazyVerticalGrid`/`LazyRow`) for major layout.
-  Landscape library is a 12-column-inspired grid; live workout is a dominant
-  center chart plus a narrow telemetry rail.
+  Landscape library is a 12-column-inspired grid; live workout is a
+  three-column cockpit — incline ladder, a dominant intensity plan with the
+  segment timer, speed ladder — above a full-width action bar
+  (`docs/LIVE_WORKOUT_V2.md`).
 - Every element occupies its own spatial zone. Do not overlap text, charts,
   controls, or decorative images.
 - Use a left-aligned/asymmetric hero with a single dominant goal action. A

@@ -5,6 +5,7 @@ data class ProgramSegmentSummary(
     val duration: DurationMinutes,
     val speed: SpeedTenths,
     val incline: InclineTenths,
+    val effort: EffortLevel? = null,
 )
 
 /**

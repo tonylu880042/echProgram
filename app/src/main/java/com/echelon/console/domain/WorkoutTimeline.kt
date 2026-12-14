@@ -90,6 +90,7 @@ data class WorkoutTimelineSegment(
     val targetSpeed: SpeedTenths,
     val targetIncline: InclineTenths,
     val annotation: WorkoutTimelineAnnotation = WorkoutTimelineAnnotation.Unannotated,
+    val effort: EffortLevel? = null,
 ) {
     val durationSeconds: Int
         get() = endSecond - startSecond
@@ -288,6 +289,7 @@ object WorkoutTimelineCompiler {
                     minOf(profileSegment.incline.value, settings.maxIncline.value),
                 ),
                 annotation = annotatedSegment.annotation,
+                effort = profileSegment.effort,
             )
             previousEndSecond = endSecond
             timelineSegment

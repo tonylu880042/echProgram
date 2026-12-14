@@ -32,6 +32,25 @@ class WorkoutTimelineCompilerTest {
     }
 
     @Test
+    fun `compiled segments keep the profile effort level`() {
+        val detail = detail(
+            duration = 3,
+            profile = listOf(
+                segment("Warm Up", 1, speed = 30, incline = 10).copy(effort = EffortLevel.EASY),
+                segment("Push", 1, speed = 50, incline = 20).copy(effort = EffortLevel.VERY_HARD),
+                segment("Unrated", 1, speed = 30, incline = 10),
+            ),
+        )
+
+        val timeline = assertValid(WorkoutTimelineCompiler.compile(detail, detail.defaultSettings))
+
+        assertEquals(
+            listOf(EffortLevel.EASY, EffortLevel.VERY_HARD, null),
+            timeline.segments.map { it.effort },
+        )
+    }
+
+    @Test
     fun `shorter duration uses cumulative boundary rounding without gaps`() {
         val detail = detail(
             duration = 3,

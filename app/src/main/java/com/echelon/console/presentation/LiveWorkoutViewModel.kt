@@ -175,6 +175,7 @@ class LiveWorkoutViewModel(
                 name = progress.currentSegment.name,
                 annotation = progress.currentSegment.annotation,
                 displayLabel = displayLabel(progress.currentSegment),
+                effort = progress.currentSegment.effort,
             ),
             nextSegment = progress.nextSegment?.let { segment ->
                 LiveWorkoutSegment(
@@ -182,6 +183,7 @@ class LiveWorkoutViewModel(
                     name = segment.name,
                     annotation = segment.annotation,
                     displayLabel = displayLabel(segment),
+                    effort = segment.effort,
                 )
             },
             secondsUntilNextSegment = progress.secondsUntilNextSegment,

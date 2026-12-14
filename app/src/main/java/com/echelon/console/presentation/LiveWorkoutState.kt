@@ -1,5 +1,6 @@
 package com.echelon.console.presentation
 
+import com.echelon.console.domain.EffortLevel
 import com.echelon.console.domain.EquipmentConnection
 import com.echelon.console.domain.EquipmentType
 import com.echelon.console.domain.HeartRateTargetRange
@@ -64,6 +65,7 @@ data class LiveWorkoutSegment(
     val name: String,
     val annotation: WorkoutTimelineAnnotation = WorkoutTimelineAnnotation.Unannotated,
     val displayLabel: String = name,
+    val effort: EffortLevel? = null,
 )
 
 data class LiveWorkoutRunWalkSummary(

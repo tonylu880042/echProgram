@@ -10,6 +10,7 @@ import com.echelon.console.application.usecase.WorkoutSessionStarterResult
 import com.echelon.console.domain.DeviceCapabilities
 import com.echelon.console.domain.DurationLimits
 import com.echelon.console.domain.DurationMinutes
+import com.echelon.console.domain.EffortLevel
 import com.echelon.console.domain.InclineRange
 import com.echelon.console.domain.InclineTenths
 import com.echelon.console.domain.PlanFocus
@@ -117,6 +118,48 @@ class LiveWorkoutViewModelTest {
             LiveWorkoutRunWalkSummary(runMinutes = 1, walkMinutes = 1),
             assertActive(viewModel.state.value).runWalkSummary,
         )
+    }
+
+    @Test
+    fun `read model carries current and next segment effort`() = runTest {
+        val timeline = WorkoutTimeline(
+            programId = ProgramId("FAT_BURN"),
+            totalDurationSeconds = 120,
+            segments = listOf(
+                WorkoutTimelineSegment(
+                    name = "Push",
+                    startSecond = 0,
+                    endSecond = 60,
+                    targetSpeed = SpeedTenths(45),
+                    targetIncline = InclineTenths(30),
+                    effort = EffortLevel.VERY_HARD,
+                ),
+                WorkoutTimelineSegment(
+                    name = "Climb",
+                    startSecond = 60,
+                    endSecond = 120,
+                    targetSpeed = SpeedTenths(32),
+                    targetIncline = InclineTenths(100),
+                    effort = EffortLevel.HARD,
+                ),
+            ),
+        )
+        val running = when (
+            val result = WorkoutSessionStateMachine.start(WorkoutSessionState.NotStarted(timeline))
+        ) {
+            is WorkoutSessionResult.Valid -> result.state as WorkoutSessionState.Running
+            is WorkoutSessionResult.Invalid -> error("Expected valid running state, got $result")
+        }
+        val viewModel = viewModel(
+            controller = FixedStateController(running),
+            tickSource = ManualTickSource(),
+            dispatcher = StandardTestDispatcher(testScheduler),
+        )
+        advanceUntilIdle()
+
+        val active = assertActive(viewModel.state.value)
+        assertEquals(EffortLevel.VERY_HARD, active.currentSegment.effort)
+        assertEquals(EffortLevel.HARD, active.nextSegment?.effort)
     }
 
     @Test

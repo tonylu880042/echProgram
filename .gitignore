@@ -14,3 +14,6 @@ coverage/
 *.log
 .DS_Store
 .vite/
+keystore.properties
+*.jks
+*.keystore

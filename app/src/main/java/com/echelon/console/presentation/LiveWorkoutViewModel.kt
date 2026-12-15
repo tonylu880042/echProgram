@@ -17,6 +17,7 @@ import com.echelon.console.domain.ProgramId
 import com.echelon.console.domain.ProgramPreviewMode
 import com.echelon.console.domain.WorkoutSessionProgress
 import com.echelon.console.domain.WorkoutSessionState
+import com.echelon.console.domain.WorkoutSessionStateMachine
 import com.echelon.console.domain.WorkoutTimeline
 import com.echelon.console.domain.WorkoutTimelineAnnotation
 import com.echelon.console.domain.WorkoutTimelineContext
@@ -78,6 +79,7 @@ class LiveWorkoutViewModel(
     fun onAction(action: LiveWorkoutAction) {
         when (action) {
             LiveWorkoutAction.PauseResume -> pauseOrResume()
+            LiveWorkoutAction.SkipSegment -> apply(controller.skipSegment())
             LiveWorkoutAction.End -> apply(controller.stop())
         }
     }
@@ -147,7 +149,8 @@ class LiveWorkoutViewModel(
         -> LiveWorkoutUiState.NoSession
 
         is WorkoutSessionState.Running -> LiveWorkoutUiState.Active(
-            workout = readModel(state.timeline, state.progress, isPaused = false),
+            workout = readModel(state.timeline, state.progress, isPaused = false)
+                .copy(canSkipSegment = WorkoutSessionStateMachine.canSkipSegment(state)),
         )
         is WorkoutSessionState.Paused -> LiveWorkoutUiState.Active(
             workout = readModel(state.timeline, state.progress, isPaused = true),

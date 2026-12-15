@@ -11,5 +11,7 @@ interface WorkoutSessionController {
 
     fun resume(): WorkoutSessionCommandResult
 
+    fun skipSegment(): WorkoutSessionCommandResult
+
     fun stop(): WorkoutSessionCommandResult
 }

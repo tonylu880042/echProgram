@@ -232,6 +232,27 @@ class LiveWorkoutViewModelTest {
     }
 
     @Test
+    fun `skip action moves a middle segment to the next one and reports skippability`() = runTest {
+        val coordinator = startedCoordinator()
+        val ticks = ManualTickSource()
+        val viewModel = viewModel(coordinator, ticks, StandardTestDispatcher(testScheduler))
+        advanceUntilIdle()
+        assertEquals(false, assertActive(viewModel.state.value).canSkipSegment)
+
+        ticks.emit(130)
+        advanceUntilIdle()
+        assertEquals(true, assertActive(viewModel.state.value).canSkipSegment)
+
+        viewModel.onAction(LiveWorkoutAction.SkipSegment)
+        advanceUntilIdle()
+
+        val skipped = assertActive(viewModel.state.value)
+        assertEquals(240, skipped.elapsedSeconds)
+        assertEquals(LiveWorkoutSegment(2, "Cool Down"), skipped.currentSegment)
+        assertEquals(false, skipped.canSkipSegment)
+    }
+
+    @Test
     fun `pause blocks ticks and resume continues from the paused position`() = runTest {
         val coordinator = startedCoordinator()
         val ticks = ManualTickSource()
@@ -492,6 +513,9 @@ class LiveWorkoutViewModelTest {
             WorkoutSessionCommandResult.Failed(WorkoutSessionCommandFailure.NoSession)
 
         override fun resume(): WorkoutSessionCommandResult =
+            WorkoutSessionCommandResult.Failed(WorkoutSessionCommandFailure.NoSession)
+
+        override fun skipSegment(): WorkoutSessionCommandResult =
             WorkoutSessionCommandResult.Failed(WorkoutSessionCommandFailure.NoSession)
 
         override fun stop(): WorkoutSessionCommandResult =

@@ -60,6 +60,7 @@ data class LiveWorkoutReadModel(
     val zone2Context: LiveZone2HeartRateContext? = null,
     val calorieTargetContext: LiveCalorieTargetContext? = null,
     val plan: List<WorkoutTimelineSegment> = emptyList(),
+    val canSkipSegment: Boolean = false,
 )
 
 data class LiveWorkoutSegment(

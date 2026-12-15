@@ -1,0 +1,102 @@
+package com.echelon.console.presentation
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
+
+/** Skipping must be deliberate while running: it fires only after a continuous hold. */
+internal const val SKIP_HOLD_MILLIS = 1_000
+
+@Composable
+internal fun LiveHoldToSkipButton(
+    enabled: Boolean,
+    onSkip: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val progress = remember { Animatable(0f) }
+    val scope = rememberCoroutineScope()
+    val currentOnSkip by rememberUpdatedState(onSkip)
+    Box(
+        modifier = modifier
+            .fillMaxHeight()
+            .clip(LiveBlockShape)
+            .background(if (enabled) LiveSecondaryFill else CarbonHigh)
+            .semantics {
+                role = Role.Button
+                contentDescription = "Skip segment, hold for one second"
+                if (enabled) {
+                    onLongClick(label = "Skip segment") {
+                        currentOnSkip()
+                        true
+                    }
+                } else {
+                    disabled()
+                }
+            }
+            .pointerInput(enabled) {
+                if (!enabled) return@pointerInput
+                detectTapGestures(
+                    onPress = {
+                        val hold = scope.launch {
+                            progress.snapTo(0f)
+                            progress.animateTo(1f, tween(SKIP_HOLD_MILLIS, easing = LinearEasing))
+                            currentOnSkip()
+                        }
+                        tryAwaitRelease()
+                        hold.cancel()
+                        scope.launch { progress.snapTo(0f) }
+                    },
+                )
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterStart)
+                .fillMaxHeight()
+                .fillMaxWidth(progress.value)
+                .background(LiveDoneFill),
+        )
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = "SKIP SEGMENT",
+                color = if (enabled) PrimaryText else LiveDisabledText,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                fontFamily = FontFamily.Monospace,
+            )
+            Text(
+                text = if (enabled) "HOLD 1S" else "NOT AVAILABLE",
+                color = if (enabled) MutedText else LiveDisabledText,
+                fontSize = 10.sp,
+                fontFamily = FontFamily.Monospace,
+            )
+        }
+    }
+}

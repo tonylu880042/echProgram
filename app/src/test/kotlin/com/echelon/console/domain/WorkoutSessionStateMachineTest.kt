@@ -192,6 +192,48 @@ class WorkoutSessionStateMachineTest {
         )
     }
 
+    @Test
+    fun `skip jumps a middle segment to the next segment start with profile targets`() {
+        val inBuild = assertRunning(WorkoutSessionStateMachine.advance(runningState(), 70))
+        val overridden = assertRunning(
+            WorkoutSessionStateMachine.applyManualOverride(inBuild, SpeedTenths(45), InclineTenths(25)),
+        )
+        assertTrue(WorkoutSessionStateMachine.canSkipSegment(overridden))
+
+        val skipped = assertRunning(WorkoutSessionStateMachine.skipSegment(overridden))
+
+        assertEquals(120, skipped.progress.elapsedSeconds)
+        assertEquals(60, skipped.progress.remainingSeconds)
+        assertEquals("Finish", skipped.progress.currentSegment.name)
+        assertEquals(
+            WorkoutSessionTarget(SpeedTenths(50), InclineTenths(30), WorkoutSessionTargetMode.PROFILE),
+            skipped.progress.target,
+        )
+    }
+
+    @Test
+    fun `warm up and cool down segments cannot be skipped`() {
+        val warmUp = runningState()
+        val coolDown = assertRunning(WorkoutSessionStateMachine.advance(warmUp, 130))
+
+        listOf(warmUp to 0, coolDown to 2).forEach { (state, index) ->
+            assertEquals(false, WorkoutSessionStateMachine.canSkipSegment(state))
+            assertEquals(
+                WorkoutSessionResult.Invalid(WorkoutSessionError.SegmentNotSkippable(index)),
+                WorkoutSessionStateMachine.skipSegment(state),
+            )
+        }
+    }
+
+    @Test
+    fun `skip is rejected while paused`() {
+        val inBuild = assertRunning(WorkoutSessionStateMachine.advance(runningState(), 70))
+        val paused = assertPaused(WorkoutSessionStateMachine.pause(inBuild))
+
+        assertEquals(false, WorkoutSessionStateMachine.canSkipSegment(paused))
+        assertInvalid(WorkoutSessionStateMachine.skipSegment(paused), WorkoutSessionAction.SKIP_SEGMENT)
+    }
+
     private fun timeline(): WorkoutTimeline = WorkoutTimeline(
         programId = ProgramId("TEST"),
         totalDurationSeconds = 180,

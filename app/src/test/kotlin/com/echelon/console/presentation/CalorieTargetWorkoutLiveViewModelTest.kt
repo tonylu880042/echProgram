@@ -410,6 +410,9 @@ class CalorieTargetWorkoutLiveViewModelTest {
         override fun resume(): WorkoutSessionCommandResult =
             transition(WorkoutSessionStateMachine.resume(state))
 
+        override fun skipSegment(): WorkoutSessionCommandResult =
+            transition(WorkoutSessionStateMachine.skipSegment(state))
+
         override fun stop(): WorkoutSessionCommandResult =
             transition(WorkoutSessionStateMachine.stop(state))
 

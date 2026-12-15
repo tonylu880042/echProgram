@@ -8,6 +8,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -18,6 +19,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import com.echelon.console.MainActivity
 import com.echelon.console.data.StaticProgramCatalog
@@ -123,6 +126,47 @@ class LiveWorkoutIntensityScreenTest {
     }
 
     @Test
+    fun `skip segment fires only after a one second hold`() {
+        val actions = mutableListOf<LiveWorkoutAction>()
+        setContent(fatBurnAt(PUSH_RUNNING_SECOND), onAction = actions::add)
+        val skip = composeTestRule.onNodeWithContentDescription(SKIP_LABEL)
+
+        skip.assertIsEnabled().assertHeightIsAtLeast(64.dp)
+        // Waiting for idle would otherwise run the hold animation to its end.
+        composeTestRule.mainClock.autoAdvance = false
+        skip.performTouchInput { down(center) }
+        composeTestRule.mainClock.advanceTimeBy(400)
+        skip.performTouchInput { up() }
+        composeTestRule.waitForIdle()
+        assertEquals(emptyList<LiveWorkoutAction>(), actions)
+
+        skip.performTouchInput { down(center) }
+        composeTestRule.mainClock.advanceTimeBy(1_100)
+        skip.performTouchInput { up() }
+        composeTestRule.waitForIdle()
+        assertEquals(listOf(LiveWorkoutAction.SkipSegment), actions)
+    }
+
+    @Test
+    fun `skip segment offers an accessible long press action`() {
+        val actions = mutableListOf<LiveWorkoutAction>()
+        setContent(fatBurnAt(PUSH_RUNNING_SECOND), onAction = actions::add)
+
+        composeTestRule.onNodeWithContentDescription(SKIP_LABEL).performSemanticsAction(SemanticsActions.OnLongClick)
+
+        assertEquals(listOf(LiveWorkoutAction.SkipSegment), actions)
+    }
+
+    @Test
+    fun `skip segment is disabled on warm up and while paused`() {
+        setContent(fatBurnAt(60))
+        composeTestRule.onNodeWithContentDescription(SKIP_LABEL).assertIsNotEnabled()
+
+        setContent(fatBurnAt(PUSH_RUNNING_SECOND, paused = true))
+        composeTestRule.onNodeWithContentDescription(SKIP_LABEL).assertIsNotEnabled()
+    }
+
+    @Test
     fun `missing telemetry shows dashes instead of numbers`() {
         setContent(fatBurnAt(PUSH_RUNNING_SECOND))
 
@@ -177,6 +221,7 @@ class LiveWorkoutIntensityScreenTest {
             programTitle = "FAT BURN",
             previewMode = ProgramPreviewMode.FIXED_PROFILE_PREVIEW,
             plan = plan,
+            canSkipSegment = !paused && index in 1 until plan.lastIndex,
         )
     }
 
@@ -185,5 +230,6 @@ class LiveWorkoutIntensityScreenTest {
         const val PUSH_END_SECOND = 840
         const val PUSH_RUNNING_SECOND = 748
         const val FAT_BURN_TOTAL_SECONDS = 1_800
+        const val SKIP_LABEL = "Skip segment, hold for one second"
     }
 }

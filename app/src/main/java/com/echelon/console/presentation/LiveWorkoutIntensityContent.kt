@@ -98,7 +98,7 @@ internal fun LiveWorkoutIntensityContent(
                         }
                     }
                 }
-                LiveActionBar(workout.isPaused, onAction)
+                LiveActionBar(workout, onAction)
             }
         }
     }
@@ -422,7 +422,8 @@ private fun RowScope.StatTile(label: String, value: String, unit: String) {
 }
 
 @Composable
-private fun LiveActionBar(isPaused: Boolean, onAction: (LiveWorkoutAction) -> Unit) {
+private fun LiveActionBar(workout: LiveWorkoutReadModel, onAction: (LiveWorkoutAction) -> Unit) {
+    val isPaused = workout.isPaused
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -430,13 +431,18 @@ private fun LiveActionBar(isPaused: Boolean, onAction: (LiveWorkoutAction) -> Un
             .testTag(LIVE_ACTION_BAR_TAG),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        LiveHoldToSkipButton(
+            enabled = workout.canSkipSegment,
+            onSkip = { onAction(LiveWorkoutAction.SkipSegment) },
+            modifier = Modifier.weight(0.22f),
+        )
         LiveBlockButton(
             label = if (isPaused) "RESUME" else "PAUSE",
             description = if (isPaused) "Resume workout" else "Pause workout",
             fill = if (isPaused) Cyan else LiveSecondaryFill,
             textColor = if (isPaused) ConsoleCanvas else PrimaryText,
             onClick = { onAction(LiveWorkoutAction.PauseResume) },
-            modifier = Modifier.weight(0.52f),
+            modifier = Modifier.weight(0.40f),
         )
         LiveBlockButton(
             label = "END",
@@ -444,7 +450,7 @@ private fun LiveActionBar(isPaused: Boolean, onAction: (LiveWorkoutAction) -> Un
             fill = LiveEndFill,
             textColor = LiveWorkoutError,
             onClick = { onAction(LiveWorkoutAction.End) },
-            modifier = Modifier.weight(0.48f),
+            modifier = Modifier.weight(0.38f),
         )
     }
 }

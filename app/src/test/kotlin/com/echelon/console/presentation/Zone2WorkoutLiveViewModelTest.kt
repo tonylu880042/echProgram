@@ -278,6 +278,9 @@ class Zone2WorkoutLiveViewModelTest {
         override fun resume(): WorkoutSessionCommandResult =
             transition(WorkoutSessionStateMachine.resume(state))
 
+        override fun skipSegment(): WorkoutSessionCommandResult =
+            transition(WorkoutSessionStateMachine.skipSegment(state))
+
         override fun stop(): WorkoutSessionCommandResult =
             transition(WorkoutSessionStateMachine.stop(state))
 
@@ -306,6 +309,9 @@ class Zone2WorkoutLiveViewModelTest {
             WorkoutSessionCommandResult.Failed(WorkoutSessionCommandFailure.NoSession)
 
         override fun resume(): WorkoutSessionCommandResult =
+            WorkoutSessionCommandResult.Failed(WorkoutSessionCommandFailure.NoSession)
+
+        override fun skipSegment(): WorkoutSessionCommandResult =
             WorkoutSessionCommandResult.Failed(WorkoutSessionCommandFailure.NoSession)
 
         override fun stop(): WorkoutSessionCommandResult =

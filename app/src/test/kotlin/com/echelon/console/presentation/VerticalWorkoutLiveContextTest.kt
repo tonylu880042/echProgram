@@ -221,6 +221,9 @@ class VerticalWorkoutLiveContextTest {
             override fun resume(): WorkoutSessionCommandResult =
                 WorkoutSessionCommandResult.Failed(WorkoutSessionCommandFailure.NoSession)
 
+            override fun skipSegment(): WorkoutSessionCommandResult =
+                WorkoutSessionCommandResult.Failed(WorkoutSessionCommandFailure.NoSession)
+
             override fun stop(): WorkoutSessionCommandResult =
                 WorkoutSessionCommandResult.Failed(WorkoutSessionCommandFailure.NoSession)
         }

@@ -367,6 +367,10 @@ class InMemoryWorkoutSessionCoordinator(
         WorkoutSessionStateMachine.resume(state)
     }
 
+    override fun skipSegment(): WorkoutSessionCommandResult = updateSession { state ->
+        WorkoutSessionStateMachine.skipSegment(state)
+    }
+
     override fun stop(): WorkoutSessionCommandResult = updateSession { state ->
         WorkoutSessionStateMachine.stop(state)
     }

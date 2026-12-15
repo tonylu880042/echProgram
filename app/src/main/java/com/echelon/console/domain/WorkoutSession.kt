@@ -14,6 +14,7 @@ enum class WorkoutSessionAction {
     PAUSE,
     RESUME,
     MANUAL_OVERRIDE,
+    SKIP_SEGMENT,
     STOP,
 }
 
@@ -94,6 +95,10 @@ sealed interface WorkoutSessionError {
 
     data class NonPositiveElapsed(
         val seconds: Int,
+    ) : WorkoutSessionError
+
+    data class SegmentNotSkippable(
+        val segmentIndex: Int,
     ) : WorkoutSessionError
 }
 
@@ -204,6 +209,30 @@ object WorkoutSessionStateMachine {
 
         else -> invalidTransition(WorkoutSessionAction.MANUAL_OVERRIDE, state)
     }
+
+    /**
+     * Proposal pending client review: every catalog program opens with a warm-up and
+     * closes with a cool-down, so the first and last segments are never skippable.
+     */
+    fun canSkipSegment(state: WorkoutSessionState): Boolean =
+        state is WorkoutSessionState.Running && isSkippable(state.timeline, state.progress.currentSegmentIndex)
+
+    /** Jumps to the start of the next segment; a manual target belongs to the skipped segment. */
+    fun skipSegment(state: WorkoutSessionState): WorkoutSessionResult = when (state) {
+        is WorkoutSessionState.Running -> {
+            val index = state.progress.currentSegmentIndex
+            if (isSkippable(state.timeline, index)) {
+                WorkoutSessionResult.Valid(runningStateAt(state.timeline, state.progress.currentSegment.endSecond))
+            } else {
+                WorkoutSessionResult.Invalid(WorkoutSessionError.SegmentNotSkippable(index))
+            }
+        }
+
+        else -> invalidTransition(WorkoutSessionAction.SKIP_SEGMENT, state)
+    }
+
+    private fun isSkippable(timeline: WorkoutTimeline, index: Int): Boolean =
+        index in 1 until timeline.segments.lastIndex
 
     fun stop(state: WorkoutSessionState): WorkoutSessionResult = when (state) {
         is WorkoutSessionState.NotStarted -> WorkoutSessionResult.Valid(

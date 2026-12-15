@@ -3,7 +3,6 @@ package com.echelon.console.presentation
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -154,7 +153,7 @@ private fun CalorieTargetOptionButton(
             .heightIn(min = 48.dp)
             .background(if (selected) CarbonHigh else Color.Transparent, RoundedCornerShape(4.dp))
             .border(1.dp, if (selected) Cyan else RuleColor, RoundedCornerShape(4.dp))
-            .clickable(onClick = onClick)
+            .consoleClickable(onClick = onClick)
             .semantics {
                 role = Role.Button
                 contentDescription = "Select calorie target ${option.estimatedKcal} calories"

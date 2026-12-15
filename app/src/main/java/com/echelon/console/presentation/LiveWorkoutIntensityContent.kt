@@ -1,7 +1,6 @@
 package com.echelon.console.presentation
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -195,7 +194,7 @@ internal fun LiveVoiceToggle(voiceOn: Boolean, onAction: (LiveWorkoutAction) -> 
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .heightIn(min = 48.dp)
-            .clickable(role = Role.Button) { onAction(LiveWorkoutAction.ToggleVoice) }
+            .consoleClickable(role = Role.Button) { onAction(LiveWorkoutAction.ToggleVoice) }
             .semantics { contentDescription = description }
             .padding(horizontal = 8.dp),
     ) {
@@ -494,7 +493,7 @@ private fun LiveBlockButton(
         modifier = modifier
             .fillMaxHeight()
             .background(fill, LiveBlockShape)
-            .clickable(onClick = onClick)
+            .consoleClickable(onClick = onClick)
             .semantics {
                 role = Role.Button
                 contentDescription = description

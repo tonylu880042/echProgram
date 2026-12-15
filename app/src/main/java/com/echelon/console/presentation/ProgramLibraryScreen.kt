@@ -3,7 +3,6 @@ package com.echelon.console.presentation
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -277,7 +276,7 @@ private fun HeroCard(
 ) {
     val borderColor = if (selected) Cyan else RuleColor
     Card(
-        onClick = onClick,
+        onClick = withClickSound(onClick),
         modifier = modifier
             .fillMaxSize()
             .semantics { contentDescription = program.title },
@@ -394,7 +393,7 @@ private fun AllProgramsSection(
             Text(text = "ALL PROGRAMS", color = PrimaryText, fontSize = 20.sp, fontWeight = FontWeight.Bold)
             Column(horizontalAlignment = Alignment.End) {
                 TextButton(
-                    onClick = { filterOpen = !filterOpen },
+                    onClick = withClickSound { filterOpen = !filterOpen },
                     colors = ButtonDefaults.textButtonColors(contentColor = Cyan),
                     modifier = Modifier.heightIn(min = 48.dp),
                 ) {
@@ -416,7 +415,7 @@ private fun AllProgramsSection(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .heightIn(min = 48.dp)
-                                        .clickable {
+                                        .consoleClickable {
                                             filterOpen = false
                                             onFilter(category)
                                         }
@@ -478,7 +477,7 @@ private fun ProgramCard(
     onClick: () -> Unit,
 ) {
     Card(
-        onClick = onClick,
+        onClick = withClickSound(onClick),
         modifier = modifier
             .height(PROGRAM_CARD_HEIGHT)
             .widthIn(min = 120.dp)

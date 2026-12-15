@@ -3,7 +3,6 @@ package com.echelon.console.presentation
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -113,7 +112,7 @@ internal fun LiveWorkoutActionButton(
                 role = Role.Button
                 contentDescription = label
             }
-            .clickable(onClick = onClick),
+            .consoleClickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Text(text = label, color = PrimaryText, fontSize = 12.sp, fontWeight = FontWeight.Bold)

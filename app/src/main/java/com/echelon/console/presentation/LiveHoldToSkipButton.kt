@@ -41,7 +41,11 @@ internal fun LiveHoldToSkipButton(
 ) {
     val progress = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
-    val currentOnSkip by rememberUpdatedState(onSkip)
+    val click = clickSound()
+    val currentOnSkip by rememberUpdatedState {
+        click()
+        onSkip()
+    }
     Box(
         modifier = modifier
             .fillMaxHeight()

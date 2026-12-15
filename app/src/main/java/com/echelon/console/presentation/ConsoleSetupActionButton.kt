@@ -2,7 +2,6 @@ package com.echelon.console.presentation
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -38,7 +37,7 @@ internal fun ConsoleSetupActionButton(
             .heightIn(min = 48.dp)
             .background(if (primary) CarbonHigh else Color.Transparent, RoundedCornerShape(4.dp))
             .border(1.dp, if (primary) Cyan else RuleColor, RoundedCornerShape(4.dp))
-            .clickable(onClick = onClick)
+            .consoleClickable(onClick = onClick)
             .semantics {
                 role = Role.Button
                 contentDescription = label

@@ -4,7 +4,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -390,7 +389,7 @@ private fun ConsoleActionButton(
                 shape = RoundedCornerShape(4.dp),
             )
             .border(width = 1.dp, color = if (primary) Cyan else RuleColor, shape = RoundedCornerShape(4.dp))
-            .clickable(onClick = onClick)
+            .consoleClickable(onClick = onClick)
             .semantics {
                 role = Role.Button
                 contentDescription = label

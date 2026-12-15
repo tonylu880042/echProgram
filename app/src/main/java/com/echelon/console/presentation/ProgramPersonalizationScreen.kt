@@ -4,7 +4,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -147,12 +146,13 @@ private fun AdaptToYouControl(
     settings: PlanSettings,
     onAction: (ProgramSetupAction) -> Unit,
 ) {
+    val click = clickSound()
     Row(
         modifier = Modifier
             .heightIn(min = 64.dp)
             .background(CarbonLow, RoundedCornerShape(4.dp))
             .border(width = 1.dp, color = RuleColor, shape = RoundedCornerShape(4.dp))
-            .clickable { onAction(ProgramSetupAction.SetAdaptToYou(!settings.adaptToYou)) }
+            .consoleClickable { onAction(ProgramSetupAction.SetAdaptToYou(!settings.adaptToYou)) }
             .semantics {
                 role = Role.Switch
                 contentDescription = "Adapt to You"
@@ -169,7 +169,10 @@ private fun AdaptToYouControl(
         )
         Switch(
             checked = settings.adaptToYou,
-            onCheckedChange = { onAction(ProgramSetupAction.SetAdaptToYou(it)) },
+            onCheckedChange = { checked ->
+                click()
+                onAction(ProgramSetupAction.SetAdaptToYou(checked))
+            },
             modifier = Modifier.clearAndSetSemantics { },
         )
         Text(
@@ -359,7 +362,7 @@ private fun StepperButton(
             .size(48.dp)
             .background(CarbonHigh, RoundedCornerShape(4.dp))
             .border(width = 1.dp, color = RuleColor, shape = RoundedCornerShape(4.dp))
-            .clickable(onClick = onClick)
+            .consoleClickable(onClick = onClick)
             .semantics {
                 role = Role.Button
                 contentDescription = description
@@ -383,7 +386,7 @@ private fun OptionButton(
             .heightIn(min = 48.dp)
             .background(if (selected) Cyan else CarbonHigh, RoundedCornerShape(4.dp))
             .border(width = 1.dp, color = if (selected) Cyan else RuleColor, shape = RoundedCornerShape(4.dp))
-            .clickable(onClick = onClick)
+            .consoleClickable(onClick = onClick)
             .semantics {
                 role = Role.Button
                 contentDescription = description
@@ -499,7 +502,7 @@ private fun PersonalizationStartButton(onClick: () -> Unit) {
             .fillMaxWidth()
             .heightIn(min = 48.dp)
             .background(Cyan, RoundedCornerShape(4.dp))
-            .clickable(onClick = onClick)
+            .consoleClickable(onClick = onClick)
             .semantics {
                 role = Role.Button
                 contentDescription = "START WORKOUT"

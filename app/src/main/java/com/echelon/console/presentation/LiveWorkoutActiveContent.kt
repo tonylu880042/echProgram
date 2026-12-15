@@ -36,7 +36,7 @@ internal fun LiveWorkoutActiveContent(
             .padding(horizontal = 20.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        LiveWorkoutTitleBlock(workout, equipmentState)
+        LiveWorkoutTitleBlock(workout, equipmentState, onAction)
         BoxWithConstraints(
             modifier = Modifier
                 .weight(1f)
@@ -93,6 +93,7 @@ internal fun equipmentConnectionTitle(connection: EquipmentConnection): String =
 private fun LiveWorkoutTitleBlock(
     workout: LiveWorkoutReadModel,
     equipmentState: EquipmentReadState,
+    onAction: (LiveWorkoutAction) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(
@@ -106,13 +107,15 @@ private fun LiveWorkoutTitleBlock(
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
             )
-            Text(
-                text = if (workout.isPaused) "PAUSED" else "LIVE PREVIEW",
-                color = if (workout.isPaused) LiveWorkoutAmber else Cyan,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(top = 6.dp),
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                workout.isVoiceOn?.let { voiceOn -> LiveVoiceToggle(voiceOn, onAction) }
+                Text(
+                    text = if (workout.isPaused) "PAUSED" else "LIVE PREVIEW",
+                    color = if (workout.isPaused) LiveWorkoutAmber else Cyan,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
         }
         LiveWorkoutPreviewNotice(
             previewMode = workout.previewMode,

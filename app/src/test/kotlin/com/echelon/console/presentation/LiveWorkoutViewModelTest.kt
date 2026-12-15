@@ -1,6 +1,8 @@
 package com.echelon.console.presentation
 
+import com.echelon.console.application.usecase.AnnounceVoiceCues
 import com.echelon.console.application.usecase.InMemoryWorkoutSessionCoordinator
+import com.echelon.console.application.usecase.VoicePlayer
 import com.echelon.console.application.usecase.GetProgramDetail
 import com.echelon.console.application.usecase.ProgramDetailCatalog
 import com.echelon.console.application.usecase.WorkoutSessionCommandFailure
@@ -48,6 +50,82 @@ import org.junit.Test
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class LiveWorkoutViewModelTest {
+    @Test
+    fun `voice coach speaks each session transition once`() = runTest {
+        val coordinator = startedCoordinator()
+        val ticks = ManualTickSource()
+        val player = RecordingVoicePlayer()
+        val viewModel = viewModel(coordinator, ticks, StandardTestDispatcher(testScheduler), voice = coach(player))
+        advanceUntilIdle()
+        viewModel.attachCurrentSession()
+
+        ticks.emit(110)
+        advanceUntilIdle()
+        ticks.emit(10)
+        advanceUntilIdle()
+        viewModel.onAction(LiveWorkoutAction.PauseResume)
+        ticks.emit(30)
+        advanceUntilIdle()
+        viewModel.onAction(LiveWorkoutAction.PauseResume)
+        viewModel.onAction(LiveWorkoutAction.SkipSegment)
+        viewModel.onAction(LiveWorkoutAction.End)
+
+        assertEquals(
+            listOf(
+                "WORKOUT_START 0",
+                "SEGMENT_PREVIEW 1",
+                "SEGMENT_START 1",
+                "PAUSED 1",
+                "RESUMED 1",
+                "SKIPPED 2",
+                "ENDED 2",
+            ),
+            player.spoken,
+        )
+    }
+
+    @Test
+    fun `a session started after the last one ended is announced again`() = runTest {
+        val coordinator = startedCoordinator()
+        val player = RecordingVoicePlayer()
+        val viewModel = viewModel(coordinator, ManualTickSource(), StandardTestDispatcher(testScheduler), voice = coach(player))
+        advanceUntilIdle()
+        viewModel.onAction(LiveWorkoutAction.End)
+
+        assertTrue(coordinator.start(validatedPlan()) is WorkoutSessionStarterResult.Started)
+        viewModel.attachCurrentSession()
+
+        assertEquals(listOf("WORKOUT_START 0", "ENDED 0", "WORKOUT_START 0"), player.spoken)
+    }
+
+    @Test
+    fun `voice toggle mutes the coach and shows the voice state`() = runTest {
+        val coordinator = startedCoordinator()
+        val ticks = ManualTickSource()
+        val player = RecordingVoicePlayer()
+        val viewModel = viewModel(coordinator, ticks, StandardTestDispatcher(testScheduler), voice = coach(player))
+        advanceUntilIdle()
+        assertEquals(true, assertActive(viewModel.state.value).isVoiceOn)
+
+        viewModel.onAction(LiveWorkoutAction.ToggleVoice)
+        ticks.emit(120)
+        advanceUntilIdle()
+
+        assertEquals(false, assertActive(viewModel.state.value).isVoiceOn)
+        assertEquals(listOf("WORKOUT_START 0"), player.spoken)
+
+        viewModel.onAction(LiveWorkoutAction.ToggleVoice)
+        assertEquals(true, assertActive(viewModel.state.value).isVoiceOn)
+    }
+
+    @Test
+    fun `without a voice coach the read model has no voice state`() = runTest {
+        val viewModel = viewModel(startedCoordinator(), ManualTickSource(), StandardTestDispatcher(testScheduler))
+        advanceUntilIdle()
+
+        assertEquals(null, assertActive(viewModel.state.value).isVoiceOn)
+    }
+
     @Test
     fun `initial running session maps complete active read model`() = runTest {
         val coordinator = startedCoordinator()
@@ -494,12 +572,30 @@ class LiveWorkoutViewModelTest {
         tickSource: WorkoutSessionTickSource,
         dispatcher: CoroutineDispatcher,
         getProgramDetail: GetProgramDetail = GetProgramDetail(ProgramDetailCatalog { null }),
+        voice: AnnounceVoiceCues? = null,
     ): LiveWorkoutViewModel = LiveWorkoutViewModel(
         controller,
         tickSource,
         dispatcher,
         getProgramDetail,
+        announceVoiceCues = voice,
     )
+
+    private fun coach(player: VoicePlayer) = AnnounceVoiceCues({ cue, _ -> "${cue.kind} ${cue.segmentIndex}" }, player)
+
+    private class RecordingVoicePlayer : VoicePlayer {
+        val spoken = mutableListOf<String>()
+
+        override fun speak(text: String, interrupt: Boolean) {
+            spoken += text
+        }
+
+        override fun isSpeaking(): Boolean = false
+
+        override fun stop() = Unit
+
+        override fun shutdown() = Unit
+    }
 
     private class FixedStateController(
         private val state: WorkoutSessionState,

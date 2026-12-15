@@ -3,6 +3,7 @@ package com.echelon.console.presentation
 import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.echelon.console.application.usecase.AnnounceVoiceCues
 import com.echelon.console.application.usecase.EvaluateCalorieTargetEquipmentSnapshot
 import com.echelon.console.application.usecase.EvaluateCalorieTargetEquipmentSnapshotRequest
 import com.echelon.console.application.usecase.EvaluateZone2EquipmentHeartRate
@@ -15,6 +16,7 @@ import com.echelon.console.application.usecase.WorkoutSessionController
 import com.echelon.console.domain.EquipmentReadState
 import com.echelon.console.domain.ProgramId
 import com.echelon.console.domain.ProgramPreviewMode
+import com.echelon.console.domain.WorkoutSessionAction
 import com.echelon.console.domain.WorkoutSessionProgress
 import com.echelon.console.domain.WorkoutSessionState
 import com.echelon.console.domain.WorkoutSessionStateMachine
@@ -44,10 +46,12 @@ class LiveWorkoutViewModel(
     private val evaluateCalorieTargetEquipmentSnapshot: EvaluateCalorieTargetEquipmentSnapshot =
         EvaluateCalorieTargetEquipmentSnapshot(),
     private val nowElapsedRealtimeMillis: () -> Long = { SystemClock.elapsedRealtime() },
+    private val announceVoiceCues: AnnounceVoiceCues? = null,
 ) : ViewModel() {
     private val _state = MutableStateFlow<LiveWorkoutUiState>(LiveWorkoutUiState.NoSession)
     private var tickJob: Job? = null
     private var equipmentState: EquipmentReadState = EquipmentReadState()
+    private var lastSession: WorkoutSessionState? = null
 
     val state: StateFlow<LiveWorkoutUiState> = _state.asStateFlow()
 
@@ -57,6 +61,7 @@ class LiveWorkoutViewModel(
 
     fun attachCurrentSession() {
         val current = controller.currentState()
+        speak(current, action = null)
         _state.value = stateFor(current)
         when (current) {
             null,
@@ -79,8 +84,12 @@ class LiveWorkoutViewModel(
     fun onAction(action: LiveWorkoutAction) {
         when (action) {
             LiveWorkoutAction.PauseResume -> pauseOrResume()
-            LiveWorkoutAction.SkipSegment -> apply(controller.skipSegment())
-            LiveWorkoutAction.End -> apply(controller.stop())
+            LiveWorkoutAction.SkipSegment -> apply(controller.skipSegment(), WorkoutSessionAction.SKIP_SEGMENT)
+            LiveWorkoutAction.End -> apply(controller.stop(), WorkoutSessionAction.STOP)
+            LiveWorkoutAction.ToggleVoice -> {
+                announceVoiceCues?.let { it.setMuted(!it.isMuted) }
+                _state.value = stateFor(controller.currentState())
+            }
         }
     }
 
@@ -91,12 +100,12 @@ class LiveWorkoutViewModel(
             return
         }
         when (current) {
-            is WorkoutSessionState.Paused -> apply(controller.resume())
-            is WorkoutSessionState.Running -> apply(controller.pause())
+            is WorkoutSessionState.Paused -> apply(controller.resume(), WorkoutSessionAction.RESUME)
+            is WorkoutSessionState.Running -> apply(controller.pause(), WorkoutSessionAction.PAUSE)
             is WorkoutSessionState.NotStarted,
             is WorkoutSessionState.Completed,
             is WorkoutSessionState.Stopped,
-            -> apply(controller.pause())
+            -> apply(controller.pause(), WorkoutSessionAction.PAUSE)
         }
     }
 
@@ -104,7 +113,7 @@ class LiveWorkoutViewModel(
         if (elapsedSeconds <= 0 || controller.currentState() !is WorkoutSessionState.Running) {
             return
         }
-        apply(controller.advance(elapsedSeconds))
+        apply(controller.advance(elapsedSeconds), WorkoutSessionAction.ADVANCE)
     }
 
     private fun refreshIfPausedOrRunning() {
@@ -122,9 +131,10 @@ class LiveWorkoutViewModel(
         }
     }
 
-    private fun apply(result: WorkoutSessionCommandResult) {
+    private fun apply(result: WorkoutSessionCommandResult, action: WorkoutSessionAction) {
         when (result) {
             is WorkoutSessionCommandResult.Updated -> {
+                speak(result.state, action)
                 _state.value = stateFor(result.state)
                 if (result.state is WorkoutSessionState.Completed ||
                     result.state is WorkoutSessionState.Stopped
@@ -141,6 +151,26 @@ class LiveWorkoutViewModel(
                 }
             }
         }
+    }
+
+    /**
+     * The first sighting of a running session is its start: sessions are started by the coordinator
+     * before this screen attaches. Later transitions are announced with the action that caused them.
+     */
+    private fun speak(current: WorkoutSessionState?, action: WorkoutSessionAction?) {
+        val previous = lastSession
+        lastSession = current
+        val coach = announceVoiceCues ?: return
+        val wasActive = previous is WorkoutSessionState.Running || previous is WorkoutSessionState.Paused
+        when {
+            !wasActive && current is WorkoutSessionState.Running ->
+                coach(WorkoutSessionState.NotStarted(current.timeline), current, WorkoutSessionAction.START)
+            wasActive && current != null && action != null -> coach(previous, current, action)
+        }
+    }
+
+    override fun onCleared() {
+        announceVoiceCues?.release()
     }
 
     private fun stateFor(state: WorkoutSessionState?): LiveWorkoutUiState = when (state) {
@@ -200,6 +230,7 @@ class LiveWorkoutViewModel(
             zone2Context = zone2ContextFor(timeline),
             calorieTargetContext = calorieTargetContextFor(timeline),
             plan = timeline.segments,
+            isVoiceOn = announceVoiceCues?.let { !it.isMuted },
         )
     }
 

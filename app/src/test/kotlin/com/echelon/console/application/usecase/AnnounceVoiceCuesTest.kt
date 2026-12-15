@@ -1,0 +1,142 @@
+package com.echelon.console.application.usecase
+
+import com.echelon.console.domain.EffortLevel
+import com.echelon.console.domain.InclineTenths
+import com.echelon.console.domain.ProgramId
+import com.echelon.console.domain.SpeedTenths
+import com.echelon.console.domain.VoiceCueKind
+import com.echelon.console.domain.WorkoutSessionAction
+import com.echelon.console.domain.WorkoutSessionResult
+import com.echelon.console.domain.WorkoutSessionState
+import com.echelon.console.domain.WorkoutSessionStateMachine
+import com.echelon.console.domain.WorkoutTimeline
+import com.echelon.console.domain.WorkoutTimelineSegment
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class AnnounceVoiceCuesTest {
+    private val player = RecordingVoicePlayer()
+    private val announce = AnnounceVoiceCues(
+        scripts = { cue, _ -> "${cue.kind} ${cue.segmentIndex}" },
+        player = player,
+    )
+
+    private val timeline = WorkoutTimeline(
+        programId = ProgramId("VOICE_TEST"),
+        totalDurationSeconds = 600,
+        segments = listOf(
+            segment(0, 200, EffortLevel.EASY),
+            segment(200, 400, EffortLevel.HARD),
+            segment(400, 600, EffortLevel.EASY),
+        ),
+    )
+
+    @Test
+    fun `required cues interrupt whatever is speaking`() {
+        val before = runningAt(189)
+        player.speaking = true
+
+        tick(before, 1)
+
+        assertEquals(listOf(Spoken("SEGMENT_PREVIEW 1", interrupt = true)), player.spoken)
+    }
+
+    @Test
+    fun `an optional cue is dropped while something is speaking`() {
+        val before = runningAt(99)
+        player.speaking = true
+
+        tick(before, 1)
+
+        assertEquals(emptyList<Spoken>(), player.spoken)
+    }
+
+    @Test
+    fun `an optional cue waits its turn without interrupting`() {
+        val before = runningAt(99)
+
+        tick(before, 1)
+
+        assertEquals(listOf(Spoken("HALFWAY 0", interrupt = false)), player.spoken)
+    }
+
+    @Test
+    fun `muting stops current speech and silences every later cue`() {
+        val started = start()
+
+        announce.setMuted(true)
+        var state = started
+        while (state is WorkoutSessionState.Running) state = tick(state, 1)
+
+        assertTrue(announce.isMuted)
+        assertTrue(player.stopped)
+        assertEquals(listOf("WORKOUT_START 0"), player.spoken.map { it.text })
+    }
+
+    @Test
+    fun `unmuting speaks the next cue again`() {
+        announce.setMuted(true)
+        announce.setMuted(false)
+
+        tick(runningAt(189), 1)
+
+        assertEquals(listOf("SEGMENT_PREVIEW 1"), player.spoken.map { it.text })
+    }
+
+    @Test
+    fun `releasing the coach shuts the player down`() {
+        announce.release()
+
+        assertTrue(player.shutDown)
+    }
+
+    private fun start(target: WorkoutTimeline = timeline): WorkoutSessionState {
+        val notStarted = WorkoutSessionStateMachine.create(target).valid()
+        val running = WorkoutSessionStateMachine.start(notStarted).valid()
+        announce(notStarted, running, WorkoutSessionAction.START)
+        return running
+    }
+
+    private fun tick(state: WorkoutSessionState, seconds: Int): WorkoutSessionState {
+        val next = advance(state, seconds)
+        announce(state, next, WorkoutSessionAction.ADVANCE)
+        return next
+    }
+
+    private fun runningAt(elapsedSeconds: Int): WorkoutSessionState {
+        val running = WorkoutSessionStateMachine.start(WorkoutSessionStateMachine.create(timeline).valid()).valid()
+        return advance(running, elapsedSeconds)
+    }
+
+    private fun advance(state: WorkoutSessionState, seconds: Int) =
+        WorkoutSessionStateMachine.advance(state, seconds).valid()
+
+    private fun WorkoutSessionResult.valid(): WorkoutSessionState = (this as WorkoutSessionResult.Valid).state
+
+    private fun segment(start: Int, end: Int, effort: EffortLevel) =
+        WorkoutTimelineSegment("Block", start, end, SpeedTenths(30), InclineTenths(10), effort = effort)
+
+    private data class Spoken(val text: String, val interrupt: Boolean)
+
+    private class RecordingVoicePlayer : VoicePlayer {
+        val spoken = mutableListOf<Spoken>()
+        var speaking = false
+        var stopped = false
+        var shutDown = false
+
+        override fun speak(text: String, interrupt: Boolean) {
+            spoken += Spoken(text, interrupt)
+        }
+
+        override fun isSpeaking(): Boolean = speaking
+
+        override fun stop() {
+            stopped = true
+        }
+
+        override fun shutdown() {
+            shutDown = true
+        }
+    }
+}

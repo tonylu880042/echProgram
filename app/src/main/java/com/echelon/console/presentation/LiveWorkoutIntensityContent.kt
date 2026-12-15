@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -70,7 +71,7 @@ internal fun LiveWorkoutIntensityContent(
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                LiveHeader(workout, equipmentState, countdown)
+                LiveHeader(workout, equipmentState, countdown, onAction)
                 BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
                     val wide = maxWidth >= 1024.dp
                     Row(
@@ -110,6 +111,7 @@ private fun LiveHeader(
     workout: LiveWorkoutReadModel,
     equipmentState: EquipmentReadState,
     countdown: Boolean,
+    onAction: (LiveWorkoutAction) -> Unit,
 ) {
     Row(
         modifier = Modifier
@@ -181,7 +183,29 @@ private fun LiveHeader(
                     .background(LiveAmberWell, RoundedCornerShape(4.dp))
                     .padding(horizontal = 10.dp, vertical = 5.dp),
             )
+            workout.isVoiceOn?.let { voiceOn -> LiveVoiceToggle(voiceOn, onAction) }
         }
+    }
+}
+
+@Composable
+internal fun LiveVoiceToggle(voiceOn: Boolean, onAction: (LiveWorkoutAction) -> Unit) {
+    val description = if (voiceOn) "Voice coaching on" else "Voice coaching off"
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .heightIn(min = 48.dp)
+            .clickable(role = Role.Button) { onAction(LiveWorkoutAction.ToggleVoice) }
+            .semantics { contentDescription = description }
+            .padding(horizontal = 8.dp),
+    ) {
+        Text(
+            text = if (voiceOn) "VOICE ON" else "VOICE OFF",
+            color = if (voiceOn) Cyan else LiveDisabledText,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Bold,
+            fontFamily = FontFamily.Monospace,
+        )
     }
 }
 

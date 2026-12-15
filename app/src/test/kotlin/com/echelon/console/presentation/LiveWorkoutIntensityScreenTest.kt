@@ -167,6 +167,29 @@ class LiveWorkoutIntensityScreenTest {
     }
 
     @Test
+    fun `voice button shows the voice state and toggles it`() {
+        val actions = mutableListOf<LiveWorkoutAction>()
+        setContent(fatBurnAt(PUSH_RUNNING_SECOND).copy(isVoiceOn = true), onAction = actions::add)
+
+        composeTestRule.onNodeWithText("VOICE ON").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Voice coaching on").assertHeightIsAtLeast(48.dp)
+            .performClick()
+        assertEquals(listOf(LiveWorkoutAction.ToggleVoice), actions)
+
+        setContent(fatBurnAt(PUSH_RUNNING_SECOND).copy(isVoiceOn = false))
+        composeTestRule.onNodeWithText("VOICE OFF").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Voice coaching off").assertIsDisplayed()
+    }
+
+    @Test
+    fun `no voice button without a voice coach`() {
+        setContent(fatBurnAt(PUSH_RUNNING_SECOND))
+
+        composeTestRule.onAllNodesWithText("VOICE ON").assertCountEquals(0)
+        composeTestRule.onAllNodesWithText("VOICE OFF").assertCountEquals(0)
+    }
+
+    @Test
     fun `missing telemetry shows dashes instead of numbers`() {
         setContent(fatBurnAt(PUSH_RUNNING_SECOND))
 
@@ -181,6 +204,17 @@ class LiveWorkoutIntensityScreenTest {
 
         composeTestRule.onNodeWithText("PLANNED RUN").assertIsDisplayed()
         composeTestRule.onAllNodesWithTag(INTENSITY_PLAN_BAR_TAG).assertCountEquals(0)
+    }
+
+    @Test
+    fun `typed context programs also offer the voice button`() {
+        val actions = mutableListOf<LiveWorkoutAction>()
+        val workout = fatBurnAt(PUSH_RUNNING_SECOND)
+            .copy(runWalkSummary = LiveWorkoutRunWalkSummary(runMinutes = 1, walkMinutes = 1), isVoiceOn = true)
+        setContent(workout, onAction = actions::add)
+
+        composeTestRule.onNodeWithContentDescription("Voice coaching on").performClick()
+        assertEquals(listOf(LiveWorkoutAction.ToggleVoice), actions)
     }
 
     private fun setContent(

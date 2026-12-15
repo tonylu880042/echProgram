@@ -336,7 +336,7 @@ private fun programDefinition(
         adaptToYou = false,
     )
     return ProgramDefinition(
-        program = Program(programId, title, category, durationLabel, promise),
+        program = Program(programId, title, category, durationLabel, promise, intensity, profile),
         detail = ProgramDetail(
             programId = programId,
             title = title,
@@ -362,4 +362,4 @@ private fun segment(name: String, duration: Int, speed: Int, incline: Int, effor
         EffortLevel.entries.single { it.level == effort },
     )
 
-private fun Program.toHeroProgram(): HeroProgram = HeroProgram(id, title, promise, durationLabel)
+private fun Program.toHeroProgram(): HeroProgram = HeroProgram(id, title, promise, durationLabel, intensity, profile)

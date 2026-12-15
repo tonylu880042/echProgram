@@ -47,9 +47,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.echelon.console.domain.HeroProgram
+import com.echelon.console.domain.InclineTenths
 import com.echelon.console.domain.Program
 import com.echelon.console.domain.ProgramCategory
 import com.echelon.console.domain.ProgramId
+import com.echelon.console.domain.averageIncline
+import com.echelon.console.domain.peakEffort
+import java.util.Locale
 
 @Composable
 fun ProgramLibraryRoute(
@@ -151,7 +155,6 @@ private fun ProgramLibraryReadyContent(
     ) {
         val isWideLandscape = maxWidth >= 1000.dp &&
             (maxHeight.value.isInfinite() || maxWidth / maxHeight >= 1.45f)
-        val heroHeight = (maxHeight * 0.58f).coerceIn(280.dp, 420.dp)
 
         Column(
             modifier = Modifier
@@ -159,21 +162,27 @@ private fun ProgramLibraryReadyContent(
                 .padding(horizontal = 24.dp, vertical = 20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text(
-                text = "WHAT DO YOU WANT TODAY?",
-                color = PrimaryText,
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold,
-            )
-            Text(
-                text = "Select a program telemetry profile to initiate sequence.",
-                color = MutedText,
-                fontSize = 14.sp,
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Bottom,
+            ) {
+                Text(
+                    text = "WHAT DO YOU WANT TODAY?",
+                    color = PrimaryText,
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    text = "Bar height shows effort for each block.",
+                    color = MutedText,
+                    fontSize = 14.sp,
+                )
+            }
             HeroGrid(
                 programs = state.heroPrograms,
                 selectedHeroId = state.selectedHeroId,
-                heroHeight = heroHeight,
+                heroHeight = HERO_HEIGHT,
                 onSelect = {
                     onAction(ProgramLibraryAction.SelectHero(it))
                     onOpenProgram(it)
@@ -182,7 +191,7 @@ private fun ProgramLibraryReadyContent(
             AllProgramsSection(
                 programs = state.visiblePrograms,
                 activeCategory = state.activeCategory,
-                columns = if (isWideLandscape) 4 else 2,
+                columns = if (isWideLandscape) 6 else 3,
                 onFilter = { onAction(ProgramLibraryAction.FilterPrograms(it)) },
                 onOpenProgram = onOpenProgram,
             )
@@ -205,7 +214,6 @@ private fun HeroGrid(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 280.dp)
             .height(heroHeight),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -294,63 +302,74 @@ private fun HeroCard(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(if (size == HeroCardSize.Large) 16.dp else 12.dp),
-            verticalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            val intensityLabel = program.intensity?.let { "INTENSITY: ${it.name}" }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.Top,
             ) {
-                Text(
-                    text = when (size) {
-                        HeroCardSize.Large -> "INTENSITY: HIGH"
-                        HeroCardSize.Medium -> "STRENGTH"
-                        HeroCardSize.Compact -> if (program.title == "VERTICAL") "ENDURANCE" else "RANDOMIZED"
-                    },
-                    color = MutedText,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 0.5.sp,
-                )
+                if (size != HeroCardSize.Compact && intensityLabel != null) {
+                    HeroCaption(intensityLabel)
+                }
                 Text(
                     text = program.durationLabel,
                     color = Cyan,
                     fontFamily = FontFamily.Monospace,
-                    fontSize = if (size == HeroCardSize.Large) 28.sp else 20.sp,
+                    fontSize = if (size == HeroCardSize.Large) 28.sp else 18.sp,
                     fontWeight = FontWeight.Bold,
                 )
             }
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    text = program.title,
-                    color = PrimaryText,
-                    fontSize = if (size == HeroCardSize.Large) 24.sp else 18.sp,
-                    fontWeight = FontWeight.Bold,
+            if (program.profile.isEmpty()) {
+                Spacer(modifier = Modifier.weight(1f))
+            } else {
+                ProgramProfileBars(
+                    title = program.title,
+                    profile = program.profile,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
                 )
-                if (size != HeroCardSize.Compact) {
-                    Text(
-                        text = program.promise,
-                        color = MutedText,
-                        fontSize = 14.sp,
-                        maxLines = if (size == HeroCardSize.Large) 3 else 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                if (size == HeroCardSize.Large) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .border(width = 1.dp, color = RuleColor)
-                            .padding(top = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(32.dp),
-                    ) {
-                        Metric(label = "TARGET HR", value = "135–155")
-                        Metric(label = "AVG INCLINE", value = "3.5%")
-                    }
+            }
+            Text(
+                text = program.title,
+                color = PrimaryText,
+                fontSize = if (size == HeroCardSize.Large) 24.sp else 18.sp,
+                fontWeight = FontWeight.Bold,
+            )
+            if (size == HeroCardSize.Compact && intensityLabel != null) {
+                HeroCaption(intensityLabel)
+            }
+            if (size == HeroCardSize.Large) {
+                Text(
+                    text = program.promise,
+                    color = MutedText,
+                    fontSize = 14.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (size == HeroCardSize.Large && program.profile.isNotEmpty()) {
+                Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
+                    Metric(label = "SEGMENTS", value = program.profile.size.toString())
+                    program.profile.averageIncline()?.let { Metric(label = "AVG INCLINE", value = "${it.asDecimal()}%") }
+                    program.profile.peakEffort()?.let { Metric(label = "PEAK EFFORT", value = it.label) }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun HeroCaption(text: String) {
+    Text(
+        text = text,
+        color = MutedText,
+        fontSize = 11.sp,
+        fontWeight = FontWeight.Bold,
+        letterSpacing = 0.5.sp,
+    )
 }
 
 @Composable
@@ -466,7 +485,7 @@ private fun ProgramCard(
     Card(
         onClick = onClick,
         modifier = modifier
-            .heightIn(min = 120.dp)
+            .height(PROGRAM_CARD_HEIGHT)
             .widthIn(min = 120.dp)
             .semantics { contentDescription = "Open ${program.title}" },
         shape = RoundedCornerShape(4.dp),
@@ -484,42 +503,51 @@ private fun ProgramCard(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(12.dp),
-            verticalArrangement = Arrangement.SpaceBetween,
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = program.category.label.take(2),
+                    text = program.category.label,
                     color = MutedText,
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 12.sp,
+                    fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.clearAndSetSemantics { },
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .weight(1f, fill = false)
+                        .clearAndSetSemantics {
+                            contentDescription = "${program.category.label} category"
+                        },
                 )
                 Text(
                     text = program.durationLabel,
                     color = PrimaryText,
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 20.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                )
+            }
+            if (program.profile.isEmpty()) {
+                Spacer(modifier = Modifier.weight(1f))
+            } else {
+                ProgramProfileBars(
+                    title = program.title,
+                    profile = program.profile,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
                 )
             }
             Text(
-                text = program.category.label,
-                color = MutedText,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.clearAndSetSemantics {
-                    contentDescription = "${program.category.label} category"
-                },
-            )
-            Text(
                 text = program.title,
                 color = PrimaryText,
-                fontSize = 16.sp,
+                fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -527,3 +555,8 @@ private fun ProgramCard(
         }
     }
 }
+
+private val HERO_HEIGHT = 300.dp
+private val PROGRAM_CARD_HEIGHT = 108.dp
+
+private fun InclineTenths.asDecimal(): String = String.format(Locale.US, "%.1f", value / 10f)

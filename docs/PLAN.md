@@ -39,6 +39,14 @@ Acceptance: goal selection is tested as user-visible behavior, data comes from
 the application boundary, and the screen matches `DESIGN.md` without emoji
 icons.
 
+Follow-up (2026-12-15): every hero tile and program card shows a solid effort
+bar profile (width = block duration, height = effort level 1–5, levels 4–5 in
+full cyan). Hero facts come from the catalog: intensity label, segment count,
+time-weighted average incline and peak effort; the former fixed copy
+(`INTENSITY: HIGH`, `TARGET HR 135–155`, `AVG INCLINE 3.5%`) is removed. Supporting
+programs use six columns on landscape screens of at least 1000dp so two full
+rows are visible without scrolling at 1280×800dp.
+
 ## Gate 2 — program detail and personalization
 
 Implement Screens 2 and 3:

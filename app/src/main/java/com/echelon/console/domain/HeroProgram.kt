@@ -5,4 +5,6 @@ data class HeroProgram(
     val title: String,
     val promise: String,
     val durationLabel: String = "30 MIN",
+    val intensity: PlanIntensity? = null,
+    val profile: List<ProgramSegmentSummary> = emptyList(),
 )

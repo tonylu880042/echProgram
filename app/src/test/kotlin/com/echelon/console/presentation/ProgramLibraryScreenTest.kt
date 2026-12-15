@@ -6,6 +6,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
@@ -218,6 +219,63 @@ class ProgramLibraryScreenTest {
             allPrograms.boundsInRoot.bottom <= root.boundsInRoot.bottom - 24f,
         )
         composeTestRule.onNodeWithText("ALL PROGRAMS").assertIsDisplayed()
+    }
+
+    @Test
+    fun `every program card shows its intensity profile`() {
+        composeTestRule.activity.setContent {
+            ProgramLibraryScreen(state = readyState(), onAction = {}, onNavigate = {})
+        }
+        val catalog = StaticProgramCatalog()
+        val titles = catalog.listHeroPrograms().map { it.title } + catalog.listPrograms().map { it.title }
+
+        titles.forEach { title ->
+            composeTestRule
+                .onNodeWithContentDescription("$title intensity profile", substring = true, useUnmergedTree = true)
+                .assertExists()
+        }
+        composeTestRule
+            .onNodeWithContentDescription(
+                "FAT BURN intensity profile, 9 segments, peak effort 5 of 5",
+                useUnmergedTree = true,
+            )
+            .assertExists()
+    }
+
+    @Test
+    fun `hero card facts come from the catalog instead of fixed copy`() {
+        composeTestRule.activity.setContent {
+            ProgramLibraryScreen(state = readyState(), onAction = {}, onNavigate = {})
+        }
+
+        composeTestRule.onAllNodesWithText("INTENSITY: MEDIUM", useUnmergedTree = true)[0].assertIsDisplayed()
+        composeTestRule.onNodeWithText("4.5%", useUnmergedTree = true).assertIsDisplayed()
+        assertEquals(
+            "GLUTE BLAST and VERTICAL are the high-intensity heroes",
+            2,
+            composeTestRule.onAllNodesWithText("INTENSITY: HIGH", useUnmergedTree = true).fetchSemanticsNodes().size,
+        )
+        composeTestRule.onNodeWithText("135–155", useUnmergedTree = true).assertDoesNotExist()
+        composeTestRule.onNodeWithText("TARGET HR", useUnmergedTree = true).assertDoesNotExist()
+        composeTestRule.onNodeWithText("STRENGTH", useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-land")
+    fun `first landscape screen shows two full rows of supporting programs`() {
+        composeTestRule.activity.setContent {
+            ProgramLibraryScreen(state = readyState(), onAction = {}, onNavigate = {})
+        }
+        val root = composeTestRule.onRoot().fetchSemanticsNode().boundsInRoot
+
+        listOf("Open SUMMIT", "Open 5K READY", "Open ZONE 2", "Open WALK + RUN").forEach { description ->
+            val node = composeTestRule.onNodeWithContentDescription(description).fetchSemanticsNode()
+            val visibleHeight = node.boundsInRoot.height
+            assertTrue(
+                "$description shows $visibleHeight of ${node.size.height} px above ${root.bottom}",
+                visibleHeight > 0f && visibleHeight >= node.size.height - 1f,
+            )
+        }
     }
 
     private fun readyState(): ProgramLibraryUiState.Ready {

@@ -142,4 +142,37 @@ class FitOsPayloadMapperTest {
         assertEquals(0, mapped?.runIncline?.min?.value)
         assertEquals(15, mapped?.runIncline?.max?.value)
     }
+
+    @Test
+    fun `api 5 zero heart rate means no heart rate rather than zero bpm`() {
+        val state = FitOsPayloadMapper.mapState(
+            FitOsStatePayload(connectionStatus = "CONNECTED", equipmentType = "RUN", isMetric = true, isBindDevice = true),
+        )
+
+        val mapped = requireNotNull(
+            FitOsPayloadMapper.mapTelemetry(FitOsSnapshotPayload(hr = "0", elapsedRealtimeMillis = 1L), state),
+        )
+
+        assertNull(mapped.heartRateBpm)
+    }
+
+    @Test
+    fun `row and stair mill speed and distance are not mislabeled with treadmill units`() {
+        listOf("Row", "Stairmill").forEach { type ->
+            val state = FitOsPayloadMapper.mapState(
+                FitOsStatePayload(connectionStatus = "CONNECTED", equipmentType = type, isMetric = true, isBindDevice = true),
+            )
+
+            val mapped = requireNotNull(
+                FitOsPayloadMapper.mapTelemetry(
+                    FitOsSnapshotPayload(speed = "2.5", distance = "350", hr = "120", elapsedRealtimeMillis = 1L),
+                    state,
+                ),
+            )
+
+            assertNull(type, mapped.speed)
+            assertNull(type, mapped.distance)
+            assertEquals(type, 120, mapped.heartRateBpm)
+        }
+    }
 }

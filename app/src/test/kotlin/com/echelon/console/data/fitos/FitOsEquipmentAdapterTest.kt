@@ -237,6 +237,27 @@ class FitOsEquipmentAdapterTest {
         assertEquals(2, fake.apiVersionCalls)
     }
 
+    @Test
+    fun `host refusing the service publishes unavailable without waiting for timeout`() = runTest {
+        listOf(
+            1 to "FitOS equipment service is not enabled on this console",
+            2 to "This app is not allowed to use FitOS on this console",
+            99 to "FitOS service unavailable (reason 99)",
+        ).forEach { (reason, message) ->
+            val factory = RecordingFactory(FakeFitOsClient())
+            val adapter = adapter(factory, StandardTestDispatcher(testScheduler), backgroundScope, timeoutMillis = 500L)
+
+            adapter.connect()
+            factory.callback?.onServiceUnavailable(reason)
+            assertEquals(EquipmentConnection.ServiceUnavailable(message), adapter.state.value.connection)
+
+            advanceTimeBy(1_000L)
+            runCurrent()
+            assertEquals(EquipmentConnection.ServiceUnavailable(message), adapter.state.value.connection)
+            adapter.disconnect()
+        }
+    }
+
     private fun adapter(
         factory: RecordingFactory,
         queryDispatcher: CoroutineDispatcher,

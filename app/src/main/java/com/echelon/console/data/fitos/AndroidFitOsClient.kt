@@ -24,6 +24,8 @@ private class AndroidFitOsClient(
 
             override fun onServiceDisconnected() = callback.onServiceDisconnected()
 
+            override fun onServiceUnavailable(reason: Int) = callback.onServiceUnavailable(reason)
+
             override fun onConnectionStateChanged(state: EquipmentState) {
                 callback.onConnectionStateChanged(state.toPayload())
             }

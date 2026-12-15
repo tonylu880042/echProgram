@@ -51,7 +51,9 @@ internal object FitOsPayloadMapper {
         } else {
             EquipmentSpeedUnit.MILES_PER_HOUR
         }
-        val displaySpeed = payload.speed.parseNonNegativeDouble()
+        // FitOS v5: Row reports m/s and metres, Stairmill climb speed and floors, regardless of isMetric.
+        val hasTreadmillUnits = state.equipmentType != EquipmentType.ROW && state.equipmentType != EquipmentType.STAIR_MILL
+        val displaySpeed = payload.speed.parseNonNegativeDouble()?.takeIf { hasTreadmillUnits }
         val speed = displaySpeed?.let { value ->
             val kmh = if (state.isMetric) value else value * MPH_TO_KMH
             kmh.takeIf { it.isFinite() }?.let { canonicalKmh ->
@@ -68,8 +70,9 @@ internal object FitOsPayloadMapper {
             elapsedTime = payload.timeElapsed.cleanText(),
             speed = speed,
             incline = payload.incline.parseNonNegativeInt()?.let(::EquipmentInclineLevel),
-            heartRateBpm = payload.hr.parseNonNegativeInt(),
-            distance = payload.distance.parseNonNegativeDouble()?.let { value ->
+            // FitOS v5: "0" means no heart rate (no source, or none for 5 s), never 0 bpm.
+            heartRateBpm = payload.hr.parseNonNegativeInt()?.takeIf { it > 0 },
+            distance = payload.distance.parseNonNegativeDouble()?.takeIf { hasTreadmillUnits }?.let { value ->
                 EquipmentDistance(
                     displayValue = value,
                     unit = if (state.isMetric) {

@@ -32,6 +32,8 @@ internal interface FitOsClientCallback {
 
     fun onServiceDisconnected()
 
+    fun onServiceUnavailable(reason: Int)
+
     fun onConnectionStateChanged(state: FitOsStatePayload?)
 
     fun onEquipmentDataChanged(snapshot: FitOsSnapshotPayload?)
@@ -59,3 +61,5 @@ internal fun interface FitOsClientFactory {
 
 internal const val FITOS_API_VERSION = 1
 internal const val CONTROL_STATE_INIT = -1
+internal const val FITOS_UNAVAILABLE_DISABLED = 1
+internal const val FITOS_UNAVAILABLE_NOT_ALLOWED = 2

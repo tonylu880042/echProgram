@@ -287,6 +287,19 @@ internal class FitOsEquipmentAdapter(
             }
         }
 
+        override fun onServiceUnavailable(reason: Int) {
+            synchronized(stateLock) {
+                if (!connectRequested) return
+                serviceConnected = false
+                sessionGeneration += 1L
+            }
+            connectTimeoutJob?.cancel()
+            queryJob?.cancel()
+            updateState { current ->
+                current.copy(connection = EquipmentConnection.ServiceUnavailable(unavailableReason(reason)))
+            }
+        }
+
         override fun onConnectionStateChanged(state: FitOsStatePayload?) =
             this@FitOsEquipmentAdapter.onConnectionStateChanged(state)
 
@@ -295,6 +308,12 @@ internal class FitOsEquipmentAdapter(
 
         override fun onControlStateChanged(controlState: Int) =
             this@FitOsEquipmentAdapter.onControlStateChanged(controlState)
+    }
+
+    private fun unavailableReason(reason: Int): String = when (reason) {
+        FITOS_UNAVAILABLE_DISABLED -> "FitOS equipment service is not enabled on this console"
+        FITOS_UNAVAILABLE_NOT_ALLOWED -> "This app is not allowed to use FitOS on this console"
+        else -> "FitOS service unavailable (reason $reason)"
     }
 
     private data class InitialQuery(

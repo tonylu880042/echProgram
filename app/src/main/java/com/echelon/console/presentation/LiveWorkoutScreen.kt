@@ -33,7 +33,6 @@ import java.util.Locale
 @Composable
 fun LiveWorkoutRoute(
     viewModel: LiveWorkoutViewModel,
-    onNavigate: (ProgramLibraryDestination) -> Unit,
     onBackToPrograms: () -> Unit,
     equipmentState: EquipmentReadState = EquipmentReadState(),
     modifier: Modifier = Modifier,
@@ -58,7 +57,6 @@ fun LiveWorkoutRoute(
         equipmentState = equipmentState,
         onAction = viewModel::onAction,
         onBackToPrograms = onBackToPrograms,
-        onNavigate = onNavigate,
         modifier = modifier,
     )
 }
@@ -69,7 +67,6 @@ fun LiveWorkoutScreen(
     equipmentState: EquipmentReadState,
     onAction: (LiveWorkoutAction) -> Unit,
     onBackToPrograms: () -> Unit,
-    onNavigate: (ProgramLibraryDestination) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (state is LiveWorkoutUiState.Active && state.workout.usesIntensityPlanLayout()) {
@@ -83,13 +80,7 @@ fun LiveWorkoutScreen(
     }
     val isActiveSession = state is LiveWorkoutUiState.Active
     ConsoleScaffold(
-        onNavigate = if (isActiveSession) {
-            { }
-        } else {
-            onNavigate
-        },
         onBack = if (isActiveSession) null else onBackToPrograms,
-        activeDestination = ProgramLibraryDestination.PROGRAMS,
         modifier = modifier,
     ) {
         when (state) {

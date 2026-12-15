@@ -125,7 +125,6 @@ class FiveKReadySetupScreenTest {
             ProgramSetupScreen(
                 state = state,
                 onAction = onAction,
-                onNavigate = {},
                 onShowLibrary = {},
             )
         }

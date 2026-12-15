@@ -230,7 +230,6 @@ class ProgramSetupScreenTest {
             ProgramSetupScreen(
                 state = state,
                 onAction = onAction,
-                onNavigate = {},
                 onShowLibrary = onShowLibrary,
             )
         }

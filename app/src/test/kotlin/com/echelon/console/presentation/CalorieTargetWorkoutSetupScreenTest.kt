@@ -40,7 +40,6 @@ class CalorieTargetWorkoutSetupScreenTest {
             ProgramSetupScreen(
                 state = state(),
                 onAction = {},
-                onNavigate = {},
                 onShowLibrary = {},
             )
         }
@@ -84,7 +83,6 @@ class CalorieTargetWorkoutSetupScreenTest {
                         )
                     }
                 },
-                onNavigate = {},
                 onShowLibrary = {},
             )
         }
@@ -118,7 +116,6 @@ class CalorieTargetWorkoutSetupScreenTest {
             ProgramSetupScreen(
                 state = state(selectedTarget = target(500)),
                 onAction = {},
-                onNavigate = {},
                 onShowLibrary = {},
             )
         }
@@ -137,7 +134,6 @@ class CalorieTargetWorkoutSetupScreenTest {
                 ProgramSetupScreen(
                     state = state(selectedTarget = target(estimatedKcal)),
                     onAction = {},
-                    onNavigate = {},
                     onShowLibrary = {},
                 )
             }
@@ -157,7 +153,6 @@ class CalorieTargetWorkoutSetupScreenTest {
             ProgramSetupScreen(
                 state = state(selectedTarget = null, errorMessage = "SELECT A CALORIE TARGET BEFORE STARTING"),
                 onAction = actions::add,
-                onNavigate = {},
                 onShowLibrary = {},
             )
         }

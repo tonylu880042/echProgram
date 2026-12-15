@@ -47,7 +47,6 @@ private val SetupError = Color(0xFFFF6B6B)
 @Composable
 fun ProgramSetupRoute(
     viewModel: ProgramSetupViewModel,
-    onNavigate: (ProgramLibraryDestination) -> Unit,
     onShowLibrary: () -> Unit,
     equipmentState: EquipmentReadState = EquipmentReadState(),
     modifier: Modifier = Modifier,
@@ -56,7 +55,6 @@ fun ProgramSetupRoute(
     ProgramSetupScreen(
         state = state,
         onAction = viewModel::onAction,
-        onNavigate = onNavigate,
         onShowLibrary = onShowLibrary,
         equipmentState = equipmentState,
         modifier = modifier,
@@ -67,7 +65,6 @@ fun ProgramSetupRoute(
 fun ProgramSetupScreen(
     state: ProgramSetupUiState,
     onAction: (ProgramSetupAction) -> Unit,
-    onNavigate: (ProgramLibraryDestination) -> Unit,
     onShowLibrary: () -> Unit,
     equipmentState: EquipmentReadState = EquipmentReadState(),
     modifier: Modifier = Modifier,
@@ -79,7 +76,6 @@ fun ProgramSetupScreen(
             onBack = null,
             actionLabel = "BACK TO LIBRARY",
             onAction = onShowLibrary,
-            onNavigate = onNavigate,
             modifier = modifier,
         )
 
@@ -87,7 +83,6 @@ fun ProgramSetupScreen(
             title = "LOADING PROGRAM DETAIL",
             message = "Reading the selected telemetry profile.",
             onBack = null,
-            onNavigate = onNavigate,
             modifier = modifier,
         )
 
@@ -96,63 +91,54 @@ fun ProgramSetupScreen(
             onBack = { onAction(ProgramSetupAction.Back) },
             onMakeItYours = { onAction(ProgramSetupAction.MakeItYours) },
             onStartDefault = { onAction(ProgramSetupAction.StartDefault) },
-            onNavigate = onNavigate,
         )
 
         is ProgramSetupUiState.Personalizing -> ProgramPersonalizationScreen(
             state = state,
             onAction = onAction,
             onBack = { onAction(ProgramSetupAction.Back) },
-            onNavigate = onNavigate,
         )
 
         is ProgramSetupUiState.Configuring -> SurpriseWorkoutConfiguringScreen(
             state = state,
             onAction = onAction,
             onBack = { onAction(ProgramSetupAction.Back) },
-            onNavigate = onNavigate,
         )
 
         is ProgramSetupUiState.DraftPreview -> SurpriseWorkoutDraftPreviewScreen(
             state = state,
             onAction = onAction,
             onBack = { onAction(ProgramSetupAction.Back) },
-            onNavigate = onNavigate,
         )
 
         is ProgramSetupUiState.FiveKReadyConfiguring -> FiveKReadyConfiguringScreen(
             state = state,
             onAction = onAction,
             onBack = { onAction(ProgramSetupAction.Back) },
-            onNavigate = onNavigate,
         )
 
         is ProgramSetupUiState.FiveKReadyDraftPreview -> FiveKReadyDraftPreviewScreen(
             state = state,
             onAction = onAction,
             onBack = { onAction(ProgramSetupAction.Back) },
-            onNavigate = onNavigate,
         )
 
         is ProgramSetupUiState.VerticalConfiguring -> VerticalWorkoutConfiguringScreen(
             state = state,
             onAction = onAction,
             onBack = { onAction(ProgramSetupAction.Back) },
-            onNavigate = onNavigate,
         )
 
         is ProgramSetupUiState.VerticalDraftPreview -> VerticalWorkoutDraftPreviewScreen(
             state = state,
             onAction = onAction,
             onBack = { onAction(ProgramSetupAction.Back) },
-            onNavigate = onNavigate,
         )
 
         is ProgramSetupUiState.Zone2Configuring -> Zone2WorkoutSetupScreen(
             state = state,
             onAction = onAction,
             onBack = { onAction(ProgramSetupAction.Back) },
-            onNavigate = onNavigate,
             equipmentState = equipmentState,
             modifier = modifier,
         )
@@ -161,7 +147,6 @@ fun ProgramSetupScreen(
             state = state,
             onAction = onAction,
             onBack = { onAction(ProgramSetupAction.Back) },
-            onNavigate = onNavigate,
             modifier = modifier,
         )
 
@@ -169,7 +154,6 @@ fun ProgramSetupScreen(
             title = "PROGRAM UNAVAILABLE",
             message = "Program ${state.programId.value} is not available on this console.",
             onBack = { onAction(ProgramSetupAction.Back) },
-            onNavigate = onNavigate,
             modifier = modifier,
         )
 
@@ -177,7 +161,6 @@ fun ProgramSetupScreen(
             title = "DEVICE UNAVAILABLE",
             message = "Connect the treadmill capabilities before starting a workout.",
             onBack = { onAction(ProgramSetupAction.Back) },
-            onNavigate = onNavigate,
             modifier = modifier,
         )
 
@@ -185,7 +168,6 @@ fun ProgramSetupScreen(
             title = "WORKOUT SETUP ERROR",
             message = state.message,
             onBack = { onAction(ProgramSetupAction.Back) },
-            onNavigate = onNavigate,
             modifier = modifier,
             error = true,
         )
@@ -195,7 +177,6 @@ fun ProgramSetupScreen(
             previewMode = state.previewMode,
             equipmentState = equipmentState,
             onBack = { onAction(ProgramSetupAction.Back) },
-            onNavigate = onNavigate,
             modifier = modifier,
         )
     }
@@ -206,14 +187,12 @@ private fun ProgramSetupStatus(
     title: String,
     message: String,
     onBack: (() -> Unit)?,
-    onNavigate: (ProgramLibraryDestination) -> Unit,
     modifier: Modifier,
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
     error: Boolean = false,
 ) {
     ConsoleScaffold(
-        onNavigate = onNavigate,
         onBack = onBack,
         modifier = modifier,
     ) {
@@ -249,12 +228,10 @@ private fun StartedWorkoutScreen(
     previewMode: ProgramPreviewMode,
     equipmentState: EquipmentReadState,
     onBack: () -> Unit,
-    onNavigate: (ProgramLibraryDestination) -> Unit,
     modifier: Modifier,
 ) {
     val settings = plan.plan.settings
     ConsoleScaffold(
-        onNavigate = onNavigate,
         onBack = onBack,
         modifier = modifier,
     ) {

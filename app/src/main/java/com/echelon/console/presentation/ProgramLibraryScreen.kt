@@ -58,7 +58,6 @@ import java.util.Locale
 @Composable
 fun ProgramLibraryRoute(
     viewModel: ProgramLibraryViewModel,
-    onNavigate: (ProgramLibraryDestination) -> Unit,
     onOpenProgram: (ProgramId) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
@@ -66,7 +65,6 @@ fun ProgramLibraryRoute(
     ProgramLibraryScreen(
         state = state,
         onAction = viewModel::onAction,
-        onNavigate = onNavigate,
         onOpenProgram = onOpenProgram,
         modifier = modifier,
     )
@@ -76,14 +74,11 @@ fun ProgramLibraryRoute(
 fun ProgramLibraryScreen(
     state: ProgramLibraryUiState,
     onAction: (ProgramLibraryAction) -> Unit,
-    onNavigate: (ProgramLibraryDestination) -> Unit,
     onOpenProgram: (ProgramId) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     ConsoleScaffold(
-        onNavigate = onNavigate,
         modifier = modifier,
-        activeDestination = ProgramLibraryDestination.PROGRAMS,
     ) {
         ProgramLibraryContent(
             state = state,

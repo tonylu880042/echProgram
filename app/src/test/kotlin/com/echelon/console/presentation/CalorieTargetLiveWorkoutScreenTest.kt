@@ -305,7 +305,6 @@ class CalorieTargetLiveWorkoutScreenTest {
                 ),
                 onAction = {},
                 onBackToPrograms = {},
-                onNavigate = {},
             )
         }
     }

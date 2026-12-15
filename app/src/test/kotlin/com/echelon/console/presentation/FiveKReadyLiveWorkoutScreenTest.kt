@@ -87,7 +87,6 @@ class FiveKReadyLiveWorkoutScreenTest {
                 equipmentState = EquipmentReadState(),
                 onAction = onAction,
                 onBackToPrograms = {},
-                onNavigate = {},
             )
         }
     }

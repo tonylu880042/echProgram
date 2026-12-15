@@ -8,7 +8,8 @@ visual references.
 ## Shared screen contract
 
 All twelve screens belong to one Echelon dark landscape Android treadmill
-console. Keep the same 64dp rail, carbon surfaces, 1dp structural lines,
+console. No navigation rail or placeholder status header (removed 2026-12-15
+until a second destination exists); keep the carbon surfaces, 1dp structural lines,
 Geist/Geist Mono typography targets (with Android sans-serif/monospace fallback
 until font licensing is approved), single Echelon Cyan accent (`#28A8FF`), 4dp
 corner radius, and explicit telemetry units. The console must feel like

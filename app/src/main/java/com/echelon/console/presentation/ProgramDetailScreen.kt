@@ -51,12 +51,9 @@ fun ProgramDetailScreen(
     onBack: () -> Unit,
     onMakeItYours: () -> Unit,
     onStartDefault: () -> Unit,
-    onNavigate: (ProgramLibraryDestination) -> Unit,
 ) {
     ConsoleScaffold(
-        onNavigate = onNavigate,
         onBack = onBack,
-        activeDestination = ProgramLibraryDestination.PROGRAMS,
     ) {
         BoxWithConstraints(
             modifier = Modifier

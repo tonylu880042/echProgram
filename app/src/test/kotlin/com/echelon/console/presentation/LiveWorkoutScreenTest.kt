@@ -166,16 +166,6 @@ class LiveWorkoutScreenTest {
     }
 
     @Test
-    fun `active navigation rail does not emit a destination callback`() {
-        val destinations = mutableListOf<ProgramLibraryDestination>()
-        setContent(state = activeState(), onNavigate = destinations::add)
-
-        composeTestRule.onNodeWithContentDescription("Dashboard").performClick()
-
-        assertEquals(emptyList<ProgramLibraryDestination>(), destinations)
-    }
-
-    @Test
     fun `no session offers a clear return path`() {
         var backCount = 0
         setContent(state = LiveWorkoutUiState.NoSession, onBackToPrograms = { backCount++ })
@@ -340,7 +330,6 @@ class LiveWorkoutScreenTest {
         composeTestRule.activity.setContent {
             LiveWorkoutRoute(
                 viewModel = viewModel,
-                onNavigate = {},
                 onBackToPrograms = {},
                 equipmentState = EquipmentReadState(connection = EquipmentConnection.Disconnected),
             )
@@ -366,7 +355,7 @@ class LiveWorkoutScreenTest {
 
         composeTestRule.mainClock.autoAdvance = false
         composeTestRule.activity.setContent {
-            LiveWorkoutRoute(viewModel = viewModel, onNavigate = {}, onBackToPrograms = {})
+            LiveWorkoutRoute(viewModel = viewModel, onBackToPrograms = {})
         }
 
         composeTestRule.onNodeWithText("WORKOUT STOPPED").assertDoesNotExist()
@@ -393,7 +382,6 @@ class LiveWorkoutScreenTest {
         equipmentState: EquipmentReadState = EquipmentReadState(),
         onAction: (LiveWorkoutAction) -> Unit = {},
         onBackToPrograms: () -> Unit = {},
-        onNavigate: (ProgramLibraryDestination) -> Unit = {},
     ) {
         composeTestRule.activity.setContent {
             LiveWorkoutScreen(
@@ -401,7 +389,6 @@ class LiveWorkoutScreenTest {
                 equipmentState = equipmentState,
                 onAction = onAction,
                 onBackToPrograms = onBackToPrograms,
-                onNavigate = onNavigate,
             )
         }
     }

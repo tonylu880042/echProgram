@@ -46,12 +46,9 @@ internal fun VerticalWorkoutConfiguringScreen(
     state: ProgramSetupUiState.VerticalConfiguring,
     onAction: (ProgramSetupAction) -> Unit,
     onBack: () -> Unit,
-    onNavigate: (ProgramLibraryDestination) -> Unit,
 ) {
     ConsoleScaffold(
-        onNavigate = onNavigate,
         onBack = onBack,
-        activeDestination = ProgramLibraryDestination.PROGRAMS,
     ) {
         Column(
             modifier = Modifier
@@ -86,12 +83,9 @@ internal fun VerticalWorkoutDraftPreviewScreen(
     state: ProgramSetupUiState.VerticalDraftPreview,
     onAction: (ProgramSetupAction) -> Unit,
     onBack: () -> Unit,
-    onNavigate: (ProgramLibraryDestination) -> Unit,
 ) {
     ConsoleScaffold(
-        onNavigate = onNavigate,
         onBack = onBack,
-        activeDestination = ProgramLibraryDestination.PROGRAMS,
     ) {
         Column(
             modifier = Modifier

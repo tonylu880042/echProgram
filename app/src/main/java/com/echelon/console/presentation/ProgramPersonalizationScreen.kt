@@ -58,12 +58,9 @@ fun ProgramPersonalizationScreen(
     state: ProgramSetupUiState.Personalizing,
     onAction: (ProgramSetupAction) -> Unit,
     onBack: () -> Unit,
-    onNavigate: (ProgramLibraryDestination) -> Unit,
 ) {
     ConsoleScaffold(
-        onNavigate = onNavigate,
         onBack = onBack,
-        activeDestination = ProgramLibraryDestination.PROGRAMS,
     ) {
         BoxWithConstraints(
             modifier = Modifier

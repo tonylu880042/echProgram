@@ -39,7 +39,6 @@ import com.echelon.console.presentation.EquipmentTelemetryViewModelFactory
 import com.echelon.console.presentation.LiveWorkoutRoute
 import com.echelon.console.presentation.LiveWorkoutViewModel
 import com.echelon.console.presentation.LiveWorkoutViewModelFactory
-import com.echelon.console.presentation.ProgramLibraryDestination
 import com.echelon.console.presentation.ProgramLibraryRoute
 import com.echelon.console.presentation.ProgramLibraryViewModel
 import com.echelon.console.presentation.ProgramLibraryViewModelFactory
@@ -129,18 +128,12 @@ class MainActivity : ComponentActivity() {
                 when (setupState) {
                     ProgramSetupUiState.Library -> ProgramLibraryRoute(
                         viewModel = programLibraryViewModel,
-                        onNavigate = { _: ProgramLibraryDestination ->
-                            // Rail navigation remains an explicit seam for future console modes.
-                        },
                         onOpenProgram = { programId ->
                             programSetupViewModel.onAction(ProgramSetupAction.OpenProgram(programId))
                         },
                     )
                     is ProgramSetupUiState.Started -> LiveWorkoutRoute(
                         viewModel = liveWorkoutViewModel,
-                        onNavigate = { _: ProgramLibraryDestination ->
-                            // Active workouts keep rail navigation disabled.
-                        },
                         onBackToPrograms = {
                             programSetupViewModel.onAction(ProgramSetupAction.Back)
                         },
@@ -149,9 +142,6 @@ class MainActivity : ComponentActivity() {
 
                     else -> ProgramSetupRoute(
                         viewModel = programSetupViewModel,
-                        onNavigate = { _: ProgramLibraryDestination ->
-                            // Rail navigation remains an explicit seam for future console modes.
-                        },
                         onShowLibrary = {
                             programSetupViewModel.onAction(ProgramSetupAction.Back)
                         },

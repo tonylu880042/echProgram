@@ -55,7 +55,10 @@ keeping the shared console chrome from Gate 1:
   restrained `WORKOUT READY` handoff. `MainActivity` is the composition root
   that wires the static detail adapter, device capability input, and temporary
   Gate 3 starter seam.
-- The shared rail/header consumes Compose safe-drawing insets. `BoxWithConstraints`
+- The shared console frame consumes Compose safe-drawing insets. The 64dp rail and
+  the static TELEMETRY · BT WF BAT PROFILE header were removed (2026-12-15): none
+  of those controls had a destination. Screens with a return path show a 56dp back
+  bar only; add navigation back when a second destination exists. `BoxWithConstraints`
   selects a two-column wide-landscape arrangement and a scrollable compact
   arrangement; no 5:4 export dimensions are hard-coded.
 

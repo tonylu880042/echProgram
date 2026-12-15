@@ -93,16 +93,6 @@ class ProgramDetailScreenTest {
     }
 
     @Test
-    fun `rail callback is exposed with labeled history item`() {
-        val destinations = mutableListOf<ProgramLibraryDestination>()
-        setContent(onNavigate = destinations::add)
-
-        composeTestRule.onNodeWithText("History").performClick()
-
-        assertEquals(listOf(ProgramLibraryDestination.HISTORY), destinations)
-    }
-
-    @Test
     @Config(qualifiers = "w1280dp-h720dp-land")
     fun `landscape content stays inside safe drawing insets`() {
         setContent()
@@ -116,14 +106,12 @@ class ProgramDetailScreenTest {
         }
         composeTestRule.waitForIdle()
 
-        val header = composeTestRule.onNodeWithText("TELEMETRY").fetchSemanticsNode()
+        val header = composeTestRule.onNodeWithContentDescription("Back").fetchSemanticsNode()
         val title = composeTestRule.onNodeWithText("FAT BURN").fetchSemanticsNode()
-        val rail = composeTestRule.onNodeWithText("Programs").fetchSemanticsNode()
         val root = composeTestRule.onRoot().fetchSemanticsNode()
 
         assertTrue("header overlaps status bar", header.boundsInRoot.top >= 24f)
         assertTrue("title overlaps status bar", title.boundsInRoot.top >= 24f)
-        assertTrue("rail overlaps status bar", rail.boundsInRoot.top >= 24f)
         composeTestRule.onNodeWithText("START WORKOUT").performScrollTo().assertIsDisplayed()
         val action = composeTestRule.onNodeWithText("START WORKOUT").fetchSemanticsNode()
         assertTrue("action overlaps navigation bar", action.boundsInRoot.bottom <= root.boundsInRoot.bottom - 24f)
@@ -142,7 +130,6 @@ class ProgramDetailScreenTest {
         onBack: () -> Unit = {},
         onMakeItYours: () -> Unit = {},
         onStartDefault: () -> Unit = {},
-        onNavigate: (ProgramLibraryDestination) -> Unit = {},
     ) {
         composeTestRule.activity.setContent {
             ProgramDetailScreen(
@@ -150,7 +137,6 @@ class ProgramDetailScreenTest {
                 onBack = onBack,
                 onMakeItYours = onMakeItYours,
                 onStartDefault = onStartDefault,
-                onNavigate = onNavigate,
             )
         }
     }

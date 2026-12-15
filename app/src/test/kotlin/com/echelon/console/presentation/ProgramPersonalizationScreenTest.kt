@@ -206,14 +206,12 @@ class ProgramPersonalizationScreenTest {
         state: ProgramSetupUiState.Personalizing = personalizingState(),
         onAction: (ProgramSetupAction) -> Unit = {},
         onBack: () -> Unit = {},
-        onNavigate: (ProgramLibraryDestination) -> Unit = {},
     ) {
         composeTestRule.activity.setContent {
             ProgramPersonalizationScreen(
                 state = state,
                 onAction = onAction,
                 onBack = onBack,
-                onNavigate = onNavigate,
             )
         }
     }

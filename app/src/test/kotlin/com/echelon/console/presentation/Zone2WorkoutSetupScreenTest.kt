@@ -213,7 +213,6 @@ class Zone2WorkoutSetupScreenTest {
             ProgramSetupScreen(
                 state = state,
                 onAction = onAction,
-                onNavigate = {},
                 onShowLibrary = {},
                 equipmentState = equipmentState,
             )
@@ -234,7 +233,6 @@ class Zone2WorkoutSetupScreenTest {
                         else -> state
                     }
                 },
-                onNavigate = {},
                 onShowLibrary = {},
                 equipmentState = EquipmentReadState(),
             )

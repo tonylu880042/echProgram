@@ -4,8 +4,10 @@ import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -39,7 +41,6 @@ class ProgramLibraryScreenTest {
             ProgramLibraryScreen(
                 state = readyState(),
                 onAction = {},
-                onNavigate = {},
             )
         }
 
@@ -66,7 +67,6 @@ class ProgramLibraryScreenTest {
             ProgramLibraryScreen(
                 state = readyState(),
                 onAction = actions::add,
-                onNavigate = {},
                 onOpenProgram = opened::add,
             )
         }
@@ -87,7 +87,6 @@ class ProgramLibraryScreenTest {
             ProgramLibraryScreen(
                 state = readyState(),
                 onAction = {},
-                onNavigate = {},
                 onOpenProgram = opened::add,
             )
         }
@@ -105,7 +104,6 @@ class ProgramLibraryScreenTest {
             ProgramLibraryScreen(
                 state = readyState(),
                 onAction = actions::add,
-                onNavigate = {},
             )
         }
 
@@ -125,7 +123,6 @@ class ProgramLibraryScreenTest {
             ProgramLibraryScreen(
                 state = ProgramLibraryUiState.Loading,
                 onAction = {},
-                onNavigate = {},
             )
         }
         composeTestRule.onNodeWithText("LOADING PROGRAM LIBRARY").assertIsDisplayed()
@@ -141,7 +138,6 @@ class ProgramLibraryScreenTest {
                     activeCategory = ProgramCategory.SWEAT,
                 ),
                 onAction = {},
-                onNavigate = {},
             )
         }
         composeTestRule.onNodeWithText("NO MATCHING PROGRAMS").performScrollTo().assertIsDisplayed()
@@ -153,7 +149,6 @@ class ProgramLibraryScreenTest {
             ProgramLibraryScreen(
                 state = ProgramLibraryUiState.Error("Catalog offline"),
                 onAction = {},
-                onNavigate = {},
             )
         }
         composeTestRule.onNodeWithText("PROGRAM LIBRARY ERROR").assertIsDisplayed()
@@ -161,23 +156,17 @@ class ProgramLibraryScreenTest {
     }
 
     @Test
-    fun `rail selection invokes navigation callback`() {
-        val destinations = mutableListOf<ProgramLibraryDestination>()
+    fun `chrome has no placeholder navigation or status that does nothing`() {
         composeTestRule.activity.setContent {
             ProgramLibraryScreen(
                 state = readyState(),
                 onAction = {},
-                onNavigate = destinations::add,
             )
         }
 
-        composeTestRule.onNodeWithText("Programs").performClick()
-        composeTestRule.onNodeWithText("History").performClick()
-
-        assertEquals(
-            listOf(ProgramLibraryDestination.PROGRAMS, ProgramLibraryDestination.HISTORY),
-            destinations,
-        )
+        listOf("Dashboard", "Programs", "Free Run", "History", "Settings", "TELEMETRY", "BT", "WF", "BAT", "PROFILE")
+            .forEach { label -> composeTestRule.onAllNodesWithText(label).assertCountEquals(0) }
+        composeTestRule.onAllNodesWithContentDescription("Dashboard").assertCountEquals(0)
     }
 
     @Test
@@ -187,7 +176,6 @@ class ProgramLibraryScreenTest {
             ProgramLibraryScreen(
                 state = readyState(),
                 onAction = {},
-                onNavigate = {},
             )
         }
         composeTestRule.runOnIdle {
@@ -202,18 +190,12 @@ class ProgramLibraryScreenTest {
 
         val heading = composeTestRule.onNodeWithText("WHAT DO YOU WANT TODAY?")
             .fetchSemanticsNode()
-        val telemetry = composeTestRule.onNodeWithText("TELEMETRY")
-            .fetchSemanticsNode()
-        val rail = composeTestRule.onNodeWithText("Programs")
-            .fetchSemanticsNode()
         val allPrograms = composeTestRule.onNodeWithText("ALL PROGRAMS")
             .performScrollTo()
             .fetchSemanticsNode()
         val root = composeTestRule.onRoot().fetchSemanticsNode()
 
-        assertTrue("telemetry header overlaps status bar", telemetry.boundsInRoot.top >= 24f)
         assertTrue("heading overlaps status bar", heading.boundsInRoot.top >= 24f)
-        assertTrue("rail overlaps status bar", rail.boundsInRoot.top >= 24f)
         assertTrue(
             "all programs overlaps navigation bar",
             allPrograms.boundsInRoot.bottom <= root.boundsInRoot.bottom - 24f,
@@ -224,7 +206,7 @@ class ProgramLibraryScreenTest {
     @Test
     fun `every program card shows its intensity profile`() {
         composeTestRule.activity.setContent {
-            ProgramLibraryScreen(state = readyState(), onAction = {}, onNavigate = {})
+            ProgramLibraryScreen(state = readyState(), onAction = {})
         }
         val catalog = StaticProgramCatalog()
         val titles = catalog.listHeroPrograms().map { it.title } + catalog.listPrograms().map { it.title }
@@ -245,7 +227,7 @@ class ProgramLibraryScreenTest {
     @Test
     fun `hero card facts come from the catalog instead of fixed copy`() {
         composeTestRule.activity.setContent {
-            ProgramLibraryScreen(state = readyState(), onAction = {}, onNavigate = {})
+            ProgramLibraryScreen(state = readyState(), onAction = {})
         }
 
         composeTestRule.onAllNodesWithText("INTENSITY: MEDIUM", useUnmergedTree = true)[0].assertIsDisplayed()
@@ -264,7 +246,7 @@ class ProgramLibraryScreenTest {
     @Config(qualifiers = "w1280dp-h800dp-land")
     fun `first landscape screen shows two full rows of supporting programs`() {
         composeTestRule.activity.setContent {
-            ProgramLibraryScreen(state = readyState(), onAction = {}, onNavigate = {})
+            ProgramLibraryScreen(state = readyState(), onAction = {})
         }
         val root = composeTestRule.onRoot().fetchSemanticsNode().boundsInRoot
 

@@ -51,14 +51,11 @@ internal fun Zone2WorkoutSetupScreen(
     state: ProgramSetupUiState.Zone2Configuring,
     onAction: (ProgramSetupAction) -> Unit,
     onBack: () -> Unit,
-    onNavigate: (ProgramLibraryDestination) -> Unit,
     equipmentState: EquipmentReadState = EquipmentReadState(),
     modifier: Modifier = Modifier,
 ) {
     ConsoleScaffold(
-        onNavigate = onNavigate,
         onBack = onBack,
-        activeDestination = ProgramLibraryDestination.PROGRAMS,
         modifier = modifier,
     ) {
         Column(

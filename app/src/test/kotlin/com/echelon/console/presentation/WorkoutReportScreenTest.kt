@@ -75,7 +75,6 @@ class WorkoutReportScreenTest {
                 equipmentState = EquipmentReadState(),
                 onAction = {},
                 onBackToPrograms = onDone,
-                onNavigate = {},
             )
         }
     }

@@ -44,13 +44,10 @@ internal fun CalorieTargetWorkoutSetupScreen(
     state: ProgramSetupUiState.CalorieTargetConfiguring,
     onAction: (ProgramSetupAction) -> Unit,
     onBack: () -> Unit,
-    onNavigate: (ProgramLibraryDestination) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     ConsoleScaffold(
-        onNavigate = onNavigate,
         onBack = onBack,
-        activeDestination = ProgramLibraryDestination.PROGRAMS,
         modifier = modifier,
     ) {
         Column(

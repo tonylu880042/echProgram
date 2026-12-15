@@ -131,7 +131,6 @@ class VerticalWorkoutSetupScreenTest {
             ProgramSetupScreen(
                 state = state,
                 onAction = onAction,
-                onNavigate = {},
                 onShowLibrary = {},
             )
         }

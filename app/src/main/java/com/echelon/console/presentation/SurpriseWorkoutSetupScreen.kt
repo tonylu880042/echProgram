@@ -46,12 +46,9 @@ internal fun SurpriseWorkoutConfiguringScreen(
     state: ProgramSetupUiState.Configuring,
     onAction: (ProgramSetupAction) -> Unit,
     onBack: () -> Unit,
-    onNavigate: (ProgramLibraryDestination) -> Unit,
 ) {
     ConsoleScaffold(
-        onNavigate = onNavigate,
         onBack = onBack,
-        activeDestination = ProgramLibraryDestination.PROGRAMS,
     ) {
         Column(
             modifier = Modifier
@@ -100,12 +97,9 @@ internal fun SurpriseWorkoutDraftPreviewScreen(
     state: ProgramSetupUiState.DraftPreview,
     onAction: (ProgramSetupAction) -> Unit,
     onBack: () -> Unit,
-    onNavigate: (ProgramLibraryDestination) -> Unit,
 ) {
     ConsoleScaffold(
-        onNavigate = onNavigate,
         onBack = onBack,
-        activeDestination = ProgramLibraryDestination.PROGRAMS,
     ) {
         Column(
             modifier = Modifier

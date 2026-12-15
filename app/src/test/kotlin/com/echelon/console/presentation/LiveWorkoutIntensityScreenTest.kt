@@ -227,7 +227,6 @@ class LiveWorkoutIntensityScreenTest {
                 equipmentState = EquipmentReadState(),
                 onAction = onAction,
                 onBackToPrograms = {},
-                onNavigate = {},
             )
         }
     }

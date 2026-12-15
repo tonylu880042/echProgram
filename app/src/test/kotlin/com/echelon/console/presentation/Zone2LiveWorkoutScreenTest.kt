@@ -242,7 +242,6 @@ class Zone2LiveWorkoutScreenTest {
                 equipmentState = EquipmentReadState(),
                 onAction = {},
                 onBackToPrograms = {},
-                onNavigate = {},
             )
         }
     }

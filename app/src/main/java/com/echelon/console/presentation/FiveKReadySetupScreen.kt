@@ -46,12 +46,9 @@ internal fun FiveKReadyConfiguringScreen(
     state: ProgramSetupUiState.FiveKReadyConfiguring,
     onAction: (ProgramSetupAction) -> Unit,
     onBack: () -> Unit,
-    onNavigate: (ProgramLibraryDestination) -> Unit,
 ) {
     ConsoleScaffold(
-        onNavigate = onNavigate,
         onBack = onBack,
-        activeDestination = ProgramLibraryDestination.PROGRAMS,
     ) {
         Column(
             modifier = Modifier
@@ -93,12 +90,9 @@ internal fun FiveKReadyDraftPreviewScreen(
     state: ProgramSetupUiState.FiveKReadyDraftPreview,
     onAction: (ProgramSetupAction) -> Unit,
     onBack: () -> Unit,
-    onNavigate: (ProgramLibraryDestination) -> Unit,
 ) {
     ConsoleScaffold(
-        onNavigate = onNavigate,
         onBack = onBack,
-        activeDestination = ProgramLibraryDestination.PROGRAMS,
     ) {
         Column(
             modifier = Modifier

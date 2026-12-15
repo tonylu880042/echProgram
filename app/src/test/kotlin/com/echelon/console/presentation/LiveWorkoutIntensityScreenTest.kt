@@ -1,0 +1,189 @@
+package com.echelon.console.presentation
+
+import androidx.activity.compose.setContent
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertHeightIsEqualTo
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
+import com.echelon.console.MainActivity
+import com.echelon.console.data.StaticProgramCatalog
+import com.echelon.console.domain.EquipmentReadState
+import com.echelon.console.domain.ProgramId
+import com.echelon.console.domain.ProgramPreviewMode
+import com.echelon.console.domain.WorkoutTimelineCompileResult
+import com.echelon.console.domain.WorkoutTimelineCompiler
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], qualifiers = "w1280dp-h800dp-land")
+class LiveWorkoutIntensityScreenTest {
+    @get:Rule
+    val composeTestRule = createAndroidComposeRule<MainActivity>()
+
+    @Test
+    fun `running fat burn shows a full screen intensity plan with nine bars`() {
+        setContent(fatBurnAt(PUSH_RUNNING_SECOND))
+
+        composeTestRule.onAllNodesWithTag(INTENSITY_PLAN_BAR_TAG).assertCountEquals(9)
+        composeTestRule.onAllNodesWithText("NOW").assertCountEquals(3)
+        composeTestRule.onNodeWithText("FAT BURN").assertIsDisplayed()
+        composeTestRule.onNodeWithText("SEGMENT 4 OF 9").assertIsDisplayed()
+        composeTestRule.onNodeWithText("TIME LEFT IN PUSH").assertIsDisplayed()
+        composeTestRule.onNodeWithText("01:32").assertIsDisplayed()
+        composeTestRule.onNodeWithText("NEXT · CLIMB").assertIsDisplayed()
+        composeTestRule.onAllNodesWithContentDescription("Dashboard").assertCountEquals(0)
+        composeTestRule.onAllNodesWithText("GET READY", substring = true).assertCountEquals(0)
+    }
+
+    @Test
+    fun `ten seconds before a change the card switches to get ready with before and after`() {
+        setContent(fatBurnAt(PUSH_END_SECOND - 8))
+
+        composeTestRule.onNodeWithText("GET READY · CLIMB IN").assertIsDisplayed()
+        composeTestRule.onNodeWithText("0:08").assertIsDisplayed()
+        composeTestRule.onNodeWithText("SPEED 4.5 → 3.2 MPH ↓").assertIsDisplayed()
+        composeTestRule.onNodeWithText("INCLINE 3.0 → 10.0 % ↑").assertIsDisplayed()
+        composeTestRule.onNodeWithText("NEXT 0:08").assertIsDisplayed()
+    }
+
+    @Test
+    fun `final segment never shows get ready`() {
+        setContent(fatBurnAt(FAT_BURN_TOTAL_SECONDS - 5))
+
+        composeTestRule.onNodeWithText("FINAL SEGMENT").assertIsDisplayed()
+        composeTestRule.onAllNodesWithText("GET READY", substring = true).assertCountEquals(0)
+    }
+
+    @Test
+    fun `paused state makes resume the cyan action and marks resume targets`() {
+        val actions = mutableListOf<LiveWorkoutAction>()
+        setContent(fatBurnAt(PUSH_RUNNING_SECOND, paused = true), onAction = actions::add)
+
+        composeTestRule.onNodeWithText("PAUSED · BELT STOPPED").assertIsDisplayed()
+        composeTestRule.onNodeWithText("WHEN YOU RESUME").assertIsDisplayed()
+        composeTestRule.onAllNodesWithText("RESUME").assertCountEquals(3)
+        composeTestRule.onNodeWithContentDescription("Resume workout").performClick()
+
+        assertEquals(listOf(LiveWorkoutAction.PauseResume), actions)
+    }
+
+    @Test
+    fun `end is visible as a large single tap action`() {
+        val actions = mutableListOf<LiveWorkoutAction>()
+        setContent(fatBurnAt(PUSH_RUNNING_SECOND), onAction = actions::add)
+
+        composeTestRule.onNodeWithTag(LIVE_ACTION_BAR_TAG).assertHeightIsEqualTo(96.dp)
+        composeTestRule.onNodeWithContentDescription("End workout")
+            .assertIsDisplayed()
+            .assertHeightIsAtLeast(64.dp)
+            .performClick()
+
+        assertEquals(listOf(LiveWorkoutAction.End), actions)
+    }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h720dp-land")
+    fun `end stays visible at the shortest supported landscape height`() {
+        setContent(fatBurnAt(PUSH_RUNNING_SECOND))
+
+        composeTestRule.onNodeWithContentDescription("End workout").assertIsDisplayed()
+    }
+
+    @Test
+    fun `preview ladders are display only with no click action`() {
+        setContent(fatBurnAt(PUSH_RUNNING_SECOND))
+
+        listOf("Increase speed", "Decrease speed", "Increase incline", "Decrease incline").forEach { label ->
+            composeTestRule.onNodeWithContentDescription(label, substring = true)
+                .assertIsNotEnabled()
+                .assert(SemanticsMatcher.keyNotDefined(SemanticsActions.OnClick))
+                .assertHeightIsAtLeast(64.dp)
+        }
+        composeTestRule.onAllNodesWithText("SET ON TREADMILL").assertCountEquals(2)
+        composeTestRule.onAllNodes(hasClickAction()).assertCountEquals(2)
+    }
+
+    @Test
+    fun `missing telemetry shows dashes instead of numbers`() {
+        setContent(fatBurnAt(PUSH_RUNNING_SECOND))
+
+        composeTestRule.onAllNodesWithText("--").assertCountEquals(3)
+    }
+
+    @Test
+    fun `typed context programs keep their dedicated layout`() {
+        val workout = fatBurnAt(PUSH_RUNNING_SECOND)
+            .copy(runWalkSummary = LiveWorkoutRunWalkSummary(runMinutes = 1, walkMinutes = 1))
+        setContent(workout)
+
+        composeTestRule.onNodeWithText("PLANNED RUN").assertIsDisplayed()
+        composeTestRule.onAllNodesWithTag(INTENSITY_PLAN_BAR_TAG).assertCountEquals(0)
+    }
+
+    private fun setContent(
+        workout: LiveWorkoutReadModel,
+        onAction: (LiveWorkoutAction) -> Unit = {},
+    ) {
+        composeTestRule.activity.setContent {
+            LiveWorkoutScreen(
+                state = LiveWorkoutUiState.Active(workout),
+                equipmentState = EquipmentReadState(),
+                onAction = onAction,
+                onBackToPrograms = {},
+                onNavigate = {},
+            )
+        }
+    }
+
+    private fun fatBurnAt(elapsed: Int, paused: Boolean = false): LiveWorkoutReadModel {
+        val detail = checkNotNull(StaticProgramCatalog().findProgramDetail(ProgramId("FAT_BURN")))
+        val timeline = when (val result = WorkoutTimelineCompiler.compile(detail, detail.defaultSettings)) {
+            is WorkoutTimelineCompileResult.Valid -> result.timeline
+            is WorkoutTimelineCompileResult.Invalid -> error("Expected a valid timeline, got $result")
+        }
+        val plan = timeline.segments
+        val index = plan.indexOfFirst { elapsed < it.endSecond }
+        val segment = plan[index]
+        val next = plan.getOrNull(index + 1)
+        return LiveWorkoutReadModel(
+            programId = timeline.programId,
+            elapsedSeconds = elapsed,
+            remainingSeconds = timeline.totalDurationSeconds - elapsed,
+            currentSegment = LiveWorkoutSegment(index, segment.name, effort = segment.effort),
+            nextSegment = next?.let { LiveWorkoutSegment(index + 1, it.name, effort = it.effort) },
+            secondsUntilNextSegment = next?.let { segment.endSecond - elapsed },
+            targetSpeed = segment.targetSpeed,
+            targetIncline = segment.targetIncline,
+            isPaused = paused,
+            programTitle = "FAT BURN",
+            previewMode = ProgramPreviewMode.FIXED_PROFILE_PREVIEW,
+            plan = plan,
+        )
+    }
+
+    private companion object {
+        // FAT BURN 30 min: Warm Up 0-300, Climb 300-480, Climb 480-660, Push 660-840.
+        const val PUSH_END_SECOND = 840
+        const val PUSH_RUNNING_SECOND = 748
+        const val FAT_BURN_TOTAL_SECONDS = 1_800
+    }
+}

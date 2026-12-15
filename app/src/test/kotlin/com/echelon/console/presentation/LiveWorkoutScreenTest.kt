@@ -352,6 +352,26 @@ class LiveWorkoutScreenTest {
     }
 
     @Test
+    fun `route does not flash the previous stopped session when a new session starts`() {
+        val coordinator = startedCoordinator()
+        val viewModel = LiveWorkoutViewModel(
+            controller = coordinator,
+            tickSource = WorkoutSessionTickSource { emptyFlow() },
+            dispatcher = Dispatchers.Unconfined,
+            getProgramDetail = GetProgramDetail(StaticProgramCatalog()),
+        )
+        viewModel.onAction(LiveWorkoutAction.End)
+        check(coordinator.start(fatBurnPlan()) is WorkoutSessionStarterResult.Started)
+
+        composeTestRule.mainClock.autoAdvance = false
+        composeTestRule.activity.setContent {
+            LiveWorkoutRoute(viewModel = viewModel, onNavigate = {}, onBackToPrograms = {})
+        }
+
+        composeTestRule.onNodeWithText("WORKOUT STOPPED").assertDoesNotExist()
+    }
+
+    @Test
     @Config(qualifiers = "w1280dp-h720dp-land")
     fun `active end action is displayed without scrolling at supported landscape height`() {
         setContent(state = activeState())
@@ -409,10 +429,14 @@ class LiveWorkoutScreenTest {
         ),
     )
 
-    private fun startedCoordinator(): InMemoryWorkoutSessionCoordinator {
-        val catalog = StaticProgramCatalog()
-        val detail = checkNotNull(catalog.findProgramDetail(ProgramId("FAT_BURN")))
-        val validated = when (
+    private fun startedCoordinator(): InMemoryWorkoutSessionCoordinator =
+        InMemoryWorkoutSessionCoordinator(StaticProgramCatalog()).also { coordinator ->
+            check(coordinator.start(fatBurnPlan()) is WorkoutSessionStarterResult.Started)
+        }
+
+    private fun fatBurnPlan(): ValidatedWorkoutPlan {
+        val detail = checkNotNull(StaticProgramCatalog().findProgramDetail(ProgramId("FAT_BURN")))
+        return when (
             val result = ValidatedWorkoutPlan.create(
                 WorkoutPlan(
                     programId = detail.programId,
@@ -427,9 +451,6 @@ class LiveWorkoutScreenTest {
         ) {
             is ValidatedWorkoutPlanResult.Valid -> result.plan
             is ValidatedWorkoutPlanResult.Invalid -> error("Expected a valid workout plan")
-        }
-        return InMemoryWorkoutSessionCoordinator(catalog).also { coordinator ->
-            check(coordinator.start(validated) is WorkoutSessionStarterResult.Started)
         }
     }
 }

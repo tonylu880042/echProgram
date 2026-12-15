@@ -196,6 +196,7 @@ class LiveWorkoutViewModel(
             verticalContext = verticalContextFor(timeline),
             zone2Context = zone2ContextFor(timeline),
             calorieTargetContext = calorieTargetContextFor(timeline),
+            plan = timeline.segments,
         )
     }
 

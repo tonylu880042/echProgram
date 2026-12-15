@@ -1,6 +1,7 @@
 package com.echelon.console.presentation
 
 import com.echelon.console.domain.EffortLevel
+import com.echelon.console.domain.WorkoutTimelineSegment
 import com.echelon.console.domain.EquipmentConnection
 import com.echelon.console.domain.EquipmentType
 import com.echelon.console.domain.HeartRateTargetRange
@@ -58,6 +59,7 @@ data class LiveWorkoutReadModel(
     val verticalContext: LiveVerticalWorkoutContext? = null,
     val zone2Context: LiveZone2HeartRateContext? = null,
     val calorieTargetContext: LiveCalorieTargetContext? = null,
+    val plan: List<WorkoutTimelineSegment> = emptyList(),
 )
 
 data class LiveWorkoutSegment(

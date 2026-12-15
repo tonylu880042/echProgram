@@ -160,6 +160,7 @@ class LiveWorkoutViewModelTest {
         val active = assertActive(viewModel.state.value)
         assertEquals(EffortLevel.VERY_HARD, active.currentSegment.effort)
         assertEquals(EffortLevel.HARD, active.nextSegment?.effort)
+        assertEquals(timeline.segments, active.plan)
     }
 
     @Test

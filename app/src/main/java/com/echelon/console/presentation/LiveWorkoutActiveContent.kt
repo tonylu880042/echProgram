@@ -79,7 +79,7 @@ internal fun LiveWorkoutActiveContent(
     }
 }
 
-private fun equipmentConnectionTitle(connection: EquipmentConnection): String = when (connection) {
+internal fun equipmentConnectionTitle(connection: EquipmentConnection): String = when (connection) {
     EquipmentConnection.Connecting -> "CONNECTING TO FITOS"
     EquipmentConnection.Disconnected -> "EQUIPMENT NOT CONNECTED"
     EquipmentConnection.Ready -> "FITOS TELEMETRY READY"

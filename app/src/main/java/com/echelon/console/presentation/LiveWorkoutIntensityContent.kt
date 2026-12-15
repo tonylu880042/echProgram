@@ -44,6 +44,7 @@ import com.echelon.console.domain.EquipmentDistanceUnit
 import com.echelon.console.domain.EquipmentReadState
 import com.echelon.console.domain.EquipmentSpeedUnit
 import com.echelon.console.domain.EquipmentTelemetry
+import com.echelon.console.domain.SEGMENT_CHANGE_WARNING_SECONDS
 import java.util.Locale
 
 /**

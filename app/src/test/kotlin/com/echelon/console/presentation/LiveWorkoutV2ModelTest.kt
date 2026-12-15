@@ -3,6 +3,7 @@ package com.echelon.console.presentation
 import com.echelon.console.domain.InclineTenths
 import com.echelon.console.domain.ProgramId
 import com.echelon.console.domain.ProgramPreviewMode
+import com.echelon.console.domain.SEGMENT_CHANGE_WARNING_SECONDS
 import com.echelon.console.domain.SpeedTenths
 import com.echelon.console.domain.WorkoutTimelineSegment
 import org.junit.Assert.assertEquals

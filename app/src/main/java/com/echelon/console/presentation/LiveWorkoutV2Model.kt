@@ -1,9 +1,7 @@
 package com.echelon.console.presentation
 
+import com.echelon.console.domain.SEGMENT_CHANGE_WARNING_SECONDS
 import com.echelon.console.domain.WorkoutTimelineSegment
-
-/** Seconds before a segment change when the screen switches to the GET READY countdown. */
-internal const val SEGMENT_CHANGE_WARNING_SECONDS = 10
 
 internal const val LADDER_ROWS = 5
 

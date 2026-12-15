@@ -9,6 +9,7 @@ import com.echelon.console.domain.InclineTenths
 import com.echelon.console.domain.ProgramId
 import com.echelon.console.domain.ProgramPreviewMode
 import com.echelon.console.domain.SpeedTenths
+import com.echelon.console.domain.WorkoutReport
 import com.echelon.console.domain.VerticalElevationSource
 import com.echelon.console.domain.VerticalProgressStatus
 import com.echelon.console.domain.VerticalTarget
@@ -207,4 +208,5 @@ data class LiveWorkoutSummary(
     val verticalContext: LiveVerticalWorkoutContext? = null,
     val zone2Context: LiveZone2HeartRateContext? = null,
     val calorieTargetContext: LiveCalorieTargetContext? = null,
+    val report: WorkoutReport? = null,
 )

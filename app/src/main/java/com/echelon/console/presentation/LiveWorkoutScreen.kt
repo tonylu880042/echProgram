@@ -114,13 +114,13 @@ fun LiveWorkoutScreen(
                 onAction = onAction,
             )
 
-            is LiveWorkoutUiState.Completed -> LiveWorkoutTerminalContent(
+            is LiveWorkoutUiState.Completed -> WorkoutReportContent(
                 title = completionTitle(state.summary.previewMode),
                 summary = state.summary,
                 onDone = onBackToPrograms,
             )
 
-            is LiveWorkoutUiState.Stopped -> LiveWorkoutTerminalContent(
+            is LiveWorkoutUiState.Stopped -> WorkoutReportContent(
                 title = "WORKOUT STOPPED",
                 summary = state.summary,
                 onDone = onBackToPrograms,
@@ -171,90 +171,6 @@ private fun LiveWorkoutStatusContent(
             modifier = Modifier
                 .padding(top = 24.dp)
                 .widthIn(min = 180.dp),
-        )
-    }
-}
-
-@Composable
-private fun LiveWorkoutTerminalContent(
-    title: String,
-    summary: LiveWorkoutSummary,
-    onDone: () -> Unit,
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.Start,
-    ) {
-        Text(text = title, color = Cyan, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-        Text(
-            text = summary.programTitle,
-            color = PrimaryText,
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(top = 8.dp),
-        )
-        if (summary.previewMode != ProgramPreviewMode.FIXED_PROFILE_PREVIEW) {
-            Text(
-                text = summary.previewMode.disclosureMessage(),
-                color = MutedText,
-                fontSize = 13.sp,
-                modifier = Modifier.padding(top = 8.dp),
-            )
-        }
-        summary.verticalContext?.let { context ->
-            LiveVerticalContextPanel(context)
-        }
-        summary.zone2Context?.let { context ->
-            LiveZone2HeartRatePanel(context)
-        }
-        summary.calorieTargetContext?.let { context ->
-            LiveCalorieTargetPanel(context)
-        }
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 20.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            LiveWorkoutMetric(
-                label = "ELAPSED",
-                value = formatWorkoutClock(summary.elapsedSeconds),
-                modifier = Modifier.weight(1f),
-            )
-            LiveWorkoutMetric(
-                label = "TOTAL DURATION",
-                value = formatWorkoutClock(summary.totalDurationSeconds),
-                modifier = Modifier.weight(1f),
-            )
-        }
-        summary.runWalkSummary?.let { runWalkSummary ->
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                LiveWorkoutMetric(
-                    label = "PLANNED RUN",
-                    value = "${runWalkSummary.runMinutes} MIN",
-                    modifier = Modifier.weight(1f),
-                )
-                LiveWorkoutMetric(
-                    label = "PLANNED WALK",
-                    value = "${runWalkSummary.walkMinutes} MIN",
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        }
-        LiveWorkoutActionButton(
-            label = "DONE",
-            onClick = onDone,
-            modifier = Modifier
-                .padding(top = 24.dp)
-                .widthIn(min = 140.dp),
         )
     }
 }

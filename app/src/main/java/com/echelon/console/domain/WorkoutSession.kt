@@ -52,6 +52,7 @@ sealed interface WorkoutSessionState {
     data class Running(
         override val timeline: WorkoutTimeline,
         val progress: WorkoutSessionProgress,
+        val log: WorkoutSessionLog = WorkoutSessionLog(),
     ) : WorkoutSessionState {
         override val kind: WorkoutSessionStateKind = WorkoutSessionStateKind.RUNNING
     }
@@ -59,6 +60,7 @@ sealed interface WorkoutSessionState {
     data class Paused(
         override val timeline: WorkoutTimeline,
         val progress: WorkoutSessionProgress,
+        val log: WorkoutSessionLog = WorkoutSessionLog(),
     ) : WorkoutSessionState {
         override val kind: WorkoutSessionStateKind = WorkoutSessionStateKind.PAUSED
     }
@@ -67,6 +69,7 @@ sealed interface WorkoutSessionState {
         override val timeline: WorkoutTimeline,
         val elapsedSeconds: Int,
         val remainingSeconds: Int,
+        val log: WorkoutSessionLog = WorkoutSessionLog(),
     ) : WorkoutSessionState {
         override val kind: WorkoutSessionStateKind = WorkoutSessionStateKind.COMPLETED
     }
@@ -74,6 +77,7 @@ sealed interface WorkoutSessionState {
     data class Stopped(
         override val timeline: WorkoutTimeline,
         val elapsedSeconds: Int,
+        val log: WorkoutSessionLog = WorkoutSessionLog(),
     ) : WorkoutSessionState {
         override val kind: WorkoutSessionStateKind = WorkoutSessionStateKind.STOPPED
     }
@@ -143,12 +147,14 @@ object WorkoutSessionStateMachine {
                     totalDurationSeconds.toLong(),
                     state.progress.elapsedSeconds.toLong() + elapsedSeconds.toLong(),
                 ).toInt()
+                val log = recordAdvance(state, nextElapsedSeconds)
                 if (nextElapsedSeconds >= totalDurationSeconds) {
                     WorkoutSessionResult.Valid(
                         WorkoutSessionState.Completed(
                             timeline = state.timeline,
                             elapsedSeconds = totalDurationSeconds,
                             remainingSeconds = 0,
+                            log = log,
                         ),
                     )
                 } else {
@@ -163,6 +169,7 @@ object WorkoutSessionStateMachine {
                             timeline = state.timeline,
                             elapsedSeconds = nextElapsedSeconds,
                             manualTarget = retainedManualTarget,
+                            log = log,
                         ),
                     )
                 }
@@ -176,7 +183,7 @@ object WorkoutSessionStateMachine {
 
     fun pause(state: WorkoutSessionState): WorkoutSessionResult = when (state) {
         is WorkoutSessionState.Running -> WorkoutSessionResult.Valid(
-            WorkoutSessionState.Paused(state.timeline, state.progress),
+            WorkoutSessionState.Paused(state.timeline, state.progress, state.log),
         )
 
         else -> invalidTransition(WorkoutSessionAction.PAUSE, state)
@@ -184,7 +191,7 @@ object WorkoutSessionStateMachine {
 
     fun resume(state: WorkoutSessionState): WorkoutSessionResult = when (state) {
         is WorkoutSessionState.Paused -> WorkoutSessionResult.Valid(
-            WorkoutSessionState.Running(state.timeline, state.progress),
+            WorkoutSessionState.Running(state.timeline, state.progress, state.log),
         )
 
         else -> invalidTransition(WorkoutSessionAction.RESUME, state)
@@ -222,7 +229,7 @@ object WorkoutSessionStateMachine {
         is WorkoutSessionState.Running -> {
             val index = state.progress.currentSegmentIndex
             if (isSkippable(state.timeline, index)) {
-                WorkoutSessionResult.Valid(runningStateAt(state.timeline, state.progress.currentSegment.endSecond))
+                WorkoutSessionResult.Valid(runningStateAt(state.timeline, state.progress.currentSegment.endSecond, log = state.log))
             } else {
                 WorkoutSessionResult.Invalid(WorkoutSessionError.SegmentNotSkippable(index))
             }
@@ -240,11 +247,11 @@ object WorkoutSessionStateMachine {
         )
 
         is WorkoutSessionState.Running -> WorkoutSessionResult.Valid(
-            WorkoutSessionState.Stopped(state.timeline, state.progress.elapsedSeconds),
+            WorkoutSessionState.Stopped(state.timeline, state.progress.elapsedSeconds, state.log),
         )
 
         is WorkoutSessionState.Paused -> WorkoutSessionResult.Valid(
-            WorkoutSessionState.Stopped(state.timeline, state.progress.elapsedSeconds),
+            WorkoutSessionState.Stopped(state.timeline, state.progress.elapsedSeconds, state.log),
         )
 
         is WorkoutSessionState.Completed,
@@ -256,6 +263,7 @@ object WorkoutSessionStateMachine {
         timeline: WorkoutTimeline,
         elapsedSeconds: Int,
         manualTarget: WorkoutSessionTarget? = null,
+        log: WorkoutSessionLog = WorkoutSessionLog(),
     ): WorkoutSessionState.Running {
         val segmentIndex = segmentIndexAt(timeline, elapsedSeconds)
         val currentSegment = timeline.segments[segmentIndex]
@@ -271,13 +279,32 @@ object WorkoutSessionStateMachine {
                 secondsUntilNextSegment = nextSegment?.let {
                     currentSegment.endSecond - elapsedSeconds
                 },
-                target = manualTarget ?: WorkoutSessionTarget(
-                    speed = currentSegment.targetSpeed,
-                    incline = currentSegment.targetIncline,
-                    mode = WorkoutSessionTargetMode.PROFILE,
-                ),
+                target = manualTarget ?: profileTarget(currentSegment),
             ),
+            log = log,
         )
+    }
+
+    private fun profileTarget(segment: WorkoutTimelineSegment) = WorkoutSessionTarget(
+        speed = segment.targetSpeed,
+        incline = segment.targetIncline,
+        mode = WorkoutSessionTargetMode.PROFILE,
+    )
+
+    /** Splits the elapsed seconds across the segments they cover; later segments use their profile target. */
+    private fun recordAdvance(state: WorkoutSessionState.Running, toSecond: Int): WorkoutSessionLog {
+        var log = state.log
+        var position = state.progress.elapsedSeconds
+        var index = state.progress.currentSegmentIndex
+        var target = state.progress.target
+        while (position < toSecond) {
+            val seconds = minOf(toSecond, state.timeline.segments[index].endSecond) - position
+            log = log.record(index, seconds, target)
+            position += seconds
+            index += 1
+            target = state.timeline.segments.getOrNull(index)?.let(::profileTarget) ?: break
+        }
+        return log
     }
 
     private fun segmentIndexAt(

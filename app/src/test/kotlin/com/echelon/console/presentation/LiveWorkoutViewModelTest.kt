@@ -22,10 +22,12 @@ import com.echelon.console.domain.ProgramDetail
 import com.echelon.console.domain.ProgramId
 import com.echelon.console.domain.ProgramPreviewMode
 import com.echelon.console.domain.ProgramSegmentSummary
+import com.echelon.console.domain.SegmentOutcome
 import com.echelon.console.domain.SpeedRange
 import com.echelon.console.domain.SpeedTenths
 import com.echelon.console.domain.ValidatedWorkoutPlan
 import com.echelon.console.domain.ValidatedWorkoutPlanResult
+import com.echelon.console.domain.WorkoutOutcome
 import com.echelon.console.domain.WorkoutPlan
 import com.echelon.console.domain.WorkoutSessionAction
 import com.echelon.console.domain.WorkoutSessionError
@@ -328,6 +330,27 @@ class LiveWorkoutViewModelTest {
         assertEquals(240, skipped.elapsedSeconds)
         assertEquals(LiveWorkoutSegment(2, "Cool Down"), skipped.currentSegment)
         assertEquals(false, skipped.canSkipSegment)
+    }
+
+    @Test
+    fun `completed summary reports active time without the skipped segment`() = runTest {
+        val coordinator = startedCoordinator()
+        val ticks = ManualTickSource()
+        val viewModel = viewModel(coordinator, ticks, StandardTestDispatcher(testScheduler))
+        advanceUntilIdle()
+
+        ticks.emit(130)
+        advanceUntilIdle()
+        viewModel.onAction(LiveWorkoutAction.SkipSegment)
+        advanceUntilIdle()
+        ticks.emit(120)
+        advanceUntilIdle()
+
+        val completed = viewModel.state.value as LiveWorkoutUiState.Completed
+        assertEquals(250, completed.summary.elapsedSeconds)
+        assertEquals(360, completed.summary.totalDurationSeconds)
+        assertEquals(1, completed.summary.report?.count(SegmentOutcome.SKIPPED))
+        assertEquals(WorkoutOutcome.COMPLETED, completed.summary.report?.outcome)
     }
 
     @Test

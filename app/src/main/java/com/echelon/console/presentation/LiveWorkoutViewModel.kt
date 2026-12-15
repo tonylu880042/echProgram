@@ -17,6 +17,7 @@ import com.echelon.console.application.usecase.Zone2EquipmentHeartRateResult
 import com.echelon.console.domain.EquipmentReadState
 import com.echelon.console.domain.ProgramId
 import com.echelon.console.domain.ProgramPreviewMode
+import com.echelon.console.domain.WorkoutReport
 import com.echelon.console.domain.WorkoutSessionAction
 import com.echelon.console.domain.WorkoutSessionProgress
 import com.echelon.console.domain.WorkoutSessionState
@@ -26,6 +27,7 @@ import com.echelon.console.domain.WorkoutTimelineAnnotation
 import com.echelon.console.domain.WorkoutTimelineContext
 import com.echelon.console.domain.WorkoutTimelineSegment
 import com.echelon.console.domain.Zone2HeartRateStatus
+import com.echelon.console.domain.toReport
 import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -193,10 +195,10 @@ class LiveWorkoutViewModel(
             workout = readModel(state.timeline, state.progress, isPaused = true),
         )
         is WorkoutSessionState.Completed -> LiveWorkoutUiState.Completed(
-            summary = summaryFor(state.timeline, state.elapsedSeconds),
+            summary = summaryFor(state.timeline, state.toReport()),
         )
         is WorkoutSessionState.Stopped -> LiveWorkoutUiState.Stopped(
-            summary = summaryFor(state.timeline, state.elapsedSeconds),
+            summary = summaryFor(state.timeline, state.toReport()),
         )
     }
 
@@ -243,12 +245,12 @@ class LiveWorkoutViewModel(
 
     private fun summaryFor(
         timeline: WorkoutTimeline,
-        elapsedSeconds: Int,
+        report: WorkoutReport,
     ): LiveWorkoutSummary {
         val presentation = presentationFor(timeline.programId)
         return LiveWorkoutSummary(
             programId = timeline.programId,
-            elapsedSeconds = elapsedSeconds,
+            elapsedSeconds = report.activeSeconds,
             totalDurationSeconds = timeline.totalDurationSeconds,
             programTitle = presentation.title,
             previewMode = presentation.previewMode,
@@ -256,6 +258,7 @@ class LiveWorkoutViewModel(
             verticalContext = verticalContextFor(timeline),
             zone2Context = zone2ContextFor(timeline),
             calorieTargetContext = calorieTargetContextFor(timeline),
+            report = report,
         )
     }
 

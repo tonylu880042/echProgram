@@ -259,6 +259,7 @@ class LiveWorkoutScreenTest {
     }
 
     @Test
+    @Config(qualifiers = "w1280dp-h800dp-land")
     fun `vertical active and terminal states show source aware context without fake progress`() {
         val context = LiveVerticalWorkoutContext(
             target = VerticalTarget.VERTICAL_MILE,

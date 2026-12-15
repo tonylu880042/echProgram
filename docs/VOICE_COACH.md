@@ -42,8 +42,9 @@
    有其他語音播放時直接捨棄，不排隊。
 2. **非必說的提醒之間至少隔 20 秒**，避免太吵。必說的提醒不受此限。
 3. **暫停期間不說話**，只說 `PAUSED` 一句；繼續後才恢復。
-4. **數字說法**：速度說到小數點一位加 mph（"four point five miles per hour"），
-   坡度說到小數點一位加 percent；升降用 "up to" / "down to"。
+4. **數字說法**：速度與坡度說到小數點一位，整數省略 ".0"（"4.5 miles per hour"、
+   "3 percent"），單位用全名讓語音引擎唸清楚。升降用 "raise" / "lower"；速度與坡度
+   同方向時動詞只說一次（"raise your speed to 3.5 miles per hour and your incline to 8 percent"）。
 5. **預覽模式的用詞**：目前 App 不控制機台，所以說 "Set your speed to 4.5"；
    Gate 3B 核准且由 App 調整機台後，才改成 "Speed is going up to 4.5"。
 6. **不做的宣稱**：
@@ -66,7 +67,7 @@
 | 時間點 | 句型（輪流使用） |
 | --- | --- |
 | `WORKOUT_START` | "Let's start {program}. {minutes} minutes today. First up, {segment}: set your speed to {speed} and incline to {incline}." |
-| `SEGMENT_PREVIEW` | "Ten seconds. Next is {segment}: speed {up/down} to {speed}, incline {up/down} to {incline}." / "Get ready for {segment} in ten. Speed {speed}, incline {incline}." |
+| `SEGMENT_PREVIEW` | "Ten seconds. Next is {segment}: raise your speed to {speed} miles per hour and lower your incline to {incline} percent." / "Get ready for {segment} in ten. Raise your incline to {incline} percent." 兩者都沒變時說 "Hold your pace." |
 | `SEGMENT_START`（依強度） | 1 EASY："Easy pace. You should be able to hold a full conversation." 2 MODERATE："Moderate. You can still talk in full sentences." 3 HARD："Hard now. Short phrases only." 4 VERY HARD："Very hard. Just a few words at a time." 5 MAX："Max effort. Give it everything you have." |
 | `HALFWAY` | "Halfway through this block." / "Half done. Keep your breathing steady." |
 | `FINAL_SEGMENT` | "Last block. Bring it down and let your breathing settle." |
@@ -80,10 +81,12 @@
 
 ### 4.2 各課程的語氣與招牌台詞
 
-每個課程有一種語氣，並提供 `WORKOUT_START` 與 `PEAK_START` 的專屬句，
-`HALFWAY` 的專屬句與共用句輪流使用。以下為提案，**需客戶確認**。
+每個課程有一種語氣，並提供 `WORKOUT_START` 與 `PEAK_START` 的專屬句。以下為提案，**需客戶確認**。
+`HALFWAY` 只用共用句：高峰專屬句描述的是最難的那一段，在其他段過半時說會出錯
+（V2 實測發現 FAT BURN 在普通 Climb 與緩和段說出 "This is the big climb"）。
+課程專屬的過半句需另外撰寫，列入 V4。
 
-| 課程 | 語氣 | 開場專屬句 | 高峰／過半專屬句 |
+| 課程 | 語氣 | 開場專屬句 | 高峰專屬句 |
 | --- | --- | --- | --- |
 | FAT BURN | 穩定、耐心 | "Steady work today: climbs and pushes, no sprints." | "This is the big climb. Shorter steps, stay tall." |
 | GLUTE BLAST | 姿勢導向 | "Hands off the rails if you can. Let your legs do the work." | "Push through your heels. Squeeze at the top of each step." |
@@ -164,14 +167,23 @@ MainActivity
   - 只有 `HALFWAY` 是可捨棄的提醒；`PEAK_START` 取代必說的 `SEGMENT_START`，因此也是必說。
   - `SEGMENT_CHANGE_WARNING_SECONDS` 移到 domain（`SegmentChangeWarning.kt`），畫面倒數與
     語音預告共用。
-- **V2. 台詞**：`CoachScriptCatalog`、`StaticCoachScriptCatalog`（共用句型 + 4 個主打課程的
+- **V2. 台詞（已完成）**：`CoachScriptCatalog`、`StaticCoachScriptCatalog`（共用句型 + 4 個主打課程的
   專屬句）。測試：22 個課程每個必說時間點都有句子；代入值正確（升降方向、省略不變的值）；
   輪流規則可重現；禁用詞清單（"burn fat"、"lose weight"、"guarantee"、"personal best"、
   "bpm" 等）不出現在任何句子。
+
+  增量 V2 的實作規則：
+  - `CoachScriptCatalog.line(cue, timeline)`（application 的 port）；台詞放在 data 的
+    `StaticCoachScriptCatalog`，速度、坡度與升降方向從時間軸查出。
+  - 22 個課程都有給語音引擎唸的名稱（例如 HIIT 20 唸成 "hit twenty"、5K READY 唸成
+    "five K Ready"）；目錄外的課程說 "your workout"。
+  - 輪流規則：`句子清單[段落序號 % 句數]`，同一段每次相同。
+  - 預告第一段（實際不會發生）時視為目標不變，說 "Hold your pace."。
 - **V3. 播放與靜音**：`VoicePlayer`、`AnnounceVoiceCues`、`AndroidTextToSpeechPlayer`、
   標頭靜音按鈕。測試：用假的 player 驗證打斷、捨棄與 20 秒間隔；靜音後不呼叫 player；
   Compose 測試靜音按鈕的文字與無障礙說明。模擬器實測一次完整的 QUICK 10。
-- **V4. 其餘 18 個課程的專屬句**：在客戶確認台詞後補齊，並加入 ZONE 2 的心率建議句。
+- **V4. 其餘 18 個課程的專屬句**：在客戶確認台詞後補齊，並加入各課程的過半專屬句與
+  ZONE 2 的心率建議句。
 
 ## 7. 無障礙
 

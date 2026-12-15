@@ -1,8 +1,10 @@
 package com.echelon.console.application.usecase
 
+import com.echelon.console.domain.VoiceCueKind
 import com.echelon.console.domain.VoiceCuePlanner
 import com.echelon.console.domain.WorkoutSessionAction
 import com.echelon.console.domain.WorkoutSessionState
+import com.echelon.console.domain.Zone2HeartRateStatus
 
 /**
  * Speaks the cues a session transition produces (docs/VOICE_COACH.md section 3): required cues
@@ -15,13 +17,27 @@ class AnnounceVoiceCues(
     var isMuted: Boolean = false
         private set
 
+    private var missingHeartRateMentioned = false
+
     // ponytail: no 20-second gap between optional cues. HALFWAY is the only optional cue and only
     // fires in blocks of 3+ minutes, so two are always 180+ seconds apart. Add the gap with a second optional cue.
-    operator fun invoke(previous: WorkoutSessionState, current: WorkoutSessionState, action: WorkoutSessionAction) {
+    /** [heartRate] is the ZONE 2 reading now, or null when the workout gives no heart-rate advice. */
+    operator fun invoke(
+        previous: WorkoutSessionState,
+        current: WorkoutSessionState,
+        action: WorkoutSessionAction,
+        heartRate: Zone2HeartRateStatus? = null,
+    ) {
+        if (action == WorkoutSessionAction.START) missingHeartRateMentioned = false
         if (isMuted) return
+        // A missing signal is mentioned once per workout; later cues fall back to the normal lines.
+        val reading = heartRate.takeUnless { it == Zone2HeartRateStatus.HR_SIGNAL_LOST && missingHeartRateMentioned }
         VoiceCuePlanner.plan(previous, current, action).forEach { cue ->
             if (!cue.kind.required && player.isSpeaking()) return@forEach
-            player.speak(scripts.line(cue, current.timeline), interrupt = cue.kind.required)
+            player.speak(scripts.line(cue, current.timeline, reading), interrupt = cue.kind.required)
+            if (cue.kind == VoiceCueKind.HALFWAY && reading == Zone2HeartRateStatus.HR_SIGNAL_LOST) {
+                missingHeartRateMentioned = true
+            }
         }
     }
 

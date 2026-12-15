@@ -84,41 +84,48 @@
 
 ### 4.2 各課程的語氣與招牌台詞
 
-每個課程有一種語氣，並提供 `WORKOUT_START` 與 `PEAK_START` 的專屬句。以下為提案，**需客戶確認**。
-`HALFWAY` 只用共用句：高峰專屬句描述的是最難的那一段，在其他段過半時說會出錯
-（V2 實測發現 FAT BURN 在普通 Climb 與緩和段說出 "This is the big climb"）。
-課程專屬的過半句需另外撰寫，列入 V4。
+每個課程有一種語氣，並提供 `WORKOUT_START`、`PEAK_START` 與 `HALFWAY` 的專屬句。以下為提案，
+**需客戶確認**。撰寫規則：
+- 過半專屬句必須適用於該課程的任何一段（包括暖身與緩和），所以只寫姿勢與呼吸提醒，
+  不描述強度。V2 實測發現把高峰句拿來當過半句，FAT BURN 會在緩和段說出 "This is the big climb"。
+- 過半時依段落序號在兩句共用句與一句專屬句之間輪流。
+- 開場專屬句不提時長：共用開場句已說 "{minutes} minutes today"，而且多數課程可以改時長
+  （例如 HIIT 20 可選 10、20、30 分鐘）。V4 因此改寫了 12-3-30、HIIT 20、SWEAT 30、
+  BOOTY BURN 15、QUICK 10 的開場句，並以測試確保 22 個課程的開場只說一次分鐘數。
 
-| 課程 | 語氣 | 開場專屬句 | 高峰專屬句 |
-| --- | --- | --- | --- |
-| FAT BURN | 穩定、耐心 | "Steady work today: climbs and pushes, no sprints." | "This is the big climb. Shorter steps, stay tall." |
-| GLUTE BLAST | 姿勢導向 | "Hands off the rails if you can. Let your legs do the work." | "Push through your heels. Squeeze at the top of each step." |
-| VERTICAL | 登山、沉穩 | "One long climb. Pace yourself for the top." | "Steepest part. Small steps, steady breathing." |
-| SURPRISE ME | 輕鬆、俏皮 | "Let's see what we got today." | "Here's the twist. You've got this." |
-| SUMMIT | 登山、沉穩 | "We're heading for the summit, one block at a time." | "Summit push. Lean in slightly, keep your chest up." |
-| 12-3-30 | 簡潔 | "Twelve percent, three miles an hour, thirty minutes. Simple and steady." | "Stay off the rails. Find your rhythm." |
-| HIIT 20 | 短促有力 | "Twenty minutes. Work hard, recover fully." | "All out. Short and sharp." |
-| SWEAT 30 | 有活力 | "Thirty minutes of mixed work. Let's get sweaty." | "Keep moving. Shake out your arms." |
-| PYRAMID | 節奏感 | "We build up, hit the top, then come back down." | "Top of the pyramid. From here it gets easier." |
-| SPEED LAB | 技術導向 | "Speed work today. Quick feet, relaxed shoulders." | "Fastest block. Light, quick steps." |
-| BOOTY BURN 15 | 短促、姿勢導向 | "Fifteen minutes, steep and focused." | "Steepest block. Drive from your glutes." |
-| 5K READY | 鼓勵、務實 | "One session toward your 5K. Run your own pace." | "Run tall, relax your hands." |
-| WALK + RUN | 鼓勵 | "We'll mix walking and running. Every run counts." | "Run block. Easy breathing, you can walk again soon." |
-| ECHELON CHALLENGE | 挑戰感 | "A tougher session today. Take it block by block." | "Hardest block. Stay with it." |
-| POWER WALK | 輕快 | "Brisk walking. Swing your arms." | "Pick up the pace. Strong arms." |
-| ROLLING HILLS | 穩定 | "Rolling hills ahead: up, down, and up again." | "Top of this hill. Easier ground is coming." |
-| ENDURANCE | 平穩、長時間 | "A long, steady session. Settle into a pace you can hold." | "Stay relaxed. Check your shoulders." |
-| ZONE 2 | 平靜 | "Easy and steady. Stay in the range you set." | "Keep it conversational." |
-| RECOVERY WALK | 放鬆 | "Easy recovery today. Nothing to prove." | "Loosen your shoulders. Breathe out slowly." |
-| QUICK 10 | 俐落 | "Ten minutes. Let's make them count." | "Last push before you cool down." |
-| CALORIE TARGET | 務實 | "We're working toward your calorie goal. Calories are estimates." | "Keep a pace you can hold." |
-| ECHELON HYBRID RUN | 有活力 | "Running blocks with steady work in between." | "Strong finish on this block." |
+| 課程 | 語氣 | 開場專屬句 | 高峰專屬句 | 過半專屬句 |
+| --- | --- | --- | --- | --- |
+| FAT BURN | 穩定、耐心 | "Steady work today: climbs and pushes, no sprints." | "This is the big climb. Shorter steps, stay tall." | "Halfway. Stay tall and keep your steps steady." |
+| GLUTE BLAST | 姿勢導向 | "Hands off the rails if you can. Let your legs do the work." | "Push through your heels. Squeeze at the top of each step." | "Halfway. Keep your hands light on the rails, or off them." |
+| VERTICAL | 登山、沉穩 | "One long climb. Pace yourself for the top." | "Steepest part. Small steps, steady breathing." | "Halfway through this block. Find a rhythm you can keep." |
+| SURPRISE ME | 輕鬆、俏皮 | "Let's see what we got today." | "Here's the twist. You've got this." | "Halfway there. Stay loose." |
+| SUMMIT | 登山、沉穩 | "We're heading for the summit, one block at a time." | "Summit push. Lean in slightly, keep your chest up." | "Halfway. Keep your chest up." |
+| 12-3-30 | 簡潔 | "Steep and steady walking. Simple, and no rush." | "Stay off the rails. Find your rhythm." | "Halfway. Stay off the rails if you can." |
+| HIIT 20 | 短促有力 | "Work hard, recover fully." | "All out. Short and sharp." | "Halfway. Shake out your hands." |
+| SWEAT 30 | 有活力 | "Mixed work today. Let's get sweaty." | "Keep moving. Shake out your arms." | "Halfway. Loose shoulders, steady breathing." |
+| PYRAMID | 節奏感 | "We build up, hit the top, then come back down." | "Top of the pyramid. From here it gets easier." | "Halfway through this step of the pyramid." |
+| SPEED LAB | 技術導向 | "Speed work today. Quick feet, relaxed shoulders." | "Fastest block. Light, quick steps." | "Halfway. Relax your shoulders." |
+| BOOTY BURN 15 | 短促、姿勢導向 | "Steep and focused today." | "Steepest block. Drive from your glutes." | "Halfway. Stay upright and push through your heels." |
+| 5K READY | 鼓勵、務實 | "One session toward your 5K. Run your own pace." | "Run tall, relax your hands." | "Halfway. Relax your hands and your jaw." |
+| WALK + RUN | 鼓勵 | "We'll mix walking and running. Every run counts." | "Run block. Easy breathing, you can walk again soon." | "Halfway through this block. Keep your breathing easy." |
+| ECHELON CHALLENGE | 挑戰感 | "A tougher session today. Take it block by block." | "Hardest block. Stay with it." | "Halfway. Take it one minute at a time." |
+| POWER WALK | 輕快 | "Brisk walking. Swing your arms." | "Pick up the pace. Strong arms." | "Halfway. Keep those arms swinging." |
+| ROLLING HILLS | 穩定 | "Rolling hills ahead: up, down, and up again." | "Top of this hill. Easier ground is coming." | "Halfway. Shorten your stride when it gets steep." |
+| ENDURANCE | 平穩、長時間 | "A long, steady session. Settle into a pace you can hold." | "Stay relaxed. Check your shoulders." | "Halfway. Settle in and breathe steadily." |
+| ZONE 2 | 平靜 | "Easy and steady. Stay in the range you set." | "Keep it conversational." | "Halfway. Nice and easy." |
+| RECOVERY WALK | 放鬆 | "Easy recovery today. Nothing to prove." | "Loosen your shoulders. Breathe out slowly." | "Halfway. Breathe out slowly." |
+| QUICK 10 | 俐落 | "Short and focused. Let's make it count." | "Last push before you cool down." | "Halfway. Keep it tidy." |
+| CALORIE TARGET | 務實 | "We're working toward your calorie goal. Calories are estimates." | "Keep a pace you can hold." | "Halfway through this block. Stay consistent." |
+| ECHELON HYBRID RUN | 有活力 | "Running blocks with steady work in between." | "Strong finish on this block." | "Halfway. Stay light on your feet." |
 
 ### 4.3 特殊課程的額外規則
 
-- **ZONE 2**：心率資料新鮮時，在 `HALFWAY` 改說建議，例如 "You're above your range.
-  Ease off a little."；資料過期或無資料時不提心率，只說 "Heart rate isn't available.
-  Go by feel." 一次。
+- **ZONE 2**：每個 `HALFWAY` 依當下的心率狀態改說建議，不說數字：
+  高於範圍 "You're above your range. Ease off a little."；低於範圍 "You're below your range.
+  You can pick it up a little."；在範圍內 "You're in your range. Hold this effort."。
+  資料過期、無資料或評估失敗時說 "Heart rate isn't available. Go by feel."，每次運動只說一次，
+  之後的過半改用一般過半句；重新開始運動後可再說一次。心率狀態沿用畫面上的同一份評估
+  （3 秒內的樣本才算新鮮）。
 - **CALORIE TARGET**：不說已消耗的卡路里數字，不說「達成目標」（完成判定尚未核准）。
 - **5K READY**：不說「你已準備好跑 5K」。
 - **VERTICAL**：不說已爬升的高度（沒有核准的高度資料）。
@@ -199,8 +206,13 @@ MainActivity
     換段、暫停、繼續、跳過、最後一段預告、最後一段與完成都在預期的時間點播放；靜音期間的
     預告與換段沒有聲音；暫停期間沒有聲音。實測發現引擎啟動前的開場句被丟掉，已修正並加測試。
     錄影：`docs/demo/voice-coach-quick10.mp4`（未納入版本控制）。
-- **V4. 其餘 18 個課程的專屬句**：在客戶確認台詞後補齊，並加入各課程的過半專屬句與
-  ZONE 2 的心率建議句。
+- **V4. 其餘 18 個課程的專屬句（已完成）**：補齊 22 個課程的開場、高峰與過半專屬句，並加入
+  ZONE 2 的心率建議句。台詞仍是提案，客戶確認後只需修改 `StaticCoachScriptCatalog` 的文字。
+
+  增量 V4 的實作規則：
+  - `CoachScriptCatalog.line` 多一個 `heartRate`（ZONE 2 當下的 `Zone2HeartRateStatus`，
+    其他課程為 null）；ViewModel 在每次提醒時用畫面同一份評估取得。
+  - 「心率無法取得」只說一次的記憶放在 `AnnounceVoiceCues`，台詞目錄仍是無狀態的。
 
 ## 7. 無障礙
 

@@ -13,6 +13,7 @@ import com.echelon.console.application.usecase.ProgramDetailResult
 import com.echelon.console.application.usecase.WorkoutSessionCommandFailure
 import com.echelon.console.application.usecase.WorkoutSessionCommandResult
 import com.echelon.console.application.usecase.WorkoutSessionController
+import com.echelon.console.application.usecase.Zone2EquipmentHeartRateResult
 import com.echelon.console.domain.EquipmentReadState
 import com.echelon.console.domain.ProgramId
 import com.echelon.console.domain.ProgramPreviewMode
@@ -24,6 +25,8 @@ import com.echelon.console.domain.WorkoutTimeline
 import com.echelon.console.domain.WorkoutTimelineAnnotation
 import com.echelon.console.domain.WorkoutTimelineContext
 import com.echelon.console.domain.WorkoutTimelineSegment
+import com.echelon.console.domain.Zone2HeartRateStatus
+import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -34,7 +37,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
-import java.util.Locale
 
 class LiveWorkoutViewModel(
     private val controller: WorkoutSessionController,
@@ -163,9 +165,14 @@ class LiveWorkoutViewModel(
         val coach = announceVoiceCues ?: return
         val wasActive = previous is WorkoutSessionState.Running || previous is WorkoutSessionState.Paused
         when {
-            !wasActive && current is WorkoutSessionState.Running ->
-                coach(WorkoutSessionState.NotStarted(current.timeline), current, WorkoutSessionAction.START)
-            wasActive && current != null && action != null -> coach(previous, current, action)
+            !wasActive && current is WorkoutSessionState.Running -> coach(
+                WorkoutSessionState.NotStarted(current.timeline),
+                current,
+                WorkoutSessionAction.START,
+                heartRateFor(current.timeline),
+            )
+            wasActive && current != null && action != null ->
+                coach(previous, current, action, heartRateFor(current.timeline))
         }
     }
 
@@ -252,7 +259,18 @@ class LiveWorkoutViewModel(
         )
     }
 
-    private fun zone2ContextFor(timeline: WorkoutTimeline): LiveZone2HeartRateContext? {
+    private fun zone2ContextFor(timeline: WorkoutTimeline): LiveZone2HeartRateContext? =
+        zone2Evaluation(timeline)?.let { LiveZone2HeartRateMapper.map(timeline, it) }
+
+    /** The reading the voice coach advises on; a missing or failed reading counts as a lost signal. */
+    private fun heartRateFor(timeline: WorkoutTimeline): Zone2HeartRateStatus? =
+        when (val result = zone2Evaluation(timeline)) {
+            null -> null
+            is Zone2EquipmentHeartRateResult.Evaluated -> result.evaluation.status
+            is Zone2EquipmentHeartRateResult.Unavailable -> Zone2HeartRateStatus.HR_SIGNAL_LOST
+        }
+
+    private fun zone2Evaluation(timeline: WorkoutTimeline): Zone2EquipmentHeartRateResult? {
         val context = timeline.context as? WorkoutTimelineContext.Zone2Preview ?: return null
         if (
             timeline.programId != ZONE_2_PROGRAM_ID ||
@@ -261,7 +279,7 @@ class LiveWorkoutViewModel(
         ) {
             return null
         }
-        val result = evaluateZone2EquipmentHeartRate(
+        return evaluateZone2EquipmentHeartRate(
             EvaluateZone2EquipmentHeartRateRequest(
                 context = context,
                 equipmentState = equipmentState,
@@ -269,7 +287,6 @@ class LiveWorkoutViewModel(
                 staleAfterMillis = ZONE_2_PREVIEW_STALE_AFTER_MILLIS,
             ),
         )
-        return LiveZone2HeartRateMapper.map(timeline, result)
     }
 
     private fun calorieTargetContextFor(timeline: WorkoutTimeline): LiveCalorieTargetContext? {

@@ -11,6 +11,7 @@ import com.echelon.console.domain.WorkoutSessionState
 import com.echelon.console.domain.WorkoutSessionStateMachine
 import com.echelon.console.domain.WorkoutTimeline
 import com.echelon.console.domain.WorkoutTimelineSegment
+import com.echelon.console.domain.Zone2HeartRateStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -18,7 +19,7 @@ import org.junit.Test
 class AnnounceVoiceCuesTest {
     private val player = RecordingVoicePlayer()
     private val announce = AnnounceVoiceCues(
-        scripts = { cue, _ -> "${cue.kind} ${cue.segmentIndex}" },
+        scripts = { cue, _, _ -> "${cue.kind} ${cue.segmentIndex}" },
         player = player,
     )
 
@@ -82,6 +83,50 @@ class AnnounceVoiceCuesTest {
         tick(runningAt(189), 1)
 
         assertEquals(listOf("SEGMENT_PREVIEW 1"), player.spoken.map { it.text })
+    }
+
+    @Test
+    fun `heart-rate advice reaches every halfway but a missing signal is mentioned once per workout`() {
+        val coach = AnnounceVoiceCues(
+            scripts = { cue, _, heartRate -> "${cue.kind} ${cue.segmentIndex} $heartRate" },
+            player = player,
+        )
+        var state = runningAt(99)
+
+        for (heartRate in listOf(
+            Zone2HeartRateStatus.HR_SIGNAL_LOST,
+            Zone2HeartRateStatus.HR_SIGNAL_LOST,
+            Zone2HeartRateStatus.TOO_HIGH,
+        )) {
+            val next = advance(state, 1)
+            coach(state, next, WorkoutSessionAction.ADVANCE, heartRate)
+            state = advance(next, 199)
+        }
+
+        assertEquals(
+            listOf("HALFWAY 0 HR_SIGNAL_LOST", "HALFWAY 1 null", "HALFWAY 2 TOO_HIGH"),
+            player.spoken.filter { it.text.startsWith("HALFWAY") }.map { it.text },
+        )
+    }
+
+    @Test
+    fun `a new workout may mention a missing signal again`() {
+        val coach = AnnounceVoiceCues(
+            scripts = { cue, _, heartRate -> "${cue.kind} $heartRate" },
+            player = player,
+        )
+        val before = runningAt(99)
+        val after = advance(before, 1)
+        coach(before, after, WorkoutSessionAction.ADVANCE, Zone2HeartRateStatus.HR_SIGNAL_LOST)
+
+        val notStarted = WorkoutSessionStateMachine.create(timeline).valid()
+        coach(notStarted, WorkoutSessionStateMachine.start(notStarted).valid(), WorkoutSessionAction.START)
+        coach(before, after, WorkoutSessionAction.ADVANCE, Zone2HeartRateStatus.HR_SIGNAL_LOST)
+
+        assertEquals(
+            listOf("HALFWAY HR_SIGNAL_LOST", "WORKOUT_START null", "HALFWAY HR_SIGNAL_LOST"),
+            player.spoken.map { it.text },
+        )
     }
 
     @Test

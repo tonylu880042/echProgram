@@ -1,5 +1,6 @@
 package com.echelon.console.data
 
+import com.echelon.console.application.usecase.line
 import com.echelon.console.domain.EffortLevel
 import com.echelon.console.domain.InclineTenths
 import com.echelon.console.domain.ProgramDetail
@@ -9,6 +10,7 @@ import com.echelon.console.domain.VoiceCue
 import com.echelon.console.domain.VoiceCueKind
 import com.echelon.console.domain.WorkoutTimeline
 import com.echelon.console.domain.WorkoutTimelineSegment
+import com.echelon.console.domain.Zone2HeartRateStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -119,12 +121,74 @@ class StaticCoachScriptCatalogTest {
     }
 
     @Test
-    fun `other programs fall back to the shared peak line`() {
-        val summit = sample.copy(programId = ProgramId("SUMMIT"))
+    fun `a program without its own lines falls back to the shared peak line`() {
+        val custom = sample.copy(programId = ProgramId("CUSTOM"))
 
         assertEquals(
             "Big Climb. Max effort. This is the hardest block today.",
-            scripts.line(VoiceCue(VoiceCueKind.PEAK_START, 3), summit),
+            scripts.line(VoiceCue(VoiceCueKind.PEAK_START, 3), custom),
+        )
+    }
+
+    @Test
+    fun `every catalog program has its own start, peak and halfway line`() {
+        val shared = setOf("Halfway through this block.", "Half done. Keep your breathing steady.")
+        allIds.forEach { id ->
+            val timeline = timelineOf(requireNotNull(programs.findProgramDetail(id)))
+            val start = scripts.line(VoiceCue(VoiceCueKind.WORKOUT_START, 0), timeline)
+            val peak = scripts.line(VoiceCue(VoiceCueKind.PEAK_START, 1), timeline)
+            val halfways = (0..2).map { scripts.line(VoiceCue(VoiceCueKind.HALFWAY, it), timeline) }
+
+            assertTrue("${id.value} start has no own line: $start", start.substringAfter(" percent.").isNotBlank())
+            assertFalse("${id.value} peak is the shared line", peak.endsWith("This is the hardest block today."))
+            assertTrue("${id.value} halfway has no own line: $halfways", halfways.any { it !in shared })
+        }
+    }
+
+    @Test
+    fun `workout start states the length once because programs can change duration`() {
+        allIds.forEach { id ->
+            val timeline = timelineOf(requireNotNull(programs.findProgramDetail(id)))
+            val start = scripts.line(VoiceCue(VoiceCueKind.WORKOUT_START, 0), timeline)
+
+            assertEquals("${id.value}: $start", 1, Regex("minute").findAll(start.lowercase()).count())
+        }
+    }
+
+    @Test
+    fun `a program halfway line takes its turn with the shared ones`() {
+        val speedLab = sample.copy(programId = ProgramId("SPEED_LAB"))
+
+        assertEquals(
+            listOf("Halfway through this block.", "Half done. Keep your breathing steady.", "Halfway. Relax your shoulders."),
+            (0..2).map { scripts.line(VoiceCue(VoiceCueKind.HALFWAY, it), speedLab) },
+        )
+    }
+
+    @Test
+    fun `zone 2 halfway gives heart-rate advice without numbers`() {
+        val zone2 = sample.copy(programId = ProgramId("ZONE_2"))
+        val halfway = VoiceCue(VoiceCueKind.HALFWAY, 1)
+
+        assertEquals(
+            "You're above your range. Ease off a little.",
+            scripts.line(halfway, zone2, Zone2HeartRateStatus.TOO_HIGH),
+        )
+        assertEquals(
+            "You're below your range. You can pick it up a little.",
+            scripts.line(halfway, zone2, Zone2HeartRateStatus.TOO_LOW),
+        )
+        assertEquals(
+            "You're in your range. Hold this effort.",
+            scripts.line(halfway, zone2, Zone2HeartRateStatus.IN_ZONE),
+        )
+        assertEquals(
+            "Heart rate isn't available. Go by feel.",
+            scripts.line(halfway, zone2, Zone2HeartRateStatus.HR_SIGNAL_LOST),
+        )
+        assertEquals(
+            scripts.line(VoiceCue(VoiceCueKind.PAUSED, 1), zone2),
+            scripts.line(VoiceCue(VoiceCueKind.PAUSED, 1), zone2, Zone2HeartRateStatus.TOO_HIGH),
         )
     }
 

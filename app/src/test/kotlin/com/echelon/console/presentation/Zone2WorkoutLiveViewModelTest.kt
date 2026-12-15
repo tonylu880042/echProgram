@@ -1,17 +1,19 @@
 package com.echelon.console.presentation
 
+import com.echelon.console.application.usecase.AnnounceVoiceCues
 import com.echelon.console.application.usecase.GetProgramDetail
 import com.echelon.console.application.usecase.ProgramDetailCatalog
+import com.echelon.console.application.usecase.VoicePlayer
 import com.echelon.console.application.usecase.WorkoutSessionCommandFailure
 import com.echelon.console.application.usecase.WorkoutSessionCommandResult
 import com.echelon.console.application.usecase.WorkoutSessionController
+import com.echelon.console.domain.DurationMinutes
 import com.echelon.console.domain.EquipmentConnection
 import com.echelon.console.domain.EquipmentControlState
 import com.echelon.console.domain.EquipmentDescriptor
 import com.echelon.console.domain.EquipmentReadState
 import com.echelon.console.domain.EquipmentTelemetry
 import com.echelon.console.domain.EquipmentType
-import com.echelon.console.domain.DurationMinutes
 import com.echelon.console.domain.HeartRateTargetRange
 import com.echelon.console.domain.HeartRateTargetRangeResult
 import com.echelon.console.domain.InclineRange
@@ -21,13 +23,13 @@ import com.echelon.console.domain.PlanIntensity
 import com.echelon.console.domain.PlanSettings
 import com.echelon.console.domain.ProgramDetail
 import com.echelon.console.domain.ProgramId
-import com.echelon.console.domain.ProgramSegmentSummary
 import com.echelon.console.domain.ProgramPreviewMode
+import com.echelon.console.domain.ProgramSegmentSummary
 import com.echelon.console.domain.SpeedRange
 import com.echelon.console.domain.SpeedTenths
+import com.echelon.console.domain.WorkoutSessionResult
 import com.echelon.console.domain.WorkoutSessionState
 import com.echelon.console.domain.WorkoutSessionStateMachine
-import com.echelon.console.domain.WorkoutSessionResult
 import com.echelon.console.domain.WorkoutTimeline
 import com.echelon.console.domain.WorkoutTimelineContext
 import com.echelon.console.domain.WorkoutTimelineSegment
@@ -76,6 +78,33 @@ class Zone2WorkoutLiveViewModelTest {
             ),
             active.zone2Context?.reading,
         )
+    }
+
+    @Test
+    fun `voice coach hears the zone 2 reading and other programs get none`() = runTest {
+        val spoken = mutableListOf<String>()
+        val coach = AnnounceVoiceCues({ cue, _, heartRate -> "${cue.kind} $heartRate" }, RecordingVoicePlayer(spoken))
+        val ticks = ManualTickSource()
+        val viewModel = viewModel(
+            controller = MutableStateController(runningState(zone2Timeline())),
+            tickSource = ticks,
+            dispatcher = StandardTestDispatcher(testScheduler),
+            voice = coach,
+        )
+        advanceUntilIdle()
+        viewModel.onEquipmentStateChanged(readyEquipment(bpm = 130, elapsedRealtimeMillis = 9_500L))
+        ticks.emit(900)
+        advanceUntilIdle()
+
+        assertEquals(listOf("WORKOUT_START HR_SIGNAL_LOST", "HALFWAY IN_ZONE"), spoken)
+
+        spoken.clear()
+        viewModel(
+            controller = FixedStateController(runningState(genericTimeline())),
+            dispatcher = StandardTestDispatcher(testScheduler),
+            voice = AnnounceVoiceCues({ cue, _, heartRate -> "${cue.kind} $heartRate" }, RecordingVoicePlayer(spoken)),
+        )
+        assertEquals(listOf("WORKOUT_START null"), spoken)
     }
 
     @Test
@@ -242,13 +271,27 @@ class Zone2WorkoutLiveViewModelTest {
         tickSource: WorkoutSessionTickSource = WorkoutSessionTickSource { MutableSharedFlow<Int>() },
         dispatcher: CoroutineDispatcher,
         nowElapsedRealtimeMillis: () -> Long = { 10_000L },
+        voice: AnnounceVoiceCues? = null,
     ): LiveWorkoutViewModel = LiveWorkoutViewModel(
         controller = controller,
         tickSource = tickSource,
         dispatcher = dispatcher,
         getProgramDetail = GetProgramDetail(ProgramDetailCatalog { detail() }),
         nowElapsedRealtimeMillis = nowElapsedRealtimeMillis,
+        announceVoiceCues = voice,
     )
+
+    private class RecordingVoicePlayer(private val spoken: MutableList<String>) : VoicePlayer {
+        override fun speak(text: String, interrupt: Boolean) {
+            spoken += text
+        }
+
+        override fun isSpeaking(): Boolean = false
+
+        override fun stop() = Unit
+
+        override fun shutdown() = Unit
+    }
 
     private class MutableClock(var value: Long)
 

@@ -581,7 +581,7 @@ class LiveWorkoutViewModelTest {
         announceVoiceCues = voice,
     )
 
-    private fun coach(player: VoicePlayer) = AnnounceVoiceCues({ cue, _ -> "${cue.kind} ${cue.segmentIndex}" }, player)
+    private fun coach(player: VoicePlayer) = AnnounceVoiceCues({ cue, _, _ -> "${cue.kind} ${cue.segmentIndex}" }, player)
 
     private class RecordingVoicePlayer : VoicePlayer {
         val spoken = mutableListOf<String>()

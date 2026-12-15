@@ -6,13 +6,14 @@ import com.echelon.console.domain.VoiceCue
 import com.echelon.console.domain.VoiceCueKind
 import com.echelon.console.domain.WorkoutTimeline
 import com.echelon.console.domain.WorkoutTimelineSegment
+import com.echelon.console.domain.Zone2HeartRateStatus
 
 /**
  * English coaching lines from docs/VOICE_COACH.md section 4. Lines that have variants rotate by segment
  * index, so the same segment always gets the same line. Wording is a proposal pending client review.
  */
 class StaticCoachScriptCatalog : CoachScriptCatalog {
-    override fun line(cue: VoiceCue, timeline: WorkoutTimeline): String {
+    override fun line(cue: VoiceCue, timeline: WorkoutTimeline, heartRate: Zone2HeartRateStatus?): String {
         val index = cue.segmentIndex
         val segment = timeline.segments[index]
         val persona = personas[timeline.programId.value]
@@ -36,7 +37,8 @@ class StaticCoachScriptCatalog : CoachScriptCatalog {
                 persona?.peak ?: "This is the hardest block today.",
             ).joinToString(" ")
 
-            VoiceCueKind.HALFWAY -> HALFWAY_LINES.rotate(index)
+            VoiceCueKind.HALFWAY -> heartRate?.let(::heartRateLine)
+                ?: (HALFWAY_LINES + listOfNotNull(persona?.halfway)).rotate(index)
             VoiceCueKind.FINAL_SEGMENT -> "${segment.name}. Last block. Bring it down and let your breathing settle."
             VoiceCueKind.WORKOUT_COMPLETE -> COMPLETE_LINES.rotate(index)
             VoiceCueKind.PAUSED -> "Paused. Take your time."
@@ -75,7 +77,16 @@ class StaticCoachScriptCatalog : CoachScriptCatalog {
         "set your speed to ${segment.targetSpeed.value.spoken()} miles per hour " +
             "and your incline to ${segment.targetIncline.value.spoken()} percent"
 
-    private data class Persona(val start: String, val peak: String)
+    /** No numbers in ZONE 2 advice: the coach never says heart-rate figures (section 3). */
+    private fun heartRateLine(status: Zone2HeartRateStatus): String = when (status) {
+        Zone2HeartRateStatus.TOO_HIGH -> "You're above your range. Ease off a little."
+        Zone2HeartRateStatus.TOO_LOW -> "You're below your range. You can pick it up a little."
+        Zone2HeartRateStatus.IN_ZONE -> "You're in your range. Hold this effort."
+        Zone2HeartRateStatus.HR_SIGNAL_LOST -> "Heart rate isn't available. Go by feel."
+    }
+
+    /** [halfway] must suit any block of the program, from warm-up to cool down. */
+    private data class Persona(val start: String, val peak: String, val halfway: String)
 
     private companion object {
         val HALFWAY_LINES = listOf("Halfway through this block.", "Half done. Keep your breathing steady.")
@@ -107,23 +118,118 @@ class StaticCoachScriptCatalog : CoachScriptCatalog {
             "ECHELON_HYBRID_RUN" to "Echelon Hybrid Run",
         )
 
-        // ponytail: hero programs only (increment V2); the other 18 follow after client review (V4).
+        // Proposed lines pending client review (docs/VOICE_COACH.md section 9, question 6). Start lines never
+        // state the length: the shared start line already does, and most programs offer several durations.
         val personas = mapOf(
             "FAT_BURN" to Persona(
                 start = "Steady work today: climbs and pushes, no sprints.",
                 peak = "This is the big climb. Shorter steps, stay tall.",
+                halfway = "Halfway. Stay tall and keep your steps steady.",
             ),
             "GLUTE_BLAST" to Persona(
                 start = "Hands off the rails if you can. Let your legs do the work.",
                 peak = "Push through your heels. Squeeze at the top of each step.",
+                halfway = "Halfway. Keep your hands light on the rails, or off them.",
             ),
             "VERTICAL" to Persona(
                 start = "One long climb. Pace yourself for the top.",
                 peak = "Steepest part. Small steps, steady breathing.",
+                halfway = "Halfway through this block. Find a rhythm you can keep.",
             ),
             "SURPRISE_ME" to Persona(
                 start = "Let's see what we got today.",
                 peak = "Here's the twist. You've got this.",
+                halfway = "Halfway there. Stay loose.",
+            ),
+            "SUMMIT" to Persona(
+                start = "We're heading for the summit, one block at a time.",
+                peak = "Summit push. Lean in slightly, keep your chest up.",
+                halfway = "Halfway. Keep your chest up.",
+            ),
+            "TWELVE_3_30" to Persona(
+                start = "Steep and steady walking. Simple, and no rush.",
+                peak = "Stay off the rails. Find your rhythm.",
+                halfway = "Halfway. Stay off the rails if you can.",
+            ),
+            "HIIT_20" to Persona(
+                start = "Work hard, recover fully.",
+                peak = "All out. Short and sharp.",
+                halfway = "Halfway. Shake out your hands.",
+            ),
+            "SWEAT_30" to Persona(
+                start = "Mixed work today. Let's get sweaty.",
+                peak = "Keep moving. Shake out your arms.",
+                halfway = "Halfway. Loose shoulders, steady breathing.",
+            ),
+            "PYRAMID" to Persona(
+                start = "We build up, hit the top, then come back down.",
+                peak = "Top of the pyramid. From here it gets easier.",
+                halfway = "Halfway through this step of the pyramid.",
+            ),
+            "SPEED_LAB" to Persona(
+                start = "Speed work today. Quick feet, relaxed shoulders.",
+                peak = "Fastest block. Light, quick steps.",
+                halfway = "Halfway. Relax your shoulders.",
+            ),
+            "BOOTY_BURN_15" to Persona(
+                start = "Steep and focused today.",
+                peak = "Steepest block. Drive from your glutes.",
+                halfway = "Halfway. Stay upright and push through your heels.",
+            ),
+            "5K_READY" to Persona(
+                start = "One session toward your 5K. Run your own pace.",
+                peak = "Run tall, relax your hands.",
+                halfway = "Halfway. Relax your hands and your jaw.",
+            ),
+            "WALK_RUN" to Persona(
+                start = "We'll mix walking and running. Every run counts.",
+                peak = "Run block. Easy breathing, you can walk again soon.",
+                halfway = "Halfway through this block. Keep your breathing easy.",
+            ),
+            "ECHELON_CHALLENGE" to Persona(
+                start = "A tougher session today. Take it block by block.",
+                peak = "Hardest block. Stay with it.",
+                halfway = "Halfway. Take it one minute at a time.",
+            ),
+            "POWER_WALK" to Persona(
+                start = "Brisk walking. Swing your arms.",
+                peak = "Pick up the pace. Strong arms.",
+                halfway = "Halfway. Keep those arms swinging.",
+            ),
+            "ROLLING_HILLS" to Persona(
+                start = "Rolling hills ahead: up, down, and up again.",
+                peak = "Top of this hill. Easier ground is coming.",
+                halfway = "Halfway. Shorten your stride when it gets steep.",
+            ),
+            "ENDURANCE" to Persona(
+                start = "A long, steady session. Settle into a pace you can hold.",
+                peak = "Stay relaxed. Check your shoulders.",
+                halfway = "Halfway. Settle in and breathe steadily.",
+            ),
+            "ZONE_2" to Persona(
+                start = "Easy and steady. Stay in the range you set.",
+                peak = "Keep it conversational.",
+                halfway = "Halfway. Nice and easy.",
+            ),
+            "RECOVERY_WALK" to Persona(
+                start = "Easy recovery today. Nothing to prove.",
+                peak = "Loosen your shoulders. Breathe out slowly.",
+                halfway = "Halfway. Breathe out slowly.",
+            ),
+            "QUICK_10" to Persona(
+                start = "Short and focused. Let's make it count.",
+                peak = "Last push before you cool down.",
+                halfway = "Halfway. Keep it tidy.",
+            ),
+            "CALORIE_TARGET" to Persona(
+                start = "We're working toward your calorie goal. Calories are estimates.",
+                peak = "Keep a pace you can hold.",
+                halfway = "Halfway through this block. Stay consistent.",
+            ),
+            "ECHELON_HYBRID_RUN" to Persona(
+                start = "Running blocks with steady work in between.",
+                peak = "Strong finish on this block.",
+                halfway = "Halfway. Stay light on your feet.",
             ),
         )
     }

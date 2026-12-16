@@ -24,6 +24,8 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
+        // ponytail: ARM only (the console and Apple-silicon emulators); the voice engine adds ~25 MB per ABI.
+        ndk.abiFilters += listOf("arm64-v8a", "armeabi-v7a")
     }
 
     signingConfigs {
@@ -74,6 +76,8 @@ kotlin {
 
 dependencies {
     implementation(files("libs/FitOSEquipmentSDK-v5.aar"))
+    // Offline coach voice (docs/VOICE_COACH.md section 5). Official k2-fsa/sherpa-onnx v2.0.4 release asset.
+    implementation(files("libs/sherpa-onnx-static-link-onnxruntime-2.0.4.aar"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

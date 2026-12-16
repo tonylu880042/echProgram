@@ -145,19 +145,27 @@ application/usecase
   AnnounceVoiceCues           組合 planner、台詞與 player；套用第 3 節的間隔與打斷規則
 data
   StaticCoachScriptCatalog    第 4 節的台詞
-  AndroidTextToSpeechPlayer   以 Android 內建 TextToSpeech 實作 VoicePlayer
+  OfflineVoicePlayer          以 app 內建的離線語音（sherpa-onnx + Piper kristin）實作 VoicePlayer
 presentation
   LiveWorkoutViewModel        每次狀態更新時呼叫 AnnounceVoiceCues；處理靜音
   標頭靜音按鈕
 MainActivity
-  組裝 TextToSpeech 與上述物件
+  組裝 OfflineVoicePlayer 與上述物件
 ```
 
 - `VoiceCuePlanner` 只比較「上一個狀態」與「目前狀態」，因此暫停、跳過、換段都能
   判斷，而且是純 JVM 測試。
 - 20 秒間隔需要時間：`AnnounceVoiceCues` 使用課程的經過秒數，不讀系統時鐘。
-- 使用 Android 平台內建的 `TextToSpeech`，語系固定為 `Locale.US`，**不新增第三方套件**。TTS 引擎未安裝或
-  初始化失敗時靜默略過，畫面照常運作，並在 log 記錄一次。
+- 語音內建在 app 裡，不依賴系統 TTS 引擎（2026-12-16 決定：客戶的跑機常常沒有預裝 TTS 引擎，Android 9 測試機
+  回報 `engine status -1`）。引擎是 sherpa-onnx v2.0.4（官方 release 的
+  `sherpa-onnx-static-link-onnxruntime-2.0.4.aar`，放在 `app/libs`，只打包 arm64-v8a 與 armeabi-v7a），
+  聲音是 Piper `en_US-kristin-medium` int8（女聲，公有領域，LibriVox 錄音）。
+- 檔案放在 `app/src/main/assets/voice/`：`kristin.onnx`、`kristin-tokens.txt`、`lexicon-en-us.txt`（英文發音
+  字典）、`english_tn.fst`（把 3.5 這類數字轉成英文字，Apache 2.0）。sherpa-onnx 2.0 已移除 espeak-ng（GPLv3），
+  所以不在字典裡的字會被**跳過不唸**。`CoachLexiconCoverageTest` 檢查所有台詞的每個字都在字典裡；字典缺的字
+  （例如 per、or、glute、5k）加在檔尾的「Echelon additions」區段。
+- 第一次說話時才在背景執行緒載入語音，每句先合成再播放；必說的提醒會清掉排隊中的句子並打斷正在播的句子。
+  語音載入失敗時靜默略過，畫面照常運作，並在 log 記錄一次。播放走媒體音量。
 - 之後改用真人錄音時，只需替換 `VoicePlayer` 與台詞來源，planner 不變。
 
 ## 6. 實作切分（每個增量都走 RED → GREEN → REFACTOR）

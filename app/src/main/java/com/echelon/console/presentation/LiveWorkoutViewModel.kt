@@ -4,6 +4,7 @@ import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.echelon.console.application.usecase.AnnounceVoiceCues
+import com.echelon.console.application.usecase.EquipmentController
 import com.echelon.console.application.usecase.EvaluateCalorieTargetEquipmentSnapshot
 import com.echelon.console.application.usecase.EvaluateCalorieTargetEquipmentSnapshotRequest
 import com.echelon.console.application.usecase.EvaluateZone2EquipmentHeartRate
@@ -15,8 +16,10 @@ import com.echelon.console.application.usecase.WorkoutSessionCommandResult
 import com.echelon.console.application.usecase.WorkoutSessionController
 import com.echelon.console.application.usecase.Zone2EquipmentHeartRateResult
 import com.echelon.console.domain.EquipmentReadState
+import com.echelon.console.domain.InclineTenths
 import com.echelon.console.domain.ProgramId
 import com.echelon.console.domain.ProgramPreviewMode
+import com.echelon.console.domain.SpeedTenths
 import com.echelon.console.domain.WorkoutReport
 import com.echelon.console.domain.WorkoutSessionAction
 import com.echelon.console.domain.WorkoutSessionProgress
@@ -29,6 +32,7 @@ import com.echelon.console.domain.WorkoutTimelineSegment
 import com.echelon.console.domain.Zone2HeartRateStatus
 import com.echelon.console.domain.toReport
 import java.util.Locale
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -51,6 +55,7 @@ class LiveWorkoutViewModel(
         EvaluateCalorieTargetEquipmentSnapshot(),
     private val nowElapsedRealtimeMillis: () -> Long = { SystemClock.elapsedRealtime() },
     private val announceVoiceCues: AnnounceVoiceCues? = null,
+    private val equipmentController: EquipmentController? = null,
 ) : ViewModel() {
     private val _state = MutableStateFlow<LiveWorkoutUiState>(LiveWorkoutUiState.NoSession)
     private var tickJob: Job? = null
@@ -65,7 +70,7 @@ class LiveWorkoutViewModel(
 
     fun attachCurrentSession() {
         val current = controller.currentState()
-        speak(current, action = null)
+        observeSessionTransition(current, action = null)
         _state.value = stateFor(current)
         when (current) {
             null,
@@ -94,7 +99,61 @@ class LiveWorkoutViewModel(
                 announceVoiceCues?.let { it.setMuted(!it.isMuted) }
                 _state.value = stateFor(controller.currentState())
             }
+            is LiveWorkoutAction.SetTargetSpeed -> applyManualSpeed(action.speed)
+            is LiveWorkoutAction.SetTargetIncline -> applyManualIncline(action.incline)
+            is LiveWorkoutAction.AdjustSpeed -> {
+                val running = controller.currentState() as? WorkoutSessionState.Running ?: return
+                val next = SpeedTenths((running.progress.target.speed.value + action.deltaTenths).coerceAtLeast(0))
+                applyManualSpeed(next)
+            }
+            is LiveWorkoutAction.AdjustIncline -> {
+                val running = controller.currentState() as? WorkoutSessionState.Running ?: return
+                val next = InclineTenths((running.progress.target.incline.value + action.deltaTenths).coerceAtLeast(0))
+                applyManualIncline(next)
+            }
         }
+    }
+
+    private fun applyManualSpeed(requested: SpeedTenths) {
+        val running = controller.currentState() as? WorkoutSessionState.Running ?: return
+        val clamped = clampSpeed(requested)
+        val previous = running.progress.target.speed
+        apply(
+            controller.applyManualOverride(speed = clamped, incline = running.progress.target.incline),
+            WorkoutSessionAction.MANUAL_OVERRIDE,
+        )
+        if (clamped == previous) {
+            equipmentController?.setSpeed(clamped)
+        }
+    }
+
+    private fun applyManualIncline(requested: InclineTenths) {
+        val running = controller.currentState() as? WorkoutSessionState.Running ?: return
+        val clamped = clampIncline(requested)
+        val previous = running.progress.target.incline
+        apply(
+            controller.applyManualOverride(speed = running.progress.target.speed, incline = clamped),
+            WorkoutSessionAction.MANUAL_OVERRIDE,
+        )
+        if (clamped == previous) {
+            equipmentController?.setIncline(clamped)
+        }
+    }
+
+    private fun clampSpeed(speed: SpeedTenths): SpeedTenths {
+        val limits = equipmentState.limits?.runSpeedKmh
+        val minTenths = limits?.let { ((it.min / MPH_TO_KMH) * 10.0).roundToInt().coerceAtLeast(MIN_SPEED_TENTHS) }
+            ?: MIN_SPEED_TENTHS
+        val maxTenths = limits?.let { ((it.max / MPH_TO_KMH) * 10.0).roundToInt().coerceAtLeast(minTenths) }
+            ?: MAX_SPEED_TENTHS
+        return SpeedTenths(speed.value.coerceIn(minTenths, maxTenths))
+    }
+
+    private fun clampIncline(incline: InclineTenths): InclineTenths {
+        val limits = equipmentState.limits?.runIncline
+        val minTenths = limits?.let { it.min.value * 10 } ?: MIN_INCLINE_TENTHS
+        val maxTenths = limits?.let { it.max.value * 10 } ?: MAX_INCLINE_TENTHS
+        return InclineTenths(incline.value.coerceIn(minTenths, maxTenths))
     }
 
     private fun pauseOrResume() {
@@ -138,7 +197,7 @@ class LiveWorkoutViewModel(
     private fun apply(result: WorkoutSessionCommandResult, action: WorkoutSessionAction) {
         when (result) {
             is WorkoutSessionCommandResult.Updated -> {
-                speak(result.state, action)
+                observeSessionTransition(result.state, action)
                 _state.value = stateFor(result.state)
                 if (result.state is WorkoutSessionState.Completed ||
                     result.state is WorkoutSessionState.Stopped
@@ -161,9 +220,18 @@ class LiveWorkoutViewModel(
      * The first sighting of a running session is its start: sessions are started by the coordinator
      * before this screen attaches. Later transitions are announced with the action that caused them.
      */
-    private fun speak(current: WorkoutSessionState?, action: WorkoutSessionAction?) {
+    private fun observeSessionTransition(current: WorkoutSessionState?, action: WorkoutSessionAction?) {
         val previous = lastSession
         lastSession = current
+        speak(previous, current, action)
+        syncEquipment(previous, current)
+    }
+
+    private fun speak(
+        previous: WorkoutSessionState?,
+        current: WorkoutSessionState?,
+        action: WorkoutSessionAction?,
+    ) {
         val coach = announceVoiceCues ?: return
         val wasActive = previous is WorkoutSessionState.Running || previous is WorkoutSessionState.Paused
         when {
@@ -175,6 +243,38 @@ class LiveWorkoutViewModel(
             )
             wasActive && current != null && action != null ->
                 coach(previous, current, action, heartRateFor(current.timeline))
+        }
+    }
+
+    private fun syncEquipment(
+        previous: WorkoutSessionState?,
+        current: WorkoutSessionState?,
+    ) {
+        val equipment = equipmentController ?: return
+        val wasRunning = previous is WorkoutSessionState.Running
+        when {
+            !wasRunning && current is WorkoutSessionState.Running -> {
+                equipment.startWorkout()
+                equipment.setSpeed(current.progress.target.speed)
+                equipment.setIncline(current.progress.target.incline)
+            }
+            wasRunning && current is WorkoutSessionState.Running -> {
+                val previousTarget = (previous as WorkoutSessionState.Running).progress.target
+                val nextTarget = current.progress.target
+                if (nextTarget.speed != previousTarget.speed) {
+                    equipment.setSpeed(nextTarget.speed)
+                }
+                if (nextTarget.incline != previousTarget.incline) {
+                    equipment.setIncline(nextTarget.incline)
+                }
+            }
+            wasRunning && (
+                current is WorkoutSessionState.Paused ||
+                    current is WorkoutSessionState.Stopped ||
+                    current is WorkoutSessionState.Completed
+                ) -> {
+                equipment.stopWorkout()
+            }
         }
     }
 
@@ -240,6 +340,7 @@ class LiveWorkoutViewModel(
             calorieTargetContext = calorieTargetContextFor(timeline),
             plan = timeline.segments,
             isVoiceOn = announceVoiceCues?.let { !it.isMuted },
+            deviceControlEnabled = equipmentController != null,
         )
     }
 
@@ -421,6 +522,11 @@ class LiveWorkoutViewModel(
 
     private companion object {
         const val SECONDS_PER_MINUTE = 60
+        const val MPH_TO_KMH = 1.60934
+        const val MIN_SPEED_TENTHS = 5
+        const val MAX_SPEED_TENTHS = 120
+        const val MIN_INCLINE_TENTHS = 0
+        const val MAX_INCLINE_TENTHS = 150
         const val COMMAND_ERROR_MESSAGE = "Workout controls are unavailable right now."
         const val TICK_SOURCE_ERROR_MESSAGE = "Workout session updates are unavailable right now."
         val VERTICAL_PROGRAM_ID = ProgramId("VERTICAL")

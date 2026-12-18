@@ -53,6 +53,14 @@ internal interface FitOsClient {
     fun getSnapshot(): FitOsSnapshotPayload?
 
     fun getLimits(): FitOsLimitsPayload?
+
+    fun startWorkout()
+
+    fun stopWorkout()
+
+    fun setSpeed(speed: Double)
+
+    fun setIncline(level: Int)
 }
 
 internal fun interface FitOsClientFactory {

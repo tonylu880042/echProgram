@@ -58,6 +58,7 @@ import java.util.Locale
 fun ProgramLibraryRoute(
     viewModel: ProgramLibraryViewModel,
     onOpenProgram: (ProgramId) -> Unit = {},
+    onExit: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -65,6 +66,7 @@ fun ProgramLibraryRoute(
         state = state,
         onAction = viewModel::onAction,
         onOpenProgram = onOpenProgram,
+        onExit = onExit,
         modifier = modifier,
     )
 }
@@ -74,6 +76,7 @@ fun ProgramLibraryScreen(
     state: ProgramLibraryUiState,
     onAction: (ProgramLibraryAction) -> Unit,
     onOpenProgram: (ProgramId) -> Unit = {},
+    onExit: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     ConsoleScaffold(
@@ -83,6 +86,7 @@ fun ProgramLibraryScreen(
             state = state,
             onAction = onAction,
             onOpenProgram = onOpenProgram,
+            onExit = onExit,
         )
     }
 }
@@ -92,6 +96,7 @@ private fun ProgramLibraryContent(
     state: ProgramLibraryUiState,
     onAction: (ProgramLibraryAction) -> Unit,
     onOpenProgram: (ProgramId) -> Unit,
+    onExit: (() -> Unit)?,
 ) {
     when (state) {
         ProgramLibraryUiState.Loading -> ProgramLibraryStatus(
@@ -108,6 +113,7 @@ private fun ProgramLibraryContent(
             state = state,
             onAction = onAction,
             onOpenProgram = onOpenProgram,
+            onExit = onExit,
         )
     }
 }
@@ -141,6 +147,7 @@ private fun ProgramLibraryReadyContent(
     state: ProgramLibraryUiState.Ready,
     onAction: (ProgramLibraryAction) -> Unit,
     onOpenProgram: (ProgramId) -> Unit,
+    onExit: (() -> Unit)?,
 ) {
     BoxWithConstraints(
         modifier = Modifier
@@ -159,7 +166,7 @@ private fun ProgramLibraryReadyContent(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Bottom,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = "WHAT DO YOU WANT TODAY?",
@@ -167,11 +174,19 @@ private fun ProgramLibraryReadyContent(
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Bold,
                 )
-                Text(
-                    text = "Bar height shows effort for each block.",
-                    color = MutedText,
-                    fontSize = 14.sp,
-                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = "Bar height shows effort for each block.",
+                        color = MutedText,
+                        fontSize = 14.sp,
+                    )
+                    if (onExit != null) {
+                        ExitAppButton(onExit = onExit)
+                    }
+                }
             }
             HeroGrid(
                 programs = state.heroPrograms,
@@ -184,12 +199,36 @@ private fun ProgramLibraryReadyContent(
             )
             AllProgramsSection(
                 programs = state.visiblePrograms,
+                heroCount = state.heroPrograms.size,
                 activeCategory = state.activeCategory,
                 columns = if (isWideLandscape) 6 else 3,
                 onFilter = { onAction(ProgramLibraryAction.FilterPrograms(it)) },
                 onOpenProgram = onOpenProgram,
             )
         }
+    }
+}
+
+@Composable
+private fun ExitAppButton(onExit: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .heightIn(min = 48.dp)
+            .widthIn(min = 96.dp)
+            .background(LiveEndFill, RoundedCornerShape(4.dp))
+            .border(1.dp, LiveWorkoutError, RoundedCornerShape(4.dp))
+            .consoleClickable(role = Role.Button, onClick = onExit)
+            .semantics { contentDescription = "Exit app" }
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = "EXIT",
+            color = LiveWorkoutError,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold,
+            fontFamily = FontFamily.Monospace,
+        )
     }
 }
 
@@ -377,6 +416,7 @@ private fun Metric(label: String, value: String) {
 @Composable
 private fun AllProgramsSection(
     programs: List<Program>,
+    heroCount: Int,
     activeCategory: ProgramCategory,
     columns: Int,
     onFilter: (ProgramCategory) -> Unit,
@@ -390,7 +430,25 @@ private fun AllProgramsSection(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(text = "ALL PROGRAMS", color = PrimaryText, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(text = "ALL PROGRAMS", color = PrimaryText, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                val countLabel = if (activeCategory == ProgramCategory.ALL) {
+                    val total = heroCount + programs.size
+                    "$total PROGRAMS ($heroCount FEATURED + ${programs.size} BELOW)"
+                } else {
+                    "${programs.size} ${activeCategory.label}"
+                }
+                Text(
+                    text = countLabel,
+                    color = MutedText,
+                    fontSize = 12.sp,
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.Medium,
+                )
+            }
             Column(horizontalAlignment = Alignment.End) {
                 TextButton(
                     onClick = withClickSound { filterOpen = !filterOpen },

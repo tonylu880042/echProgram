@@ -1,10 +1,12 @@
 package com.echelon.console
 
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.DisposableEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.echelon.console.application.usecase.AnnounceVoiceCues
 import com.echelon.console.application.usecase.EquipmentTelemetrySource
@@ -49,6 +51,7 @@ import com.echelon.console.presentation.ProgramSetupRoute
 import com.echelon.console.presentation.ProgramSetupUiState
 import com.echelon.console.presentation.ProgramSetupViewModel
 import com.echelon.console.presentation.ProgramSetupViewModelFactory
+import com.echelon.console.presentation.ProvideConsoleDisplayScale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -60,13 +63,16 @@ class MainActivity : ComponentActivity() {
         InMemoryWorkoutSessionCoordinator(programCatalog)
     }
 
-    private val equipmentTelemetrySource: EquipmentTelemetrySource by lazy {
+    private val fitOsEquipmentAdapter: FitOsEquipmentAdapter by lazy {
         FitOsEquipmentAdapter(
             clientFactory = AndroidFitOsClientFactory(applicationContext),
             queryDispatcher = Dispatchers.IO,
             scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
         )
     }
+
+    private val equipmentTelemetrySource: EquipmentTelemetrySource
+        get() = fitOsEquipmentAdapter
 
     private val equipmentTelemetryViewModel: EquipmentTelemetryViewModel by viewModels {
         EquipmentTelemetryViewModelFactory(equipmentTelemetrySource)
@@ -125,6 +131,7 @@ class MainActivity : ComponentActivity() {
                     AnnounceVoiceCues(StaticCoachScriptCatalog(), OfflineVoicePlayer.create(applicationContext))
                 }
             },
+            equipmentController = fitOsEquipmentAdapter,
         )
     }
 
@@ -132,31 +139,45 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         setContent {
-            MaterialTheme {
-                val setupState = programSetupViewModel.state.collectAsStateWithLifecycle().value
-                val equipmentState = equipmentTelemetryViewModel.state.collectAsStateWithLifecycle().value
-                when (setupState) {
-                    ProgramSetupUiState.Library -> ProgramLibraryRoute(
-                        viewModel = programLibraryViewModel,
-                        onOpenProgram = { programId ->
-                            programSetupViewModel.onAction(ProgramSetupAction.OpenProgram(programId))
-                        },
-                    )
-                    is ProgramSetupUiState.Started -> LiveWorkoutRoute(
-                        viewModel = liveWorkoutViewModel,
-                        onBackToPrograms = {
-                            programSetupViewModel.onAction(ProgramSetupAction.Back)
-                        },
-                        equipmentState = equipmentState,
-                    )
+            ProvideConsoleDisplayScale {
+                MaterialTheme {
+                    val setupState = programSetupViewModel.state.collectAsStateWithLifecycle().value
+                    val equipmentState = equipmentTelemetryViewModel.state.collectAsStateWithLifecycle().value
+                    val keepScreenOn = setupState is ProgramSetupUiState.Started
+                    DisposableEffect(keepScreenOn) {
+                        if (keepScreenOn) {
+                            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                        } else {
+                            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                        }
+                        onDispose {
+                            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                        }
+                    }
+                    when (setupState) {
+                        ProgramSetupUiState.Library -> ProgramLibraryRoute(
+                            viewModel = programLibraryViewModel,
+                            onOpenProgram = { programId ->
+                                programSetupViewModel.onAction(ProgramSetupAction.OpenProgram(programId))
+                            },
+                            onExit = { finish() },
+                        )
+                        is ProgramSetupUiState.Started -> LiveWorkoutRoute(
+                            viewModel = liveWorkoutViewModel,
+                            onBackToPrograms = {
+                                programSetupViewModel.onAction(ProgramSetupAction.Back)
+                            },
+                            equipmentState = equipmentState,
+                        )
 
-                    else -> ProgramSetupRoute(
-                        viewModel = programSetupViewModel,
-                        onShowLibrary = {
-                            programSetupViewModel.onAction(ProgramSetupAction.Back)
-                        },
-                        equipmentState = equipmentState,
-                    )
+                        else -> ProgramSetupRoute(
+                            viewModel = programSetupViewModel,
+                            onShowLibrary = {
+                                programSetupViewModel.onAction(ProgramSetupAction.Back)
+                            },
+                            equipmentState = equipmentState,
+                        )
+                    }
                 }
             }
         }

@@ -1,6 +1,7 @@
 package com.echelon.console.presentation
 
 import com.echelon.console.application.usecase.AnnounceVoiceCues
+import com.echelon.console.application.usecase.EquipmentController
 import com.echelon.console.application.usecase.InMemoryWorkoutSessionCoordinator
 import com.echelon.console.application.usecase.VoicePlayer
 import com.echelon.console.application.usecase.GetProgramDetail
@@ -118,6 +119,69 @@ class LiveWorkoutViewModelTest {
 
         viewModel.onAction(LiveWorkoutAction.ToggleVoice)
         assertEquals(true, assertActive(viewModel.state.value).isVoiceOn)
+    }
+
+    @Test
+    fun `equipment controller syncs start manual overrides segment transitions pause resume and stop`() = runTest {
+        val coordinator = startedCoordinator()
+        val ticks = ManualTickSource()
+        val equipment = RecordingEquipmentController()
+        val viewModel = LiveWorkoutViewModel(
+            controller = coordinator,
+            tickSource = ticks,
+            dispatcher = StandardTestDispatcher(testScheduler),
+            getProgramDetail = GetProgramDetail(ProgramDetailCatalog { null }),
+            equipmentController = equipment,
+        )
+        advanceUntilIdle()
+
+        val initial = assertActive(viewModel.state.value)
+        assertEquals(true, initial.deviceControlEnabled)
+        assertEquals(
+            listOf("START", "SPEED:${initial.targetSpeed.value}", "INCLINE:${initial.targetIncline.value}"),
+            equipment.commands,
+        )
+        equipment.commands.clear()
+
+        viewModel.onAction(LiveWorkoutAction.AdjustSpeed(1))
+        assertEquals(SpeedTenths(initial.targetSpeed.value + 1), assertActive(viewModel.state.value).targetSpeed)
+        assertEquals(listOf("SPEED:${initial.targetSpeed.value + 1}"), equipment.commands)
+        equipment.commands.clear()
+
+        viewModel.onAction(LiveWorkoutAction.SetTargetIncline(InclineTenths(80)))
+        assertEquals(InclineTenths(80), assertActive(viewModel.state.value).targetIncline)
+        assertEquals(listOf("INCLINE:80"), equipment.commands)
+        equipment.commands.clear()
+
+        viewModel.onAction(LiveWorkoutAction.AdjustIncline(-10))
+        assertEquals(InclineTenths(70), assertActive(viewModel.state.value).targetIncline)
+        assertEquals(listOf("INCLINE:70"), equipment.commands)
+        equipment.commands.clear()
+
+        viewModel.onAction(LiveWorkoutAction.PauseResume)
+        assertEquals(listOf("STOP"), equipment.commands)
+        equipment.commands.clear()
+
+        viewModel.onAction(LiveWorkoutAction.PauseResume)
+        val resumed = assertActive(viewModel.state.value)
+        assertEquals(
+            listOf("START", "SPEED:${resumed.targetSpeed.value}", "INCLINE:${resumed.targetIncline.value}"),
+            equipment.commands,
+        )
+        equipment.commands.clear()
+
+        // Advance past Warm Up (120s) into next segment
+        ticks.emit(120)
+        advanceUntilIdle()
+        val next = assertActive(viewModel.state.value)
+        assertEquals(
+            listOf("SPEED:${next.targetSpeed.value}", "INCLINE:${next.targetIncline.value}"),
+            equipment.commands,
+        )
+        equipment.commands.clear()
+
+        viewModel.onAction(LiveWorkoutAction.End)
+        assertEquals(listOf("STOP"), equipment.commands)
     }
 
     @Test
@@ -605,6 +669,26 @@ class LiveWorkoutViewModelTest {
     )
 
     private fun coach(player: VoicePlayer) = AnnounceVoiceCues({ cue, _, _ -> "${cue.kind} ${cue.segmentIndex}" }, player)
+
+    private class RecordingEquipmentController : EquipmentController {
+        val commands = mutableListOf<String>()
+
+        override fun startWorkout() {
+            commands += "START"
+        }
+
+        override fun stopWorkout() {
+            commands += "STOP"
+        }
+
+        override fun setSpeed(speed: SpeedTenths) {
+            commands += "SPEED:${speed.value}"
+        }
+
+        override fun setIncline(incline: InclineTenths) {
+            commands += "INCLINE:${incline.value}"
+        }
+    }
 
     private class RecordingVoicePlayer : VoicePlayer {
         val spoken = mutableListOf<String>()

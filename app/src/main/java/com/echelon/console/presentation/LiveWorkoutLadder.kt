@@ -28,18 +28,26 @@ import com.echelon.console.domain.SpeedTenths
 import java.util.Locale
 
 @Composable
-internal fun LiveInclineLadder(workout: LiveWorkoutReadModel, countdown: Boolean, modifier: Modifier) {
-    // Actual incline is a machine level; no percent until the conversion is approved.
+internal fun LiveInclineLadder(
+    workout: LiveWorkoutReadModel,
+    countdown: Boolean,
+    telemetry: EquipmentTelemetry?,
+    onAction: (LiveWorkoutAction) -> Unit,
+    modifier: Modifier,
+) {
     LiveTargetLadder(
         title = "INCLINE",
         unit = "%",
         target = workout.targetIncline.value,
         next = workout.nextPlanSegment()?.targetIncline?.value,
         values = workout.plan.map { it.targetIncline.value },
-        actual = null,
+        actual = if (workout.deviceControlEnabled) telemetry?.incline?.let { "${it.value}.0" } else null,
         workout = workout,
         countdown = countdown,
         format = { formatIncline(InclineTenths(it)) },
+        onSelectValue = { onAction(LiveWorkoutAction.SetTargetIncline(InclineTenths(it))) },
+        onDecrease = { onAction(LiveWorkoutAction.AdjustIncline(-INCLINE_STEP_TENTHS)) },
+        onIncrease = { onAction(LiveWorkoutAction.AdjustIncline(INCLINE_STEP_TENTHS)) },
         modifier = modifier,
     )
 }
@@ -49,6 +57,7 @@ internal fun LiveSpeedLadder(
     workout: LiveWorkoutReadModel,
     countdown: Boolean,
     telemetry: EquipmentTelemetry?,
+    onAction: (LiveWorkoutAction) -> Unit,
     modifier: Modifier,
 ) {
     LiveTargetLadder(
@@ -61,11 +70,13 @@ internal fun LiveSpeedLadder(
         workout = workout,
         countdown = countdown,
         format = { formatSpeed(SpeedTenths(it)) },
+        onSelectValue = { onAction(LiveWorkoutAction.SetTargetSpeed(SpeedTenths(it))) },
+        onDecrease = { onAction(LiveWorkoutAction.AdjustSpeed(-SPEED_STEP_TENTHS)) },
+        onIncrease = { onAction(LiveWorkoutAction.AdjustSpeed(SPEED_STEP_TENTHS)) },
         modifier = modifier,
     )
 }
 
-/** Display-only target ladder: device control waits for Gate 3B, so nothing here is clickable. */
 @Composable
 private fun LiveTargetLadder(
     title: String,
@@ -77,8 +88,13 @@ private fun LiveTargetLadder(
     workout: LiveWorkoutReadModel,
     countdown: Boolean,
     format: (Int) -> String,
+    onSelectValue: (Int) -> Unit,
+    onDecrease: () -> Unit,
+    onIncrease: () -> Unit,
     modifier: Modifier,
 ) {
+    val interactive = workout.deviceControlEnabled && !workout.isPaused
+    val lowercaseTitle = title.lowercase(Locale.US)
     Column(
         modifier = modifier
             .background(CarbonLow, LiveBlockShape)
@@ -104,17 +120,35 @@ private fun LiveTargetLadder(
             verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
         ) {
             ladderWindow(values, target, next).forEach { value ->
+                val formatted = format(value)
                 LadderRow(
-                    value = format(value),
+                    value = formatted,
                     style = ladderRowStyle(value, target, next, workout, countdown),
+                    clickDescription = "Set $lowercaseTitle to $formatted $unit",
+                    onClick = if (interactive) ({ onSelectValue(value) }) else null,
                     modifier = Modifier.weight(1f, fill = false).height(64.dp),
                 )
             }
         }
-        Text("SET ON TREADMILL", color = LiveDisabledText, fontSize = 10.sp, fontFamily = FontFamily.Monospace)
+        val controlHint = when {
+            !workout.deviceControlEnabled -> "SET ON TREADMILL"
+            workout.isPaused -> "PAUSED"
+            else -> "TAP LEVEL OR − / +"
+        }
+        Text(controlHint, color = if (interactive) MutedText else LiveDisabledText, fontSize = 10.sp, fontFamily = FontFamily.Monospace)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            StepButton("−", "Decrease ${title.lowercase(Locale.US)}, set on treadmill", Modifier.weight(1f))
-            StepButton("+", "Increase ${title.lowercase(Locale.US)}, set on treadmill", Modifier.weight(1f))
+            StepButton(
+                symbol = "−",
+                description = if (interactive) "Decrease $lowercaseTitle" else "Decrease $lowercaseTitle, set on treadmill",
+                onClick = if (interactive) onDecrease else null,
+                modifier = Modifier.weight(1f),
+            )
+            StepButton(
+                symbol = "+",
+                description = if (interactive) "Increase $lowercaseTitle" else "Increase $lowercaseTitle, set on treadmill",
+                onClick = if (interactive) onIncrease else null,
+                modifier = Modifier.weight(1f),
+            )
         }
     }
 }
@@ -140,11 +174,25 @@ private fun ladderRowStyle(
 }
 
 @Composable
-private fun LadderRow(value: String, style: LadderRowStyle, modifier: Modifier) {
+private fun LadderRow(
+    value: String,
+    style: LadderRowStyle,
+    clickDescription: String,
+    onClick: (() -> Unit)?,
+    modifier: Modifier,
+) {
+    val interactiveModifier = if (onClick != null) {
+        Modifier
+            .consoleClickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = clickDescription }
+    } else {
+        Modifier
+    }
     Row(
         modifier = modifier
             .fillMaxWidth()
             .background(style.fill, LiveBlockShape)
+            .then(interactiveModifier)
             .padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -162,18 +210,39 @@ private fun LadderRow(value: String, style: LadderRowStyle, modifier: Modifier) 
 }
 
 @Composable
-private fun StepButton(symbol: String, description: String, modifier: Modifier) {
+private fun StepButton(
+    symbol: String,
+    description: String,
+    onClick: (() -> Unit)?,
+    modifier: Modifier,
+) {
+    val active = onClick != null
+    val interactionModifier = if (onClick != null) {
+        Modifier
+            .consoleClickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description }
+    } else {
+        Modifier.semantics {
+            role = Role.Button
+            contentDescription = description
+            disabled()
+        }
+    }
     Box(
         modifier = modifier
             .height(64.dp)
-            .background(CarbonHigh, LiveBlockShape)
-            .semantics {
-                role = Role.Button
-                contentDescription = description
-                disabled()
-            },
+            .background(if (active) LiveSecondaryFill else CarbonHigh, LiveBlockShape)
+            .then(interactionModifier),
         contentAlignment = Alignment.Center,
     ) {
-        Text(symbol, color = LiveDisabledText, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        Text(
+            symbol,
+            color = if (active) PrimaryText else LiveDisabledText,
+            fontSize = 26.sp,
+            fontWeight = FontWeight.Bold,
+        )
     }
 }
+
+internal const val SPEED_STEP_TENTHS = 1
+internal const val INCLINE_STEP_TENTHS = 10

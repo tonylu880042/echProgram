@@ -367,6 +367,13 @@ class InMemoryWorkoutSessionCoordinator(
         WorkoutSessionStateMachine.resume(state)
     }
 
+    override fun applyManualOverride(
+        speed: SpeedTenths,
+        incline: InclineTenths,
+    ): WorkoutSessionCommandResult = updateSession { state ->
+        WorkoutSessionStateMachine.applyManualOverride(state, speed, incline)
+    }
+
     override fun skipSegment(): WorkoutSessionCommandResult = updateSession { state ->
         WorkoutSessionStateMachine.skipSegment(state)
     }

@@ -31,10 +31,6 @@ internal object FitOsPayloadMapper {
 
     fun mapConnection(state: EquipmentDescriptor): EquipmentConnection {
         val status = state.connectionStatus
-        if (!state.isBindDevice) {
-            return EquipmentConnection.EquipmentDisconnected(status)
-        }
-
         return when (status?.uppercase(Locale.ROOT)) {
             "CONNECTED", "READY", "ONLINE", "BOUND", "ACTIVE" -> EquipmentConnection.Ready
             else -> EquipmentConnection.EquipmentDisconnected(status)

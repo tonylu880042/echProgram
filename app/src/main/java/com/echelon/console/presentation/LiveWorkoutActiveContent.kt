@@ -50,6 +50,7 @@ internal fun LiveWorkoutActiveContent(
                 ) {
                     LiveWorkoutSessionPanel(
                         workout = workout,
+                        onAction = onAction,
                         modifier = Modifier
                             .weight(2f)
                             .fillMaxHeight(),
@@ -67,6 +68,7 @@ internal fun LiveWorkoutActiveContent(
                 ) {
                     LiveWorkoutSessionPanel(
                         workout = workout,
+                        onAction = onAction,
                         modifier = Modifier,
                     )
                 }
@@ -177,6 +179,7 @@ private fun LiveWorkoutPreviewNotice(
 @Composable
 private fun LiveWorkoutSessionPanel(
     workout: LiveWorkoutReadModel,
+    onAction: (LiveWorkoutAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LiveWorkoutPanel(modifier = modifier) {
@@ -227,6 +230,7 @@ private fun LiveWorkoutSessionPanel(
                 .fillMaxWidth()
                 .padding(top = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             LiveWorkoutMetric(
                 label = "TARGET SPEED",
@@ -234,12 +238,36 @@ private fun LiveWorkoutSessionPanel(
                 modifier = Modifier.weight(1f),
                 valueSize = 20.sp,
             )
+            if (workout.deviceControlEnabled && !workout.isPaused) {
+                LiveWorkoutActionButton(
+                    label = "−",
+                    onClick = { onAction(LiveWorkoutAction.AdjustSpeed(-SPEED_STEP_TENTHS)) },
+                    modifier = Modifier.weight(0.35f),
+                )
+                LiveWorkoutActionButton(
+                    label = "+",
+                    onClick = { onAction(LiveWorkoutAction.AdjustSpeed(SPEED_STEP_TENTHS)) },
+                    modifier = Modifier.weight(0.35f),
+                )
+            }
             LiveWorkoutMetric(
                 label = "TARGET INCLINE",
                 value = "${formatIncline(workout.targetIncline)}%",
                 modifier = Modifier.weight(1f),
                 valueSize = 20.sp,
             )
+            if (workout.deviceControlEnabled && !workout.isPaused) {
+                LiveWorkoutActionButton(
+                    label = "−",
+                    onClick = { onAction(LiveWorkoutAction.AdjustIncline(-INCLINE_STEP_TENTHS)) },
+                    modifier = Modifier.weight(0.35f),
+                )
+                LiveWorkoutActionButton(
+                    label = "+",
+                    onClick = { onAction(LiveWorkoutAction.AdjustIncline(INCLINE_STEP_TENTHS)) },
+                    modifier = Modifier.weight(0.35f),
+                )
+            }
         }
         workout.runWalkSummary?.let { summary ->
             Row(

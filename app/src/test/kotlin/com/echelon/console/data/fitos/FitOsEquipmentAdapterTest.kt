@@ -4,6 +4,8 @@ import com.echelon.console.domain.EquipmentConnection
 import com.echelon.console.domain.EquipmentControlState
 import com.echelon.console.domain.EquipmentSpeedUnit
 import com.echelon.console.domain.EquipmentType
+import com.echelon.console.domain.InclineTenths
+import com.echelon.console.domain.SpeedTenths
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Dispatchers
@@ -258,6 +260,64 @@ class FitOsEquipmentAdapterTest {
         }
     }
 
+    @Test
+    fun `control commands forward start stop speed and incline clamped to equipment limits`() = runTest {
+        val fake = FakeFitOsClient(
+            apiVersion = 5,
+            state = connectedState().copy(isMetric = false),
+            limits = FitOsLimitsPayload(
+                runInclineMin = 0,
+                runInclineMax = 12,
+                runSpeedMinKmh = 1.60934, // 1.0 mph
+                runSpeedMaxKmh = 16.0934, // 10.0 mph
+            ),
+        )
+        val factory = RecordingFactory(fake)
+        val adapter = adapter(factory, StandardTestDispatcher(testScheduler), backgroundScope)
+
+        adapter.connect()
+        factory.callback?.onServiceConnected()
+        runCurrent()
+
+        adapter.startWorkout()
+        adapter.setSpeed(SpeedTenths(45)) // 4.5 mph
+        adapter.setSpeed(SpeedTenths(150)) // clamped to 10.0 mph
+        adapter.setSpeed(SpeedTenths(5)) // clamped to 1.0 mph
+        adapter.setIncline(InclineTenths(50)) // 5%
+        adapter.setIncline(InclineTenths(150)) // clamped to 12
+        adapter.stopWorkout()
+
+        assertEquals(1, fake.startWorkoutCalls)
+        assertEquals(1, fake.stopWorkoutCalls)
+        assertEquals(listOf(4.5, 10.0, 1.0), fake.speedCommands)
+        assertEquals(listOf(5, 12), fake.inclineCommands)
+    }
+
+    @Test
+    fun `metric console forwards speed in kilometers per hour clamped to limits`() = runTest {
+        val fake = FakeFitOsClient(
+            apiVersion = 5,
+            state = connectedState().copy(isMetric = true),
+            limits = FitOsLimitsPayload(
+                runInclineMin = 0,
+                runInclineMax = 15,
+                runSpeedMinKmh = 1.0,
+                runSpeedMaxKmh = 16.0,
+            ),
+        )
+        val factory = RecordingFactory(fake)
+        val adapter = adapter(factory, StandardTestDispatcher(testScheduler), backgroundScope)
+
+        adapter.connect()
+        factory.callback?.onServiceConnected()
+        runCurrent()
+
+        adapter.setSpeed(SpeedTenths(50)) // 5.0 mph = 8.0467 -> 8.0 km/h
+        adapter.setSpeed(SpeedTenths(120)) // 12.0 mph -> clamped to 16.0 km/h
+
+        assertEquals(listOf(8.0, 16.0), fake.speedCommands)
+    }
+
     private fun adapter(
         factory: RecordingFactory,
         queryDispatcher: CoroutineDispatcher,
@@ -314,10 +374,32 @@ private class FakeFitOsClient(
         private set
     var snapshotCalls: Int = 0
         private set
+    var startWorkoutCalls: Int = 0
+        private set
+    var stopWorkoutCalls: Int = 0
+        private set
+    val speedCommands = mutableListOf<Double>()
+    val inclineCommands = mutableListOf<Int>()
 
     override fun connect() = Unit
 
     override fun disconnect() = Unit
+
+    override fun startWorkout() {
+        startWorkoutCalls += 1
+    }
+
+    override fun stopWorkout() {
+        stopWorkoutCalls += 1
+    }
+
+    override fun setSpeed(speed: Double) {
+        speedCommands += speed
+    }
+
+    override fun setIncline(level: Int) {
+        inclineCommands += level
+    }
 
     override fun getApiVersion(): Int {
         apiVersionCalls += 1

@@ -51,6 +51,19 @@ class WorkoutSessionCoordinatorTest {
     }
 
     @Test
+    fun `applyManualOverride updates active running target speed and incline`() {
+        val coordinator = coordinator()
+        assertStarted(coordinator.start(validatedPlan()))
+
+        val updated = coordinator.applyManualOverride(SpeedTenths(42), InclineTenths(70))
+        val running = (updated as WorkoutSessionCommandResult.Updated).state as WorkoutSessionState.Running
+
+        assertEquals(SpeedTenths(42), running.progress.target.speed)
+        assertEquals(InclineTenths(70), running.progress.target.incline)
+        assertEquals(WorkoutSessionTargetMode.MANUAL, running.progress.target.mode)
+    }
+
+    @Test
     fun `missing detail is an explicit start failure`() {
         val coordinator = coordinator { null }
 

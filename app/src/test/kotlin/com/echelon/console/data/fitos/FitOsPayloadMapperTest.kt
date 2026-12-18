@@ -157,6 +157,21 @@ class FitOsPayloadMapperTest {
     }
 
     @Test
+    fun `connected treadmill without BLE binding flag still maps to ready`() {
+        val state = FitOsPayloadMapper.mapState(
+            FitOsStatePayload(
+                connectionStatus = "connected",
+                equipmentType = "Run",
+                controlState = 1,
+                isMetric = false,
+                isBindDevice = false,
+            ),
+        )
+
+        assertEquals(EquipmentConnection.Ready, FitOsPayloadMapper.mapConnection(state))
+    }
+
+    @Test
     fun `row and stair mill speed and distance are not mislabeled with treadmill units`() {
         listOf("Row", "Stairmill").forEach { type ->
             val state = FitOsPayloadMapper.mapState(

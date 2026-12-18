@@ -25,8 +25,10 @@ import androidx.compose.ui.unit.dp
 import com.echelon.console.MainActivity
 import com.echelon.console.data.StaticProgramCatalog
 import com.echelon.console.domain.EquipmentReadState
+import com.echelon.console.domain.InclineTenths
 import com.echelon.console.domain.ProgramId
 import com.echelon.console.domain.ProgramPreviewMode
+import com.echelon.console.domain.SpeedTenths
 import com.echelon.console.domain.WorkoutTimelineCompileResult
 import com.echelon.console.domain.WorkoutTimelineCompiler
 import org.junit.Assert.assertEquals
@@ -123,6 +125,31 @@ class LiveWorkoutIntensityScreenTest {
         }
         composeTestRule.onAllNodesWithText("SET ON TREADMILL").assertCountEquals(2)
         composeTestRule.onAllNodes(hasClickAction()).assertCountEquals(2)
+    }
+
+    @Test
+    fun `device control enabled makes speed and incline ladders and step buttons clickable`() {
+        val actions = mutableListOf<LiveWorkoutAction>()
+        setContent(fatBurnAt(PUSH_RUNNING_SECOND).copy(deviceControlEnabled = true), onAction = actions::add)
+
+        composeTestRule.onNodeWithContentDescription("Increase speed").assertIsEnabled().performClick()
+        composeTestRule.onNodeWithContentDescription("Decrease speed").assertIsEnabled().performClick()
+        composeTestRule.onNodeWithContentDescription("Increase incline").assertIsEnabled().performClick()
+        composeTestRule.onNodeWithContentDescription("Decrease incline").assertIsEnabled().performClick()
+        composeTestRule.onNodeWithContentDescription("Set speed to 5.0 MPH").assertIsEnabled().performClick()
+        composeTestRule.onNodeWithContentDescription("Set incline to 10.0 %").assertIsEnabled().performClick()
+
+        assertEquals(
+            listOf(
+                LiveWorkoutAction.AdjustSpeed(1),
+                LiveWorkoutAction.AdjustSpeed(-1),
+                LiveWorkoutAction.AdjustIncline(10),
+                LiveWorkoutAction.AdjustIncline(-10),
+                LiveWorkoutAction.SetTargetSpeed(SpeedTenths(50)),
+                LiveWorkoutAction.SetTargetIncline(InclineTenths(100)),
+            ),
+            actions,
+        )
     }
 
     @Test

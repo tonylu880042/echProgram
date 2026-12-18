@@ -1,9 +1,13 @@
 package com.echelon.console.data.fitos
 
 import android.os.SystemClock
+import com.echelon.console.application.usecase.EquipmentController
 import com.echelon.console.application.usecase.EquipmentTelemetrySource
 import com.echelon.console.domain.EquipmentConnection
 import com.echelon.console.domain.EquipmentReadState
+import com.echelon.console.domain.InclineTenths
+import com.echelon.console.domain.SpeedTenths
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -23,7 +27,7 @@ internal class FitOsEquipmentAdapter(
     private val connectTimeoutMillis: Long = DEFAULT_CONNECT_TIMEOUT_MILLIS,
     private val staleAfterMillis: Long = DEFAULT_STALE_AFTER_MILLIS,
     private val staleCheckIntervalMillis: Long = DEFAULT_STALE_CHECK_INTERVAL_MILLIS,
-) : EquipmentTelemetrySource {
+) : EquipmentTelemetrySource, EquipmentController {
     init {
         require(connectTimeoutMillis > 0L) { "Connect timeout must be positive" }
         require(staleAfterMillis > 0L) { "Stale threshold must be positive" }
@@ -96,6 +100,43 @@ internal class FitOsEquipmentAdapter(
             // The host may have died while the app was leaving the foreground.
         }
         updateState { EquipmentReadState(connection = EquipmentConnection.Disconnected) }
+    }
+
+    override fun startWorkout() {
+        runControlCommand { it.startWorkout() }
+    }
+
+    override fun stopWorkout() {
+        runControlCommand { it.stopWorkout() }
+    }
+
+    override fun setSpeed(speed: SpeedTenths) {
+        val currentState = _state.value
+        val isMetric = currentState.equipment?.isMetric ?: false
+        val requestedKmh = (speed.value / 10.0) * MPH_TO_KMH
+        val clampedKmh = currentState.limits?.runSpeedKmh?.let { range ->
+            requestedKmh.coerceIn(range.min, range.max)
+        } ?: requestedKmh.coerceAtLeast(0.0)
+        val consoleSpeed = if (isMetric) clampedKmh else clampedKmh / MPH_TO_KMH
+        val rounded = (consoleSpeed * 10.0).roundToInt() / 10.0
+        runControlCommand { it.setSpeed(rounded) }
+    }
+
+    override fun setIncline(incline: InclineTenths) {
+        val requestedLevel = (incline.value / 10.0).roundToInt()
+        val clampedLevel = _state.value.limits?.runIncline?.let { range ->
+            requestedLevel.coerceIn(range.min.value, range.max.value)
+        } ?: requestedLevel.coerceAtLeast(0)
+        runControlCommand { it.setIncline(clampedLevel) }
+    }
+
+    private inline fun runControlCommand(command: (FitOsClient) -> Unit) {
+        val host = currentClient() ?: return
+        try {
+            command(host)
+        } catch (_: RuntimeException) {
+            // Host binder failures are surfaced via connection callbacks; never crash the live UI.
+        }
     }
 
     private fun scheduleConnectTimeout() {
@@ -324,6 +365,7 @@ internal class FitOsEquipmentAdapter(
     )
 
     private companion object {
+        const val MPH_TO_KMH = 1.60934
         const val DEFAULT_CONNECT_TIMEOUT_MILLIS = 5_000L
         const val DEFAULT_STALE_AFTER_MILLIS = 3_000L
         const val DEFAULT_STALE_CHECK_INTERVAL_MILLIS = 1_000L

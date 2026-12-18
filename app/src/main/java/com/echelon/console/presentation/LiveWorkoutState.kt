@@ -64,6 +64,7 @@ data class LiveWorkoutReadModel(
     /** Null when this build has no voice coach. */
     val isVoiceOn: Boolean? = null,
     val canSkipSegment: Boolean = false,
+    val deviceControlEnabled: Boolean = false,
 )
 
 data class LiveWorkoutSegment(

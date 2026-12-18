@@ -60,6 +60,33 @@ class ProgramLibraryScreenTest {
     }
 
     @Test
+    fun `exit button is shown when provided and invokes exit callback`() {
+        var exited = false
+        composeTestRule.activity.setContent {
+            ProgramLibraryScreen(
+                state = readyState(),
+                onAction = {},
+                onExit = { exited = true },
+            )
+        }
+
+        composeTestRule.onNodeWithContentDescription("Exit app").assertIsDisplayed().performClick()
+        assertTrue(exited)
+    }
+
+    @Test
+    fun `program library displays total count covering featured and supporting programs`() {
+        composeTestRule.activity.setContent {
+            ProgramLibraryScreen(
+                state = readyState(),
+                onAction = {},
+            )
+        }
+
+        composeTestRule.onNodeWithText("22 PROGRAMS (4 FEATURED + 18 BELOW)").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
     fun `clicking a hero emits select and open events`() {
         val actions = mutableListOf<ProgramLibraryAction>()
         val opened = mutableListOf<ProgramId>()

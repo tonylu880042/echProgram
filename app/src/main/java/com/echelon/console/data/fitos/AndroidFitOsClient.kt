@@ -51,6 +51,14 @@ private class AndroidFitOsClient(
     override fun getSnapshot(): FitOsSnapshotPayload? = serviceClient.getSnapshot()?.toPayload()
 
     override fun getLimits(): FitOsLimitsPayload? = serviceClient.getLimits()?.toPayload()
+
+    override fun startWorkout() = serviceClient.startWorkout()
+
+    override fun stopWorkout() = serviceClient.stopWorkout()
+
+    override fun setSpeed(speed: Double) = serviceClient.setSpeed(speed)
+
+    override fun setIncline(level: Int) = serviceClient.setIncline(level)
 }
 
 private fun EquipmentState.toPayload(): FitOsStatePayload = FitOsStatePayload(

@@ -40,6 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.echelon.console.domain.EquipmentConnection
 import com.echelon.console.domain.EquipmentDistanceUnit
 import com.echelon.console.domain.EquipmentReadState
 import com.echelon.console.domain.EquipmentSpeedUnit
@@ -78,13 +79,19 @@ internal fun LiveWorkoutIntensityContent(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         if (wide) {
-                            LiveInclineLadder(workout, countdown, Modifier.width(200.dp).fillMaxHeight())
+                            LiveInclineLadder(
+                                workout,
+                                countdown,
+                                equipmentState.telemetry,
+                                onAction,
+                                Modifier.width(200.dp).fillMaxHeight(),
+                            )
                         }
                         Column(
                             modifier = Modifier.weight(1f).fillMaxHeight(),
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            if (!wide) LiveCompactTargets(workout)
+                            if (!wide) LiveCompactTargets(workout, onAction)
                             LiveIntensityPlan(workout, countdown, Modifier.weight(1f).fillMaxWidth())
                             LiveSegmentCard(workout, countdown, Modifier.fillMaxWidth().height(164.dp))
                             LiveStatsRow(workout, equipmentState.telemetry, Modifier.fillMaxWidth().height(76.dp))
@@ -94,6 +101,7 @@ internal fun LiveWorkoutIntensityContent(
                                 workout,
                                 countdown,
                                 equipmentState.telemetry,
+                                onAction,
                                 Modifier.width(200.dp).fillMaxHeight(),
                             )
                         }
@@ -112,6 +120,8 @@ private fun LiveHeader(
     countdown: Boolean,
     onAction: (LiveWorkoutAction) -> Unit,
 ) {
+    val fitOsLiveControl = workout.deviceControlEnabled &&
+        equipmentState.connection is EquipmentConnection.Ready
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -121,7 +131,11 @@ private fun LiveHeader(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = workout.previewMode.disclosureMessage(),
+            text = if (fitOsLiveControl) {
+                "Tap speed or incline controls to adjust live."
+            } else {
+                workout.previewMode.disclosureMessage()
+            },
             color = LiveDisabledText,
             fontSize = 11.sp,
             maxLines = 1,
@@ -173,13 +187,16 @@ private fun LiveHeader(
                 modifier = Modifier.weight(1f, fill = false),
             )
             Text(
-                text = "PREVIEW ONLY",
-                color = LiveWorkoutAmber,
+                text = if (fitOsLiveControl) "FITOS CONTROL" else "PREVIEW ONLY",
+                color = if (fitOsLiveControl) Cyan else LiveWorkoutAmber,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
                 fontFamily = FontFamily.Monospace,
                 modifier = Modifier
-                    .background(LiveAmberWell, RoundedCornerShape(4.dp))
+                    .background(
+                        if (fitOsLiveControl) LiveSecondaryFill else LiveAmberWell,
+                        RoundedCornerShape(4.dp),
+                    )
                     .padding(horizontal = 10.dp, vertical = 5.dp),
             )
             workout.isVoiceOn?.let { voiceOn -> LiveVoiceToggle(voiceOn, onAction) }
@@ -511,10 +528,76 @@ private fun LiveBlockButton(
 }
 
 @Composable
-private fun LiveCompactTargets(workout: LiveWorkoutReadModel) {
+private fun LiveCompactTargets(
+    workout: LiveWorkoutReadModel,
+    onAction: (LiveWorkoutAction) -> Unit,
+) {
+    val interactive = workout.deviceControlEnabled && !workout.isPaused
     Row(modifier = Modifier.fillMaxWidth().height(64.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        StatTile("TARGET SPEED", formatSpeed(workout.targetSpeed), "MPH")
-        StatTile("TARGET INCLINE", formatIncline(workout.targetIncline), "%")
+        CompactTargetTile(
+            label = "TARGET SPEED",
+            value = formatSpeed(workout.targetSpeed),
+            unit = "MPH",
+            interactive = interactive,
+            onDecrease = { onAction(LiveWorkoutAction.AdjustSpeed(-SPEED_STEP_TENTHS)) },
+            onIncrease = { onAction(LiveWorkoutAction.AdjustSpeed(SPEED_STEP_TENTHS)) },
+        )
+        CompactTargetTile(
+            label = "TARGET INCLINE",
+            value = formatIncline(workout.targetIncline),
+            unit = "%",
+            interactive = interactive,
+            onDecrease = { onAction(LiveWorkoutAction.AdjustIncline(-INCLINE_STEP_TENTHS)) },
+            onIncrease = { onAction(LiveWorkoutAction.AdjustIncline(INCLINE_STEP_TENTHS)) },
+        )
+    }
+}
+
+@Composable
+private fun RowScope.CompactTargetTile(
+    label: String,
+    value: String,
+    unit: String,
+    interactive: Boolean,
+    onDecrease: () -> Unit,
+    onIncrease: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .weight(1f)
+            .fillMaxHeight()
+            .background(CarbonHigh, LiveBlockShape)
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        if (interactive) {
+            CompactStepButton("−", "Decrease $label", onDecrease)
+        }
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
+            Text(label, color = MutedText, fontSize = 10.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
+            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(value, color = PrimaryText, fontSize = 22.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
+                Text(unit, color = MutedText, fontSize = 12.sp, modifier = Modifier.padding(bottom = 2.dp))
+            }
+        }
+        if (interactive) {
+            CompactStepButton("+", "Increase $label", onIncrease)
+        }
+    }
+}
+
+@Composable
+private fun CompactStepButton(symbol: String, description: String, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(48.dp)
+            .background(LiveSecondaryFill, LiveBlockShape)
+            .consoleClickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(symbol, color = PrimaryText, fontSize = 22.sp, fontWeight = FontWeight.Bold)
     }
 }
 

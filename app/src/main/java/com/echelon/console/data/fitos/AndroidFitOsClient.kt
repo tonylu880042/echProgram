@@ -52,6 +52,10 @@ private class AndroidFitOsClient(
 
     override fun getLimits(): FitOsLimitsPayload? = serviceClient.getLimits()?.toPayload()
 
+    override fun startRecordedSession() = serviceClient.startRecordedSession()
+
+    override fun endRecordedSession(upload: Boolean) = serviceClient.endRecordedSession(upload)
+
     override fun startWorkout() = serviceClient.startWorkout()
 
     override fun stopWorkout() = serviceClient.stopWorkout()

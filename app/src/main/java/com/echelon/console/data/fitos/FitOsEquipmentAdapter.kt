@@ -40,6 +40,7 @@ internal class FitOsEquipmentAdapter(
     private var client: FitOsClient? = null
     private var connectRequested = false
     private var serviceConnected = false
+    private var recordedSessionActive = false
     private var sessionGeneration = 0L
     private var connectTimeoutJob: Job? = null
     private var staleMonitorJob: Job? = null
@@ -80,13 +81,15 @@ internal class FitOsEquipmentAdapter(
     }
 
     override fun disconnect() {
-        val oldClient = synchronized(stateLock) {
+        val (oldClient, shouldEndRecording) = synchronized(stateLock) {
             connectRequested = false
             serviceConnected = false
+            val wasRecording = recordedSessionActive
+            recordedSessionActive = false
             sessionGeneration += 1L
             val value = client
             client = null
-            value
+            value to wasRecording
         }
         connectTimeoutJob?.cancel()
         connectTimeoutJob = null
@@ -95,11 +98,30 @@ internal class FitOsEquipmentAdapter(
         queryJob?.cancel()
         queryJob = null
         try {
+            if (shouldEndRecording) {
+                oldClient?.endRecordedSession(true)
+            }
             oldClient?.disconnect()
         } catch (_: RuntimeException) {
             // The host may have died while the app was leaving the foreground.
         }
         updateState { EquipmentReadState(connection = EquipmentConnection.Disconnected) }
+    }
+
+    override fun startRecordedSession() {
+        if ((_state.value.apiVersion ?: 0) < RECORDED_SESSION_API_VERSION) return
+        synchronized(stateLock) {
+            recordedSessionActive = true
+        }
+        runControlCommand { it.startRecordedSession() }
+    }
+
+    override fun endRecordedSession(upload: Boolean) {
+        if ((_state.value.apiVersion ?: 0) < RECORDED_SESSION_API_VERSION) return
+        synchronized(stateLock) {
+            recordedSessionActive = false
+        }
+        runControlCommand { it.endRecordedSession(upload) }
     }
 
     override fun startWorkout() {
@@ -366,6 +388,7 @@ internal class FitOsEquipmentAdapter(
 
     private companion object {
         const val MPH_TO_KMH = 1.60934
+        const val RECORDED_SESSION_API_VERSION = 2
         const val DEFAULT_CONNECT_TIMEOUT_MILLIS = 5_000L
         const val DEFAULT_STALE_AFTER_MILLIS = 3_000L
         const val DEFAULT_STALE_CHECK_INTERVAL_MILLIS = 1_000L

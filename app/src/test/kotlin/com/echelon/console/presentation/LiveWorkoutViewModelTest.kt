@@ -162,7 +162,12 @@ class LiveWorkoutViewModelTest {
         val initial = assertActive(viewModel.state.value)
         assertEquals(true, initial.deviceControlEnabled)
         assertEquals(
-            listOf("START", "SPEED:${initial.targetSpeed.value}", "INCLINE:${initial.targetIncline.value}"),
+            listOf(
+                "START_RECORDING",
+                "START",
+                "SPEED:${initial.targetSpeed.value}",
+                "INCLINE:${initial.targetIncline.value}",
+            ),
             equipment.commands,
         )
         equipment.commands.clear()
@@ -205,7 +210,30 @@ class LiveWorkoutViewModelTest {
         equipment.commands.clear()
 
         viewModel.onAction(LiveWorkoutAction.End)
+        assertEquals(listOf("STOP", "END_RECORDING:true"), equipment.commands)
+    }
+
+    @Test
+    fun `ending from paused state still ends recorded session for upload`() = runTest {
+        val coordinator = startedCoordinator()
+        val equipment = RecordingEquipmentController()
+        val viewModel = LiveWorkoutViewModel(
+            controller = coordinator,
+            tickSource = ManualTickSource(),
+            dispatcher = StandardTestDispatcher(testScheduler),
+            getProgramDetail = GetProgramDetail(ProgramDetailCatalog { null }),
+            nowElapsedRealtimeMillis = { 1_000L },
+            equipmentController = equipment,
+        )
+        advanceUntilIdle()
+        equipment.commands.clear()
+
+        viewModel.onAction(LiveWorkoutAction.PauseResume)
         assertEquals(listOf("STOP"), equipment.commands)
+        equipment.commands.clear()
+
+        viewModel.onAction(LiveWorkoutAction.End)
+        assertEquals(listOf("END_RECORDING:true"), equipment.commands)
     }
 
     @Test
@@ -897,6 +925,14 @@ class LiveWorkoutViewModelTest {
 
     private class RecordingEquipmentController : EquipmentController {
         val commands = mutableListOf<String>()
+
+        override fun startRecordedSession() {
+            commands += "START_RECORDING"
+        }
+
+        override fun endRecordedSession(upload: Boolean) {
+            commands += "END_RECORDING:$upload"
+        }
 
         override fun startWorkout() {
             commands += "START"

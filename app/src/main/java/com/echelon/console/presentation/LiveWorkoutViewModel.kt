@@ -72,6 +72,7 @@ class LiveWorkoutViewModel(
     private var pendingControlState: EquipmentControlState? = null
     private var lastControlCommandMillis: Long = 0L
     private var lastObservedControlState: EquipmentControlState? = null
+    private var recordingSessionActive: Boolean = false
 
     val state: StateFlow<LiveWorkoutUiState> = _state.asStateFlow()
 
@@ -269,6 +270,8 @@ class LiveWorkoutViewModel(
             lastObservedSpeedTenths = null
             lastObservedInclineTenths = null
             lastObservedControlState = null
+            equipment.startRecordedSession()
+            recordingSessionActive = true
         }
         when {
             !wasRunning && current is WorkoutSessionState.Running -> {
@@ -286,14 +289,24 @@ class LiveWorkoutViewModel(
                     sendIncline(equipment, nextTarget.incline)
                 }
             }
-            wasRunning && (
-                current is WorkoutSessionState.Paused ||
-                    current is WorkoutSessionState.Stopped ||
+            wasRunning && current is WorkoutSessionState.Paused -> {
+                pendingSpeedCommandTenths = null
+                pendingInclineCommandTenths = null
+                sendStopWorkout(equipment)
+            }
+            wasActive && (
+                current is WorkoutSessionState.Stopped ||
                     current is WorkoutSessionState.Completed
                 ) -> {
                 pendingSpeedCommandTenths = null
                 pendingInclineCommandTenths = null
-                sendStopWorkout(equipment)
+                if (wasRunning) {
+                    sendStopWorkout(equipment)
+                }
+                if (recordingSessionActive) {
+                    recordingSessionActive = false
+                    equipment.endRecordedSession(upload = true)
+                }
             }
         }
     }
@@ -454,6 +467,10 @@ class LiveWorkoutViewModel(
     }
 
     override fun onCleared() {
+        if (recordingSessionActive) {
+            recordingSessionActive = false
+            equipmentController?.endRecordedSession(upload = true)
+        }
         announceVoiceCues?.release()
     }
 

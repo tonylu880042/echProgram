@@ -54,6 +54,10 @@ internal interface FitOsClient {
 
     fun getLimits(): FitOsLimitsPayload?
 
+    fun startRecordedSession()
+
+    fun endRecordedSession(upload: Boolean)
+
     fun startWorkout()
 
     fun stopWorkout()

@@ -318,6 +318,45 @@ class FitOsEquipmentAdapterTest {
         assertEquals(listOf(8.0, 16.0), fake.speedCommands)
     }
 
+    @Test
+    fun `recorded session calls require api 2 and end before disconnect if still active`() = runTest {
+        val fakeV1 = FakeFitOsClient(apiVersion = 1, state = connectedState())
+        val factoryV1 = RecordingFactory(fakeV1)
+        val adapterV1 = adapter(factoryV1, StandardTestDispatcher(testScheduler), backgroundScope)
+        adapterV1.connect()
+        factoryV1.callback?.onServiceConnected()
+        runCurrent()
+
+        adapterV1.startRecordedSession()
+        adapterV1.endRecordedSession(upload = true)
+        assertEquals(emptyList<String>(), fakeV1.lifecycleEvents)
+
+        val fakeV5 = FakeFitOsClient(apiVersion = 5, state = connectedState())
+        val factoryV5 = RecordingFactory(fakeV5)
+        val adapterV5 = adapter(factoryV5, StandardTestDispatcher(testScheduler), backgroundScope)
+        adapterV5.connect()
+        factoryV5.callback?.onServiceConnected()
+        runCurrent()
+
+        adapterV5.startRecordedSession()
+        adapterV5.startWorkout()
+        adapterV5.stopWorkout()
+        adapterV5.endRecordedSession(upload = true)
+        assertEquals(
+            listOf("START_RECORDING", "START_WORKOUT", "STOP_WORKOUT", "END_RECORDING:true"),
+            fakeV5.lifecycleEvents,
+        )
+
+        // If a second recording is still active on disconnect, endRecordedSession(true) runs before disconnect.
+        fakeV5.lifecycleEvents.clear()
+        adapterV5.startRecordedSession()
+        adapterV5.disconnect()
+        assertEquals(
+            listOf("START_RECORDING", "END_RECORDING:true", "DISCONNECT"),
+            fakeV5.lifecycleEvents,
+        )
+    }
+
     private fun adapter(
         factory: RecordingFactory,
         queryDispatcher: CoroutineDispatcher,
@@ -380,17 +419,30 @@ private class FakeFitOsClient(
         private set
     val speedCommands = mutableListOf<Double>()
     val inclineCommands = mutableListOf<Int>()
+    val lifecycleEvents = mutableListOf<String>()
 
     override fun connect() = Unit
 
-    override fun disconnect() = Unit
+    override fun disconnect() {
+        lifecycleEvents += "DISCONNECT"
+    }
+
+    override fun startRecordedSession() {
+        lifecycleEvents += "START_RECORDING"
+    }
+
+    override fun endRecordedSession(upload: Boolean) {
+        lifecycleEvents += "END_RECORDING:$upload"
+    }
 
     override fun startWorkout() {
         startWorkoutCalls += 1
+        lifecycleEvents += "START_WORKOUT"
     }
 
     override fun stopWorkout() {
         stopWorkoutCalls += 1
+        lifecycleEvents += "STOP_WORKOUT"
     }
 
     override fun setSpeed(speed: Double) {

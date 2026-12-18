@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import array
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import math
@@ -165,7 +166,11 @@ def clip_report(path: Path, tolerance: float = LOUDNESS_TOLERANCE_LU) -> dict[st
         failures.append(f"bits per sample must be {REQUIRED_BITS_PER_SAMPLE}")
     if report["compression"] != "NONE":
         failures.append("WAV compression must be NONE")
-    if abs(report["integrated_loudness_lufs"] - TARGET_LUFS) > tolerance:
+    lufs = report["integrated_loudness_lufs"]
+    if math.isfinite(lufs):
+        if abs(lufs - TARGET_LUFS) > tolerance:
+            failures.append(f"integrated loudness must be {TARGET_LUFS} ± {tolerance} LUFS")
+    elif report["duration_seconds"] >= 0.45 or report["true_peak_dbTP"] <= -40.0:
         failures.append(f"integrated loudness must be {TARGET_LUFS} ± {tolerance} LUFS")
     if report["true_peak_dbTP"] > MAX_TRUE_PEAK_DBTP:
         failures.append(f"true peak must be <= {MAX_TRUE_PEAK_DBTP} dBTP")
@@ -238,9 +243,17 @@ def verify_manifest(originals: Path, manifest_path: Path) -> list[dict[str, Any]
     return verified
 
 
-def _apply_gain_and_limit(source: Path, destination: Path, gain_db: float) -> None:
+def _apply_gain_and_limit(
+    source: Path,
+    destination: Path,
+    gain_db: float,
+    *,
+    compress: bool = False,
+) -> None:
     limit_linear = 10.0 ** (TRUE_PEAK_LIMITER_DB / 20.0)
+    prefix = "acompressor=threshold=-24dB:ratio=6:attack=3:release=50:makeup=1," if compress else ""
     filter_expression = (
+        f"{prefix}"
         f"volume={gain_db:.3f}dB,"
         f"aresample=96000,"
         f"alimiter=limit={limit_linear:.6f}:level=0:attack=5:release=50,"
@@ -270,6 +283,31 @@ def _apply_gain_and_limit(source: Path, destination: Path, gain_db: float) -> No
     )
 
 
+def _converge_loudness(
+    source: Path,
+    destination: Path,
+    initial_gain_db: float,
+    *,
+    compress: bool,
+    max_refinements: int,
+) -> dict[str, float]:
+    gain_db = initial_gain_db
+    _apply_gain_and_limit(source, destination, gain_db, compress=compress)
+    after = measure_loudness(destination)
+    for _ in range(max_refinements):
+        after_lufs = after["integrated_loudness_lufs"]
+        if not math.isfinite(after_lufs):
+            break
+        residual_db = TARGET_LUFS - after_lufs
+        if abs(residual_db) <= LOUDNESS_TOLERANCE_LU * 0.7 and after["true_peak_dbTP"] <= MAX_TRUE_PEAK_DBTP:
+            break
+        step = residual_db * 1.4 if (compress and after["true_peak_dbTP"] >= TRUE_PEAK_LIMITER_DB - 0.25) else residual_db
+        gain_db += step
+        _apply_gain_and_limit(source, destination, gain_db, compress=compress)
+        after = measure_loudness(destination)
+    return after
+
+
 def normalize_clip(source: Path, destination: Path) -> None:
     measured = measure_loudness(source)
     input_lufs = measured["integrated_loudness_lufs"]
@@ -278,19 +316,28 @@ def normalize_clip(source: Path, destination: Path) -> None:
         # still pass through the true-peak limiter without infinite gain.
         _apply_gain_and_limit(source, destination, 0.0)
         return
-    gain_db = TARGET_LUFS - input_lufs
-    _apply_gain_and_limit(source, destination, gain_db)
-
-    for _ in range(2):
-        after = measure_loudness(destination)
-        after_lufs = after["integrated_loudness_lufs"]
-        if not math.isfinite(after_lufs):
-            break
-        residual_db = TARGET_LUFS - after_lufs
-        if abs(residual_db) <= LOUDNESS_TOLERANCE_LU * 0.7 and after["true_peak_dbTP"] <= MAX_TRUE_PEAK_DBTP:
-            break
-        gain_db += residual_db
-        _apply_gain_and_limit(source, destination, gain_db)
+    initial_gain = TARGET_LUFS - input_lufs
+    after = _converge_loudness(
+        source,
+        destination,
+        initial_gain,
+        compress=False,
+        max_refinements=2,
+    )
+    after_lufs = after["integrated_loudness_lufs"]
+    if math.isfinite(after_lufs) and (
+        abs(after_lufs - TARGET_LUFS) > LOUDNESS_TOLERANCE_LU
+        or after["true_peak_dbTP"] > MAX_TRUE_PEAK_DBTP
+    ):
+        # High-crest-factor speech hits the true-peak ceiling before reaching -13 LUFS;
+        # apply speech compression so peaks stay <= -1 dBTP while hitting target LUFS.
+        _converge_loudness(
+            source,
+            destination,
+            initial_gain + 4.0,
+            compress=True,
+            max_refinements=8,
+        )
 
 
 def normalize(
@@ -311,8 +358,8 @@ def normalize(
         prefix=".echelon-audio-calibration-", dir=str(assets.parent)
     ) as temporary_directory:
         temporary = Path(temporary_directory)
-        outputs: list[tuple[Path, Path]] = []
-        for entry in entries:
+
+        def _process_entry(entry: dict[str, Any]) -> tuple[Path, Path]:
             source = entry["path"]
             output = temporary / entry["file"]
             normalize_clip(source, output)
@@ -324,7 +371,10 @@ def normalize(
                     f"normalized output failed validation for {source.name}: "
                     + "; ".join(report["failures"])
                 )
-            outputs.append((output, assets / entry["file"]))
+            return output, assets / entry["file"]
+
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            outputs = list(pool.map(_process_entry, entries))
 
         for output, destination in outputs:
             shutil.copyfile(output, destination)

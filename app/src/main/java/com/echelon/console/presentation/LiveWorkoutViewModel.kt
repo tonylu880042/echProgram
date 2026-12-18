@@ -15,6 +15,8 @@ import com.echelon.console.application.usecase.WorkoutSessionCommandFailure
 import com.echelon.console.application.usecase.WorkoutSessionCommandResult
 import com.echelon.console.application.usecase.WorkoutSessionController
 import com.echelon.console.application.usecase.Zone2EquipmentHeartRateResult
+import com.echelon.console.domain.EquipmentConnection
+import com.echelon.console.domain.EquipmentControlState
 import com.echelon.console.domain.EquipmentReadState
 import com.echelon.console.domain.InclineTenths
 import com.echelon.console.domain.ProgramId
@@ -61,6 +63,15 @@ class LiveWorkoutViewModel(
     private var tickJob: Job? = null
     private var equipmentState: EquipmentReadState = EquipmentReadState()
     private var lastSession: WorkoutSessionState? = null
+    private var pendingSpeedCommandTenths: Int? = null
+    private var lastSpeedCommandMillis: Long = 0L
+    private var lastObservedSpeedTenths: Int? = null
+    private var pendingInclineCommandTenths: Int? = null
+    private var lastInclineCommandMillis: Long = 0L
+    private var lastObservedInclineTenths: Int? = null
+    private var pendingControlState: EquipmentControlState? = null
+    private var lastControlCommandMillis: Long = 0L
+    private var lastObservedControlState: EquipmentControlState? = null
 
     val state: StateFlow<LiveWorkoutUiState> = _state.asStateFlow()
 
@@ -87,6 +98,7 @@ class LiveWorkoutViewModel(
 
     fun onEquipmentStateChanged(equipmentState: EquipmentReadState) {
         this.equipmentState = equipmentState
+        syncFromHardware(equipmentState)
         _state.value = stateFor(controller.currentState())
     }
 
@@ -123,7 +135,7 @@ class LiveWorkoutViewModel(
             WorkoutSessionAction.MANUAL_OVERRIDE,
         )
         if (clamped == previous) {
-            equipmentController?.setSpeed(clamped)
+            equipmentController?.let { sendSpeed(it, clamped) }
         }
     }
 
@@ -136,7 +148,7 @@ class LiveWorkoutViewModel(
             WorkoutSessionAction.MANUAL_OVERRIDE,
         )
         if (clamped == previous) {
-            equipmentController?.setIncline(clamped)
+            equipmentController?.let { sendIncline(it, clamped) }
         }
     }
 
@@ -251,21 +263,27 @@ class LiveWorkoutViewModel(
         current: WorkoutSessionState?,
     ) {
         val equipment = equipmentController ?: return
+        val wasActive = previous is WorkoutSessionState.Running || previous is WorkoutSessionState.Paused
         val wasRunning = previous is WorkoutSessionState.Running
+        if (!wasActive && current is WorkoutSessionState.Running) {
+            lastObservedSpeedTenths = null
+            lastObservedInclineTenths = null
+            lastObservedControlState = null
+        }
         when {
             !wasRunning && current is WorkoutSessionState.Running -> {
-                equipment.startWorkout()
-                equipment.setSpeed(current.progress.target.speed)
-                equipment.setIncline(current.progress.target.incline)
+                sendStartWorkout(equipment)
+                sendSpeed(equipment, current.progress.target.speed)
+                sendIncline(equipment, current.progress.target.incline)
             }
             wasRunning && current is WorkoutSessionState.Running -> {
                 val previousTarget = (previous as WorkoutSessionState.Running).progress.target
                 val nextTarget = current.progress.target
                 if (nextTarget.speed != previousTarget.speed) {
-                    equipment.setSpeed(nextTarget.speed)
+                    sendSpeed(equipment, nextTarget.speed)
                 }
                 if (nextTarget.incline != previousTarget.incline) {
-                    equipment.setIncline(nextTarget.incline)
+                    sendIncline(equipment, nextTarget.incline)
                 }
             }
             wasRunning && (
@@ -273,9 +291,162 @@ class LiveWorkoutViewModel(
                     current is WorkoutSessionState.Stopped ||
                     current is WorkoutSessionState.Completed
                 ) -> {
-                equipment.stopWorkout()
+                pendingSpeedCommandTenths = null
+                pendingInclineCommandTenths = null
+                sendStopWorkout(equipment)
             }
         }
+    }
+
+    private fun sendStartWorkout(equipment: EquipmentController) {
+        pendingControlState = EquipmentControlState.STARTED
+        lastControlCommandMillis = nowElapsedRealtimeMillis()
+        equipment.startWorkout()
+    }
+
+    private fun sendStopWorkout(equipment: EquipmentController) {
+        pendingControlState = EquipmentControlState.STOPPED
+        lastControlCommandMillis = nowElapsedRealtimeMillis()
+        equipment.stopWorkout()
+    }
+
+    private fun sendSpeed(equipment: EquipmentController, speed: SpeedTenths) {
+        pendingSpeedCommandTenths = speed.value
+        lastSpeedCommandMillis = nowElapsedRealtimeMillis()
+        equipment.setSpeed(speed)
+    }
+
+    private fun sendIncline(equipment: EquipmentController, incline: InclineTenths) {
+        pendingInclineCommandTenths = incline.value
+        lastInclineCommandMillis = nowElapsedRealtimeMillis()
+        equipment.setIncline(incline)
+    }
+
+    private fun syncFromHardware(state: EquipmentReadState) {
+        if (equipmentController == null || state.connection !is EquipmentConnection.Ready) return
+        val now = nowElapsedRealtimeMillis()
+        syncControlStateFromHardware(state.equipment?.controlState, now)
+
+        val running = controller.currentState() as? WorkoutSessionState.Running ?: return
+        val telemetry = state.telemetry ?: return
+        val currentTarget = running.progress.target
+        val observedSpeedTenths = telemetry.speed?.let {
+            ((it.canonicalKmh.value / MPH_TO_KMH) * 10.0).roundToInt()
+        }
+        val syncedSpeed = resolveHardwareTarget(
+            observed = observedSpeedTenths?.takeIf { it > 0 },
+            currentTarget = currentTarget.speed.value,
+            pending = pendingSpeedCommandTenths,
+            lastCommandMillis = lastSpeedCommandMillis,
+            lastObserved = lastObservedSpeedTenths,
+            nowMillis = now,
+            onPendingCleared = { pendingSpeedCommandTenths = null },
+            onObservedUpdated = { lastObservedSpeedTenths = it },
+        )
+        val observedInclineTenths = telemetry.incline?.let { it.value * 10 }
+        val syncedIncline = resolveHardwareTarget(
+            observed = observedInclineTenths,
+            currentTarget = currentTarget.incline.value,
+            pending = pendingInclineCommandTenths,
+            lastCommandMillis = lastInclineCommandMillis,
+            lastObserved = lastObservedInclineTenths,
+            nowMillis = now,
+            onPendingCleared = { pendingInclineCommandTenths = null },
+            onObservedUpdated = { lastObservedInclineTenths = it },
+        )
+        if (syncedSpeed != null || syncedIncline != null) {
+            val nextSpeed = syncedSpeed?.let { clampSpeed(SpeedTenths(it)) } ?: currentTarget.speed
+            val nextIncline = syncedIncline?.let { clampIncline(InclineTenths(it)) } ?: currentTarget.incline
+            if (nextSpeed != currentTarget.speed || nextIncline != currentTarget.incline) {
+                applyHardwareSessionUpdate(
+                    controller.applyManualOverride(speed = nextSpeed, incline = nextIncline),
+                    WorkoutSessionAction.MANUAL_OVERRIDE,
+                )
+            }
+        }
+    }
+
+    private fun syncControlStateFromHardware(controlState: EquipmentControlState?, nowMillis: Long) {
+        if (controlState == null || controlState == EquipmentControlState.UNKNOWN) return
+        val pending = pendingControlState
+        if (pending != null) {
+            val converged = (pending == EquipmentControlState.STARTED && controlState == EquipmentControlState.STARTED) ||
+                (
+                    pending == EquipmentControlState.STOPPED &&
+                        (controlState == EquipmentControlState.STOPPED || controlState == EquipmentControlState.PAUSED)
+                    )
+            if (converged) {
+                pendingControlState = null
+                lastObservedControlState = controlState
+                return
+            }
+            if (nowMillis - lastControlCommandMillis < HARDWARE_SYNC_GRACE_MILLIS) {
+                return
+            }
+            pendingControlState = null
+        }
+        val previous = lastObservedControlState
+        lastObservedControlState = controlState
+        if (previous == null || previous == controlState) return
+
+        when (controlState) {
+            EquipmentControlState.PAUSED,
+            EquipmentControlState.STOPPED,
+            -> if (controller.currentState() is WorkoutSessionState.Running) {
+                applyHardwareSessionUpdate(controller.pause(), WorkoutSessionAction.PAUSE)
+            }
+
+            EquipmentControlState.STARTED -> if (controller.currentState() is WorkoutSessionState.Paused) {
+                applyHardwareSessionUpdate(controller.resume(), WorkoutSessionAction.RESUME)
+            }
+
+            EquipmentControlState.UNKNOWN -> Unit
+        }
+    }
+
+    private fun resolveHardwareTarget(
+        observed: Int?,
+        currentTarget: Int,
+        pending: Int?,
+        lastCommandMillis: Long,
+        lastObserved: Int?,
+        nowMillis: Long,
+        onPendingCleared: () -> Unit,
+        onObservedUpdated: (Int) -> Unit,
+    ): Int? {
+        if (observed == null) return null
+        if (pending != null) {
+            if (observed == pending) {
+                onPendingCleared()
+                onObservedUpdated(observed)
+                return null
+            }
+            if (nowMillis - lastCommandMillis < HARDWARE_SYNC_GRACE_MILLIS) {
+                return null
+            }
+            onPendingCleared()
+            onObservedUpdated(observed)
+            return observed.takeIf { it != currentTarget }
+        }
+        if (lastObserved == null) {
+            onObservedUpdated(observed)
+            return null
+        }
+        if (observed != lastObserved) {
+            onObservedUpdated(observed)
+            return observed.takeIf { it != currentTarget }
+        }
+        return null
+    }
+
+    private fun applyHardwareSessionUpdate(
+        result: WorkoutSessionCommandResult,
+        action: WorkoutSessionAction,
+    ) {
+        if (result !is WorkoutSessionCommandResult.Updated) return
+        val previous = lastSession
+        lastSession = result.state
+        speak(previous, result.state, action)
     }
 
     override fun onCleared() {
@@ -527,6 +698,7 @@ class LiveWorkoutViewModel(
         const val MAX_SPEED_TENTHS = 120
         const val MIN_INCLINE_TENTHS = 0
         const val MAX_INCLINE_TENTHS = 150
+        const val HARDWARE_SYNC_GRACE_MILLIS = 1_500L
         const val COMMAND_ERROR_MESSAGE = "Workout controls are unavailable right now."
         const val TICK_SOURCE_ERROR_MESSAGE = "Workout session updates are unavailable right now."
         val VERTICAL_PROGRAM_ID = ProgramId("VERTICAL")

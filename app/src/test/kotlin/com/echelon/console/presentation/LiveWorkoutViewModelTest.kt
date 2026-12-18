@@ -14,6 +14,15 @@ import com.echelon.console.domain.DeviceCapabilities
 import com.echelon.console.domain.DurationLimits
 import com.echelon.console.domain.DurationMinutes
 import com.echelon.console.domain.EffortLevel
+import com.echelon.console.domain.EquipmentConnection
+import com.echelon.console.domain.EquipmentControlState
+import com.echelon.console.domain.EquipmentDescriptor
+import com.echelon.console.domain.EquipmentInclineLevel
+import com.echelon.console.domain.EquipmentReadState
+import com.echelon.console.domain.EquipmentSpeed
+import com.echelon.console.domain.EquipmentSpeedUnit
+import com.echelon.console.domain.EquipmentTelemetry
+import com.echelon.console.domain.EquipmentType
 import com.echelon.console.domain.InclineRange
 import com.echelon.console.domain.InclineTenths
 import com.echelon.console.domain.PlanFocus
@@ -24,6 +33,7 @@ import com.echelon.console.domain.ProgramId
 import com.echelon.console.domain.ProgramPreviewMode
 import com.echelon.console.domain.ProgramSegmentSummary
 import com.echelon.console.domain.SegmentOutcome
+import com.echelon.console.domain.SpeedKmh
 import com.echelon.console.domain.SpeedRange
 import com.echelon.console.domain.SpeedTenths
 import com.echelon.console.domain.ValidatedWorkoutPlan
@@ -131,6 +141,7 @@ class LiveWorkoutViewModelTest {
             tickSource = ticks,
             dispatcher = StandardTestDispatcher(testScheduler),
             getProgramDetail = GetProgramDetail(ProgramDetailCatalog { null }),
+            nowElapsedRealtimeMillis = { 1_000L },
             equipmentController = equipment,
         )
         advanceUntilIdle()
@@ -182,6 +193,175 @@ class LiveWorkoutViewModelTest {
 
         viewModel.onAction(LiveWorkoutAction.End)
         assertEquals(listOf("STOP"), equipment.commands)
+    }
+
+    @Test
+    fun `hardware speed and incline telemetry updates live targets without echoing commands back`() = runTest {
+        var nowMs = 10_000L
+        val coordinator = startedCoordinator()
+        val equipment = RecordingEquipmentController()
+        val viewModel = LiveWorkoutViewModel(
+            controller = coordinator,
+            tickSource = ManualTickSource(),
+            dispatcher = StandardTestDispatcher(testScheduler),
+            getProgramDetail = GetProgramDetail(ProgramDetailCatalog { null }),
+            nowElapsedRealtimeMillis = { nowMs },
+            equipmentController = equipment,
+        )
+        advanceUntilIdle()
+        val initial = assertActive(viewModel.state.value)
+        equipment.commands.clear()
+
+        // Machine converges to initial target
+        nowMs += 500L
+        viewModel.onEquipmentStateChanged(
+            readyEquipmentState(
+                speedMph = initial.targetSpeed.value / 10.0,
+                inclineLevel = initial.targetIncline.value / 10,
+                elapsedRealtimeMillis = nowMs,
+            ),
+        )
+
+        // User presses physical speed (+) and incline (+) buttons on the treadmill
+        nowMs += 400L
+        viewModel.onEquipmentStateChanged(
+            readyEquipmentState(
+                speedMph = 5.8,
+                inclineLevel = 8,
+                elapsedRealtimeMillis = nowMs,
+            ),
+        )
+
+        val updated = assertActive(viewModel.state.value)
+        assertEquals(SpeedTenths(58), updated.targetSpeed)
+        assertEquals(InclineTenths(80), updated.targetIncline)
+        assertEquals(emptyList<String>(), equipment.commands)
+
+        // Subsequent screen (+) adjusts from the hardware-synced 5.8 -> 5.9
+        viewModel.onAction(LiveWorkoutAction.AdjustSpeed(1))
+        assertEquals(SpeedTenths(59), assertActive(viewModel.state.value).targetSpeed)
+        assertEquals(listOf("SPEED:59"), equipment.commands)
+    }
+
+    @Test
+    fun `stale telemetry inside settle window does not overwrite an in-flight screen speed command`() = runTest {
+        var nowMs = 20_000L
+        val coordinator = startedCoordinator()
+        val equipment = RecordingEquipmentController()
+        val viewModel = LiveWorkoutViewModel(
+            controller = coordinator,
+            tickSource = ManualTickSource(),
+            dispatcher = StandardTestDispatcher(testScheduler),
+            getProgramDetail = GetProgramDetail(ProgramDetailCatalog { null }),
+            nowElapsedRealtimeMillis = { nowMs },
+            equipmentController = equipment,
+        )
+        advanceUntilIdle()
+        val initial = assertActive(viewModel.state.value)
+
+        // Converge initial target
+        nowMs += 500L
+        viewModel.onEquipmentStateChanged(
+            readyEquipmentState(
+                speedMph = initial.targetSpeed.value / 10.0,
+                inclineLevel = initial.targetIncline.value / 10,
+                elapsedRealtimeMillis = nowMs,
+            ),
+        )
+        equipment.commands.clear()
+
+        // Tap 5.0 MPH on screen
+        nowMs += 500L
+        viewModel.onAction(LiveWorkoutAction.SetTargetSpeed(SpeedTenths(50)))
+        assertEquals(SpeedTenths(50), assertActive(viewModel.state.value).targetSpeed)
+
+        // Stale telemetry from before the belt finished ramping arrives 400ms later
+        nowMs += 400L
+        viewModel.onEquipmentStateChanged(
+            readyEquipmentState(
+                speedMph = initial.targetSpeed.value / 10.0,
+                inclineLevel = initial.targetIncline.value / 10,
+                elapsedRealtimeMillis = nowMs,
+            ),
+        )
+        assertEquals(SpeedTenths(50), assertActive(viewModel.state.value).targetSpeed)
+
+        // Machine reaches 5.0 MPH
+        nowMs += 400L
+        viewModel.onEquipmentStateChanged(
+            readyEquipmentState(
+                speedMph = 5.0,
+                inclineLevel = initial.targetIncline.value / 10,
+                elapsedRealtimeMillis = nowMs,
+            ),
+        )
+        assertEquals(SpeedTenths(50), assertActive(viewModel.state.value).targetSpeed)
+
+        // Now physical button adjusts to 5.5 MPH -> immediately reflected
+        nowMs += 400L
+        viewModel.onEquipmentStateChanged(
+            readyEquipmentState(
+                speedMph = 5.5,
+                inclineLevel = initial.targetIncline.value / 10,
+                elapsedRealtimeMillis = nowMs,
+            ),
+        )
+        assertEquals(SpeedTenths(55), assertActive(viewModel.state.value).targetSpeed)
+    }
+
+    @Test
+    fun `hardware pause and resume control state callbacks sync live session state`() = runTest {
+        var nowMs = 30_000L
+        val coordinator = startedCoordinator()
+        val equipment = RecordingEquipmentController()
+        val viewModel = LiveWorkoutViewModel(
+            controller = coordinator,
+            tickSource = ManualTickSource(),
+            dispatcher = StandardTestDispatcher(testScheduler),
+            getProgramDetail = GetProgramDetail(ProgramDetailCatalog { null }),
+            nowElapsedRealtimeMillis = { nowMs },
+            equipmentController = equipment,
+        )
+        advanceUntilIdle()
+        val initial = assertActive(viewModel.state.value)
+        equipment.commands.clear()
+
+        // Machine reports STARTED
+        nowMs += 500L
+        viewModel.onEquipmentStateChanged(
+            readyEquipmentState(
+                speedMph = initial.targetSpeed.value / 10.0,
+                inclineLevel = initial.targetIncline.value / 10,
+                controlState = EquipmentControlState.STARTED,
+                elapsedRealtimeMillis = nowMs,
+            ),
+        )
+
+        // Runner hits physical PAUSE on treadmill
+        nowMs += 2_000L
+        viewModel.onEquipmentStateChanged(
+            readyEquipmentState(
+                speedMph = 0.0,
+                inclineLevel = initial.targetIncline.value / 10,
+                controlState = EquipmentControlState.PAUSED,
+                elapsedRealtimeMillis = nowMs,
+            ),
+        )
+        assertEquals(true, assertActive(viewModel.state.value).isPaused)
+        assertEquals(emptyList<String>(), equipment.commands)
+
+        // Runner hits physical START on treadmill
+        nowMs += 2_000L
+        viewModel.onEquipmentStateChanged(
+            readyEquipmentState(
+                speedMph = initial.targetSpeed.value / 10.0,
+                inclineLevel = initial.targetIncline.value / 10,
+                controlState = EquipmentControlState.STARTED,
+                elapsedRealtimeMillis = nowMs,
+            ),
+        )
+        assertEquals(false, assertActive(viewModel.state.value).isPaused)
+        assertEquals(emptyList<String>(), equipment.commands)
     }
 
     @Test
@@ -669,6 +849,38 @@ class LiveWorkoutViewModelTest {
     )
 
     private fun coach(player: VoicePlayer) = AnnounceVoiceCues({ cue, _, _ -> "${cue.kind} ${cue.segmentIndex}" }, player)
+
+    private fun readyEquipmentState(
+        speedMph: Double,
+        inclineLevel: Int,
+        controlState: EquipmentControlState = EquipmentControlState.STARTED,
+        elapsedRealtimeMillis: Long,
+    ): EquipmentReadState = EquipmentReadState(
+        connection = EquipmentConnection.Ready,
+        apiVersion = 5,
+        equipment = EquipmentDescriptor(
+            connectionStatus = "connected",
+            equipmentType = EquipmentType.RUN,
+            runType = "NORMAL_Run",
+            deviceName = "Echelon",
+            isMetric = false,
+            isBindDevice = true,
+            controlState = controlState,
+        ),
+        telemetry = EquipmentTelemetry(
+            elapsedRealtimeMillis = elapsedRealtimeMillis,
+            elapsedTime = null,
+            speed = EquipmentSpeed(
+                canonicalKmh = SpeedKmh(speedMph * 1.60934),
+                displayValue = speedMph,
+                unit = EquipmentSpeedUnit.MILES_PER_HOUR,
+            ),
+            incline = EquipmentInclineLevel(inclineLevel),
+            heartRateBpm = null,
+            distance = null,
+            calories = null,
+        ),
+    )
 
     private class RecordingEquipmentController : EquipmentController {
         val commands = mutableListOf<String>()

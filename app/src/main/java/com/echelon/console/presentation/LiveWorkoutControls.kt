@@ -91,6 +91,7 @@ internal fun LiveWorkoutActionBar(
             modifier = Modifier.weight(1f),
             backgroundColor = LiveWorkoutEnd,
             borderColor = LiveWorkoutEnd,
+            sound = ConsoleSoundKind.END,
         )
     }
 }
@@ -102,6 +103,7 @@ internal fun LiveWorkoutActionButton(
     modifier: Modifier = Modifier,
     backgroundColor: Color = CarbonHigh,
     borderColor: Color = RuleColor,
+    sound: ConsoleSoundKind = ConsoleSoundKind.TAP,
 ) {
     Box(
         modifier = modifier
@@ -112,7 +114,7 @@ internal fun LiveWorkoutActionButton(
                 role = Role.Button
                 contentDescription = label
             }
-            .consoleClickable(onClick = onClick),
+            .consoleClickable(sound = sound, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Text(text = label, color = PrimaryText, fontSize = 12.sp, fontWeight = FontWeight.Bold)

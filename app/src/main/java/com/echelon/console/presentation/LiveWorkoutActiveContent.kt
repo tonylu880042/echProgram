@@ -243,11 +243,13 @@ private fun LiveWorkoutSessionPanel(
                     label = "−",
                     onClick = { onAction(LiveWorkoutAction.AdjustSpeed(-SPEED_STEP_TENTHS)) },
                     modifier = Modifier.weight(0.35f),
+                    sound = ConsoleSoundKind.STEP_DOWN,
                 )
                 LiveWorkoutActionButton(
                     label = "+",
                     onClick = { onAction(LiveWorkoutAction.AdjustSpeed(SPEED_STEP_TENTHS)) },
                     modifier = Modifier.weight(0.35f),
+                    sound = ConsoleSoundKind.STEP_UP,
                 )
             }
             LiveWorkoutMetric(
@@ -261,11 +263,13 @@ private fun LiveWorkoutSessionPanel(
                     label = "−",
                     onClick = { onAction(LiveWorkoutAction.AdjustIncline(-INCLINE_STEP_TENTHS)) },
                     modifier = Modifier.weight(0.35f),
+                    sound = ConsoleSoundKind.STEP_DOWN,
                 )
                 LiveWorkoutActionButton(
                     label = "+",
                     onClick = { onAction(LiveWorkoutAction.AdjustIncline(INCLINE_STEP_TENTHS)) },
                     modifier = Modifier.weight(0.35f),
+                    sound = ConsoleSoundKind.STEP_UP,
                 )
             }
         }

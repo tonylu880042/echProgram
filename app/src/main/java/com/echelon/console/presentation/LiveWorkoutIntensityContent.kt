@@ -490,6 +490,7 @@ private fun LiveActionBar(workout: LiveWorkoutReadModel, onAction: (LiveWorkoutA
             description = "End workout",
             fill = LiveEndFill,
             textColor = LiveWorkoutError,
+            sound = ConsoleSoundKind.END,
             onClick = { onAction(LiveWorkoutAction.End) },
             modifier = Modifier.weight(0.38f),
         )
@@ -504,13 +505,14 @@ private fun LiveBlockButton(
     textColor: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    sound: ConsoleSoundKind = ConsoleSoundKind.TAP,
     fontSize: TextUnit = 20.sp,
 ) {
     Box(
         modifier = modifier
             .fillMaxHeight()
             .background(fill, LiveBlockShape)
-            .consoleClickable(onClick = onClick)
+            .consoleClickable(sound = sound, onClick = onClick)
             .semantics {
                 role = Role.Button
                 contentDescription = description
@@ -572,7 +574,7 @@ private fun RowScope.CompactTargetTile(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         if (interactive) {
-            CompactStepButton("−", "Decrease $label", onDecrease)
+            CompactStepButton("−", "Decrease $label", ConsoleSoundKind.STEP_DOWN, onDecrease)
         }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
             Text(label, color = MutedText, fontSize = 10.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
@@ -582,18 +584,23 @@ private fun RowScope.CompactTargetTile(
             }
         }
         if (interactive) {
-            CompactStepButton("+", "Increase $label", onIncrease)
+            CompactStepButton("+", "Increase $label", ConsoleSoundKind.STEP_UP, onIncrease)
         }
     }
 }
 
 @Composable
-private fun CompactStepButton(symbol: String, description: String, onClick: () -> Unit) {
+private fun CompactStepButton(
+    symbol: String,
+    description: String,
+    sound: ConsoleSoundKind,
+    onClick: () -> Unit,
+) {
     Box(
         modifier = Modifier
             .size(48.dp)
             .background(LiveSecondaryFill, LiveBlockShape)
-            .consoleClickable(role = Role.Button, onClick = onClick)
+            .consoleClickable(role = Role.Button, sound = sound, onClick = onClick)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {

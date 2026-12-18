@@ -217,7 +217,7 @@ private fun ExitAppButton(onExit: () -> Unit) {
             .widthIn(min = 96.dp)
             .background(LiveEndFill, RoundedCornerShape(4.dp))
             .border(1.dp, LiveWorkoutError, RoundedCornerShape(4.dp))
-            .consoleClickable(role = Role.Button, onClick = onExit)
+            .consoleClickable(role = Role.Button, sound = ConsoleSoundKind.END, onClick = onExit)
             .semantics { contentDescription = "Exit app" }
             .padding(horizontal = 16.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,

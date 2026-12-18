@@ -121,10 +121,16 @@ private fun LiveTargetLadder(
         ) {
             ladderWindow(values, target, next).forEach { value ->
                 val formatted = format(value)
+                val rowSound = when {
+                    value > target -> ConsoleSoundKind.STEP_UP
+                    value < target -> ConsoleSoundKind.STEP_DOWN
+                    else -> ConsoleSoundKind.TAP
+                }
                 LadderRow(
                     value = formatted,
                     style = ladderRowStyle(value, target, next, workout, countdown),
                     clickDescription = "Set $lowercaseTitle to $formatted $unit",
+                    sound = rowSound,
                     onClick = if (interactive) ({ onSelectValue(value) }) else null,
                     modifier = Modifier.weight(1f, fill = false).height(64.dp),
                 )
@@ -140,12 +146,14 @@ private fun LiveTargetLadder(
             StepButton(
                 symbol = "−",
                 description = if (interactive) "Decrease $lowercaseTitle" else "Decrease $lowercaseTitle, set on treadmill",
+                sound = ConsoleSoundKind.STEP_DOWN,
                 onClick = if (interactive) onDecrease else null,
                 modifier = Modifier.weight(1f),
             )
             StepButton(
                 symbol = "+",
                 description = if (interactive) "Increase $lowercaseTitle" else "Increase $lowercaseTitle, set on treadmill",
+                sound = ConsoleSoundKind.STEP_UP,
                 onClick = if (interactive) onIncrease else null,
                 modifier = Modifier.weight(1f),
             )
@@ -178,12 +186,13 @@ private fun LadderRow(
     value: String,
     style: LadderRowStyle,
     clickDescription: String,
+    sound: ConsoleSoundKind,
     onClick: (() -> Unit)?,
     modifier: Modifier,
 ) {
     val interactiveModifier = if (onClick != null) {
         Modifier
-            .consoleClickable(role = Role.Button, onClick = onClick)
+            .consoleClickable(role = Role.Button, sound = sound, onClick = onClick)
             .semantics { contentDescription = clickDescription }
     } else {
         Modifier
@@ -213,13 +222,14 @@ private fun LadderRow(
 private fun StepButton(
     symbol: String,
     description: String,
+    sound: ConsoleSoundKind,
     onClick: (() -> Unit)?,
     modifier: Modifier,
 ) {
     val active = onClick != null
     val interactionModifier = if (onClick != null) {
         Modifier
-            .consoleClickable(role = Role.Button, onClick = onClick)
+            .consoleClickable(role = Role.Button, sound = sound, onClick = onClick)
             .semantics { contentDescription = description }
     } else {
         Modifier.semantics {

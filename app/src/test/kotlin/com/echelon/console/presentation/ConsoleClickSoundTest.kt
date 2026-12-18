@@ -18,6 +18,7 @@ import com.echelon.console.domain.ProgramPreviewMode
 import com.echelon.console.domain.WorkoutTimelineCompileResult
 import com.echelon.console.domain.WorkoutTimelineCompiler
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -79,6 +80,56 @@ class ConsoleClickSoundTest {
             .performSemanticsAction(SemanticsActions.OnLongClick)
 
         assertEquals(4, clicks)
+    }
+
+    @Test
+    fun `speed incline and end buttons emit distinct corresponding console sound kinds`() {
+        val played = mutableListOf<ConsoleSoundKind>()
+        composeTestRule.activity.setContent {
+            CompositionLocalProvider(LocalConsoleSound provides played::add) {
+                LiveWorkoutScreen(
+                    state = LiveWorkoutUiState.Active(fatBurnPush().copy(deviceControlEnabled = true)),
+                    equipmentState = EquipmentReadState(),
+                    onAction = {},
+                    onBackToPrograms = {},
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithContentDescription("Increase speed").performClick()
+        composeTestRule.onNodeWithContentDescription("Decrease speed").performClick()
+        composeTestRule.onNodeWithContentDescription("Increase incline").performClick()
+        composeTestRule.onNodeWithContentDescription("Decrease incline").performClick()
+        composeTestRule.onNodeWithContentDescription("Set speed to 5.0 MPH").performClick()
+        composeTestRule.onNodeWithContentDescription("Set speed to 3.3 MPH").performClick()
+        composeTestRule.onNodeWithText("PAUSE").performClick()
+        composeTestRule.onNodeWithText("END").performClick()
+
+        assertEquals(
+            listOf(
+                ConsoleSoundKind.STEP_UP,
+                ConsoleSoundKind.STEP_DOWN,
+                ConsoleSoundKind.STEP_UP,
+                ConsoleSoundKind.STEP_DOWN,
+                ConsoleSoundKind.STEP_UP,
+                ConsoleSoundKind.STEP_DOWN,
+                ConsoleSoundKind.TAP,
+                ConsoleSoundKind.END,
+            ),
+            played,
+        )
+    }
+
+    @Test
+    fun `synthesized console tones are non-silent and fade cleanly without clicks`() {
+        ConsoleSoundKind.entries.forEach { kind ->
+            val pcm = synthesizeConsoleTone(kind)
+            assertTrue("$kind should produce samples", pcm.size >= 400)
+            val peak = pcm.maxOf { kotlin.math.abs(it.toInt()) }
+            assertTrue("$kind peak $peak should be audible", peak > 3_000)
+            assertTrue("$kind should start near zero", kotlin.math.abs(pcm.first().toInt()) < 50)
+            assertTrue("$kind should end near zero", kotlin.math.abs(pcm.last().toInt()) < 50)
+        }
     }
 
     private fun setContent(content: @Composable () -> Unit) {

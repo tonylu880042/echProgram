@@ -56,5 +56,7 @@ class AnnounceVoiceCues(
         if (muted) player.stop()
     }
 
+    fun stop() = player.stop()
+
     fun release() = player.shutdown()
 }

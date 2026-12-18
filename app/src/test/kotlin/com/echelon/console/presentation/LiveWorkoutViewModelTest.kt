@@ -132,6 +132,19 @@ class LiveWorkoutViewModelTest {
     }
 
     @Test
+    fun `stopVoice immediately stops queued or active voice playback without muting future sessions`() = runTest {
+        val coordinator = startedCoordinator()
+        val player = RecordingVoicePlayer()
+        val viewModel = viewModel(coordinator, ManualTickSource(), StandardTestDispatcher(testScheduler), voice = coach(player))
+        advanceUntilIdle()
+
+        viewModel.stopVoice()
+
+        assertEquals(1, player.stopCalls)
+        assertEquals(true, assertActive(viewModel.state.value).isVoiceOn)
+    }
+
+    @Test
     fun `equipment controller syncs start manual overrides segment transitions pause resume and stop`() = runTest {
         val coordinator = startedCoordinator()
         val ticks = ManualTickSource()
@@ -904,6 +917,8 @@ class LiveWorkoutViewModelTest {
 
     private class RecordingVoicePlayer : VoicePlayer {
         val spoken = mutableListOf<String>()
+        var stopCalls = 0
+            private set
 
         override fun speak(text: String, interrupt: Boolean) {
             spoken += text
@@ -911,7 +926,9 @@ class LiveWorkoutViewModelTest {
 
         override fun isSpeaking(): Boolean = false
 
-        override fun stop() = Unit
+        override fun stop() {
+            stopCalls += 1
+        }
 
         override fun shutdown() = Unit
     }

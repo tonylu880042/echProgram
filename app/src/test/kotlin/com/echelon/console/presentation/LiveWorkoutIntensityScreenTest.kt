@@ -1,6 +1,9 @@
 package com.echelon.console.presentation
 
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
@@ -23,6 +26,10 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import com.echelon.console.MainActivity
+import com.echelon.console.application.usecase.AnnounceVoiceCues
+import com.echelon.console.application.usecase.GetProgramDetail
+import com.echelon.console.application.usecase.InMemoryWorkoutSessionCoordinator
+import com.echelon.console.application.usecase.VoicePlayer
 import com.echelon.console.data.StaticProgramCatalog
 import com.echelon.console.domain.EquipmentReadState
 import com.echelon.console.domain.InclineTenths
@@ -31,6 +38,7 @@ import com.echelon.console.domain.ProgramPreviewMode
 import com.echelon.console.domain.SpeedTenths
 import com.echelon.console.domain.WorkoutTimelineCompileResult
 import com.echelon.console.domain.WorkoutTimelineCompiler
+import kotlinx.coroutines.flow.emptyFlow
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -242,6 +250,42 @@ class LiveWorkoutIntensityScreenTest {
 
         composeTestRule.onNodeWithContentDescription("Voice coaching on").performClick()
         assertEquals(listOf(LiveWorkoutAction.ToggleVoice), actions)
+    }
+
+    @Test
+    fun `leaving live workout route stops queued or active voice playback`() {
+        val catalog = StaticProgramCatalog()
+        val coordinator = InMemoryWorkoutSessionCoordinator(catalog)
+        var stopCalls = 0
+        val player = object : VoicePlayer {
+            override fun speak(text: String, interrupt: Boolean) = Unit
+            override fun isSpeaking(): Boolean = false
+            override fun stop() {
+                stopCalls += 1
+            }
+            override fun shutdown() = Unit
+        }
+        val viewModel = LiveWorkoutViewModel(
+            controller = coordinator,
+            tickSource = WorkoutSessionTickSource { emptyFlow() },
+            getProgramDetail = GetProgramDetail(catalog),
+            announceVoiceCues = AnnounceVoiceCues({ _, _, _ -> "line" }, player),
+        )
+        var showRoute by mutableStateOf(true)
+        composeTestRule.activity.setContent {
+            if (showRoute) {
+                LiveWorkoutRoute(
+                    viewModel = viewModel,
+                    onBackToPrograms = { showRoute = false },
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+        assertEquals(0, stopCalls)
+
+        composeTestRule.runOnIdle { showRoute = false }
+        composeTestRule.waitForIdle()
+        assertEquals(1, stopCalls)
     }
 
     private fun setContent(

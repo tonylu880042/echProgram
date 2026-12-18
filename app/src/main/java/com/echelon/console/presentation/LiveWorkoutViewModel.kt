@@ -449,6 +449,10 @@ class LiveWorkoutViewModel(
         speak(previous, result.state, action)
     }
 
+    fun stopVoice() {
+        announceVoiceCues?.stop()
+    }
+
     override fun onCleared() {
         announceVoiceCues?.release()
     }

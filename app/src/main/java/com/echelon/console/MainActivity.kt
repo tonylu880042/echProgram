@@ -23,6 +23,8 @@ import com.echelon.console.application.usecase.StartVerticalWorkoutDraft
 import com.echelon.console.application.usecase.StartWorkout
 import com.echelon.console.application.usecase.StartZone2WorkoutPreview
 import com.echelon.console.data.OfflineVoicePlayer
+import com.echelon.console.data.RecordedVoicePlayer
+import com.echelon.console.data.StaticCoachClipCatalog
 import com.echelon.console.data.StaticCoachScriptCatalog
 import com.echelon.console.data.StaticProgramCatalog
 import com.echelon.console.data.fitos.AndroidFitOsClientFactory
@@ -113,7 +115,15 @@ class MainActivity : ComponentActivity() {
             evaluateZone2EquipmentHeartRate = EvaluateZone2EquipmentHeartRate(),
             evaluateCalorieTargetEquipmentSnapshot = EvaluateCalorieTargetEquipmentSnapshot(),
             createVoiceCoach = {
-                AnnounceVoiceCues(StaticCoachScriptCatalog(), OfflineVoicePlayer.create(applicationContext))
+                if (RecordedVoicePlayer.hasBundledPack(applicationContext)) {
+                    AnnounceVoiceCues(
+                        scripts = StaticCoachScriptCatalog(),
+                        player = RecordedVoicePlayer.create(applicationContext),
+                        clips = StaticCoachClipCatalog(),
+                    )
+                } else {
+                    AnnounceVoiceCues(StaticCoachScriptCatalog(), OfflineVoicePlayer.create(applicationContext))
+                }
             },
         )
     }

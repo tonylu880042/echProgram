@@ -136,6 +136,25 @@ class AnnounceVoiceCuesTest {
         assertTrue(player.shutDown)
     }
 
+    @Test
+    fun `when a clip catalog is configured cues dispatch clip IDs with fallback text`() {
+        val clipPlayer = ClipRecordingVoicePlayer()
+        val clipCoach = AnnounceVoiceCues(
+            scripts = { cue, _, _ -> "text:${cue.kind}" },
+            player = clipPlayer,
+            clips = { cue, _, _ -> listOf("clip_${cue.kind.name.lowercase()}", "seg_${cue.segmentIndex}") },
+        )
+        val before = runningAt(189)
+        val after = advance(before, 1)
+
+        clipCoach(before, after, WorkoutSessionAction.ADVANCE)
+
+        assertEquals(
+            listOf(ClipCall(listOf("clip_segment_preview", "seg_1"), "text:SEGMENT_PREVIEW", interrupt = true)),
+            clipPlayer.calls,
+        )
+    }
+
     private fun start(target: WorkoutTimeline = timeline): WorkoutSessionState {
         val notStarted = WorkoutSessionStateMachine.create(target).valid()
         val running = WorkoutSessionStateMachine.start(notStarted).valid()
@@ -183,5 +202,23 @@ class AnnounceVoiceCuesTest {
         override fun shutdown() {
             shutDown = true
         }
+    }
+
+    private data class ClipCall(val clipIds: List<String>, val fallbackText: String, val interrupt: Boolean)
+
+    private class ClipRecordingVoicePlayer : VoicePlayer {
+        val calls = mutableListOf<ClipCall>()
+
+        override fun speak(text: String, interrupt: Boolean) = Unit
+
+        override fun speakClips(clipIds: List<String>, fallbackText: String, interrupt: Boolean) {
+            calls += ClipCall(clipIds, fallbackText, interrupt)
+        }
+
+        override fun isSpeaking(): Boolean = false
+
+        override fun stop() = Unit
+
+        override fun shutdown() = Unit
     }
 }

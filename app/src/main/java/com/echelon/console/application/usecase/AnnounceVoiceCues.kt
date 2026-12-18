@@ -13,6 +13,7 @@ import com.echelon.console.domain.Zone2HeartRateStatus
 class AnnounceVoiceCues(
     private val scripts: CoachScriptCatalog,
     private val player: VoicePlayer,
+    private val clips: CoachClipCatalog? = null,
 ) {
     var isMuted: Boolean = false
         private set
@@ -34,7 +35,16 @@ class AnnounceVoiceCues(
         val reading = heartRate.takeUnless { it == Zone2HeartRateStatus.HR_SIGNAL_LOST && missingHeartRateMentioned }
         VoiceCuePlanner.plan(previous, current, action).forEach { cue ->
             if (!cue.kind.required && player.isSpeaking()) return@forEach
-            player.speak(scripts.line(cue, current.timeline, reading), interrupt = cue.kind.required)
+            val fallbackText = scripts.line(cue, current.timeline, reading)
+            if (clips != null) {
+                player.speakClips(
+                    clipIds = clips.clips(cue, current.timeline, reading),
+                    fallbackText = fallbackText,
+                    interrupt = cue.kind.required,
+                )
+            } else {
+                player.speak(fallbackText, interrupt = cue.kind.required)
+            }
             if (cue.kind == VoiceCueKind.HALFWAY && reading == Zone2HeartRateStatus.HR_SIGNAL_LOST) {
                 missingHeartRateMentioned = true
             }

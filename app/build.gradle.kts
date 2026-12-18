@@ -11,6 +11,13 @@ val releaseSigning = rootProject.file("keystore.properties").takeIf { it.exists(
     Properties().apply { file.inputStream().use { load(it) } }
 }
 
+val appVersionCode = 2
+val appVersionName = "0.1.1"
+
+base {
+    archivesName.set("echelon-console-v$appVersionName")
+}
+
 android {
     namespace = "com.echelon.console"
     compileSdk = 36
@@ -19,8 +26,8 @@ android {
         applicationId = "com.echelon.console"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = appVersionCode
+        versionName = appVersionName
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true

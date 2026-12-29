@@ -73,8 +73,8 @@ class LiveWorkoutScreenTest {
         composeTestRule.onNodeWithText("TARGET INCLINE").assertIsDisplayed()
         composeTestRule.onNodeWithText("8.0%").assertIsDisplayed()
         composeTestRule.onNodeWithText("CONNECTING TO TREADMILL").assertIsDisplayed()
-        composeTestRule.onNodeWithText("PAUSE").assertIsDisplayed()
-        composeTestRule.onNodeWithText("END WORKOUT").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Pause").assertIsDisplayed()
+        composeTestRule.onNodeWithText("End Workout").assertIsDisplayed()
     }
 
     @Test
@@ -112,7 +112,7 @@ class LiveWorkoutScreenTest {
         )
 
         composeTestRule.onNodeWithText("PAUSED").assertIsDisplayed()
-        composeTestRule.onNodeWithText("RESUME").performClick()
+        composeTestRule.onNodeWithText("Resume").performClick()
 
         assertEquals(listOf(LiveWorkoutAction.PauseResume), actions)
     }
@@ -122,7 +122,7 @@ class LiveWorkoutScreenTest {
         val actions = mutableListOf<LiveWorkoutAction>()
         setContent(state = activeState(), onAction = actions::add)
 
-        composeTestRule.onNodeWithText("END WORKOUT").performClick()
+        composeTestRule.onNodeWithText("End Workout").performClick()
 
         assertEquals(listOf(LiveWorkoutAction.End), actions)
     }
@@ -171,7 +171,7 @@ class LiveWorkoutScreenTest {
         setContent(state = LiveWorkoutUiState.NoSession, onBackToPrograms = { backCount++ })
 
         composeTestRule.onNodeWithText("NO ACTIVE WORKOUT").assertIsDisplayed()
-        composeTestRule.onNodeWithText("BACK TO PROGRAMS").performClick()
+        composeTestRule.onNodeWithText("Back to Programs").performClick()
 
         assertEquals(1, backCount)
     }
@@ -186,7 +186,7 @@ class LiveWorkoutScreenTest {
 
         composeTestRule.onNodeWithText("WORKOUT UNAVAILABLE").assertIsDisplayed()
         composeTestRule.onNodeWithText("Workout controls are unavailable right now.").assertIsDisplayed()
-        composeTestRule.onNodeWithText("BACK TO PROGRAMS").performClick()
+        composeTestRule.onNodeWithText("Back to Programs").performClick()
 
         assertEquals(1, backCount)
     }
@@ -208,7 +208,7 @@ class LiveWorkoutScreenTest {
         )
 
         composeTestRule.onNodeWithText("WORKOUT COMPLETE").assertIsDisplayed()
-        composeTestRule.onNodeWithText("DONE").performClick()
+        composeTestRule.onNodeWithText("Done").performClick()
         assertEquals(1, doneCount)
 
         setContent(
@@ -224,7 +224,7 @@ class LiveWorkoutScreenTest {
             onBackToPrograms = { doneCount++ },
         )
         composeTestRule.onNodeWithText("WORKOUT STOPPED").assertIsDisplayed()
-        composeTestRule.onNodeWithText("DONE").performClick()
+        composeTestRule.onNodeWithText("Done").performClick()
         assertEquals(2, doneCount)
     }
 
@@ -365,7 +365,7 @@ class LiveWorkoutScreenTest {
     fun `active end action is displayed without scrolling at supported landscape height`() {
         setContent(state = activeState())
 
-        composeTestRule.onNodeWithText("END WORKOUT").assertIsDisplayed()
+        composeTestRule.onNodeWithText("End Workout").assertIsDisplayed()
     }
 
     @Test

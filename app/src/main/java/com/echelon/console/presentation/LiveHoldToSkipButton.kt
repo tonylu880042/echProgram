@@ -25,7 +25,6 @@ import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
@@ -93,13 +92,11 @@ internal fun LiveHoldToSkipButton(
                 color = if (enabled) PrimaryText else LiveDisabledText,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
-                fontFamily = FontFamily.Monospace,
             )
             Text(
                 text = if (enabled) "HOLD 1S" else "NOT AVAILABLE",
-                color = if (enabled) MutedText else LiveDisabledText,
+                color = if (enabled) SecondaryText else LiveDisabledText,
                 fontSize = 10.sp,
-                fontFamily = FontFamily.Monospace,
             )
         }
     }

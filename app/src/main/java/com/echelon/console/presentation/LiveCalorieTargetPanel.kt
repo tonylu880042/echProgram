@@ -8,12 +8,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -41,14 +39,14 @@ internal fun LiveCalorieTargetPanel(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(CarbonLow, RoundedCornerShape(4.dp))
-            .border(1.dp, RuleColor, RoundedCornerShape(4.dp))
+            .background(CarbonLow, CardShape)
+            .border(1.dp, RuleColor, CardShape)
             .padding(horizontal = 8.dp, vertical = 6.dp),
         verticalArrangement = Arrangement.spacedBy(1.dp),
     ) {
         Text(
             text = "CALORIE TARGET DETAILS",
-            color = Cyan,
+            color = Sky,
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
         )
@@ -63,7 +61,7 @@ internal fun LiveCalorieTargetPanel(
         CaloriePanelPair(
             first = "MAX TIME NOTE" to "SEPARATE FROM WORKOUT LENGTH",
             second = "MAX TIME TYPE" to context.target.proposedMaxTime.status.liveLabel(),
-            secondValueColor = LiveWorkoutAmber,
+            secondValueColor = Amber,
         )
         CaloriePanelPair(
             first = "CALORIES" to context.estimateStatus.liveLabel(),
@@ -100,7 +98,7 @@ private fun CalorieEvaluatedReading(
         first = readingLabel to formatCalorieTargetDisplay(reading.displayValue),
         second = "LAST UPDATED" to formatCalorieTargetSampleAge(reading.sampleAgeMillis),
         firstValueColor = if (reading.freshness == CalorieSampleFreshness.STALE) {
-            LiveWorkoutAmber
+            Amber
         } else {
             PrimaryText
         },
@@ -109,7 +107,7 @@ private fun CalorieEvaluatedReading(
         first = "DATA STATUS" to reading.freshness.liveLabel(),
         second = "READING" to "TREADMILL",
         firstValueColor = if (reading.freshness == CalorieSampleFreshness.STALE) {
-            LiveWorkoutAmber
+            Amber
         } else {
             PrimaryText
         },
@@ -122,14 +120,13 @@ private fun CalorieUnavailableReading(
 ) {
     Text(
         text = "CALORIES UNAVAILABLE",
-        color = LiveWorkoutAmber,
+        color = Amber,
         fontSize = 11.sp,
         fontWeight = FontWeight.Bold,
     )
     Text(
         text = formatLiveCalorieTargetUnavailableReason(reading.reason),
         color = MutedText,
-        fontFamily = FontFamily.Monospace,
         fontSize = 10.sp,
         modifier = Modifier.heightIn(min = 20.dp),
     )
@@ -149,7 +146,7 @@ private fun CaloriePanelRow(
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Text(text = label, color = MutedText, fontSize = 10.sp)
-        Text(text = value, color = valueColor, fontFamily = FontFamily.Monospace, fontSize = 10.sp)
+        Text(text = value, color = valueColor, fontSize = 10.sp)
     }
 }
 

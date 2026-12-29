@@ -8,12 +8,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -34,14 +32,14 @@ internal fun LiveZone2HeartRatePanel(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(CarbonLow, RoundedCornerShape(4.dp))
-            .border(1.dp, RuleColor, RoundedCornerShape(4.dp))
+            .background(CarbonLow, CardShape)
+            .border(1.dp, RuleColor, CardShape)
             .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         Text(
             text = "ZONE 2 HEART RATE",
-            color = Cyan,
+            color = Sky,
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
         )
@@ -60,7 +58,7 @@ internal fun LiveZone2HeartRatePanel(
         Zone2PanelPair(
             first = "STATUS UPDATES" to context.hysteresisStatus.liveLabel(),
             second = "" to "AUTO ADJUSTS WHEN CONNECTED",
-            secondValueColor = LiveWorkoutAmber,
+            secondValueColor = Amber,
         )
         when (val reading = context.reading) {
             is LiveZone2HeartRateReading.Evaluated -> Zone2EvaluatedReading(reading)
@@ -88,7 +86,7 @@ private fun Zone2EvaluatedReading(
         first = "STATUS" to reading.status.liveLabel(),
         firstValueColor = reading.status.liveColor(),
         second = "ADVICE" to reading.advice.liveLabel(),
-        secondValueColor = LiveWorkoutAmber,
+        secondValueColor = Amber,
     )
 }
 
@@ -98,14 +96,13 @@ private fun Zone2UnavailableReading(
 ) {
     Text(
         text = "HEART RATE UNAVAILABLE",
-        color = LiveWorkoutAmber,
+        color = Amber,
         fontSize = 11.sp,
         fontWeight = FontWeight.Bold,
     )
     Text(
         text = formatZone2UnavailableReason(reading.reason),
         color = MutedText,
-        fontFamily = FontFamily.Monospace,
         fontSize = 10.sp,
         modifier = Modifier.heightIn(min = 20.dp),
     )
@@ -125,7 +122,7 @@ private fun Zone2PanelRow(
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Text(text = label, color = MutedText, fontSize = 10.sp)
-        Text(text = value, color = valueColor, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
+        Text(text = value, color = valueColor, fontSize = 11.sp)
     }
 }
 
@@ -223,10 +220,10 @@ private fun Zone2HeartRateStatus.liveLabel(): String = when (this) {
 }
 
 private fun Zone2HeartRateStatus.liveColor(): Color = when (this) {
-    Zone2HeartRateStatus.TOO_LOW -> LiveWorkoutAmber
-    Zone2HeartRateStatus.IN_ZONE -> Cyan
-    Zone2HeartRateStatus.TOO_HIGH -> LiveWorkoutError
-    Zone2HeartRateStatus.HR_SIGNAL_LOST -> LiveWorkoutAmber
+    Zone2HeartRateStatus.TOO_LOW -> Amber
+    Zone2HeartRateStatus.IN_ZONE -> Sky
+    Zone2HeartRateStatus.TOO_HIGH -> Red
+    Zone2HeartRateStatus.HR_SIGNAL_LOST -> Amber
 }
 
 private fun Zone2HeartRateAdvice.liveLabel(): String = when (this) {

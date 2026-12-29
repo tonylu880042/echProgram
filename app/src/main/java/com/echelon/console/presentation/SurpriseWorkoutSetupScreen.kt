@@ -3,18 +3,15 @@ package com.echelon.console.presentation
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -22,12 +19,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -37,9 +28,6 @@ import com.echelon.console.domain.SurpriseWorkoutDraft
 import com.echelon.console.domain.SurpriseWorkoutEffort
 import java.util.Locale
 
-private val SurpriseWarning = Color(0xFFFFC857)
-private val SurpriseError = Color(0xFFFF6B6B)
-
 @Composable
 internal fun SurpriseWorkoutConfiguringScreen(
     state: ProgramSetupUiState.Configuring,
@@ -48,18 +36,17 @@ internal fun SurpriseWorkoutConfiguringScreen(
 ) {
     ConsoleScaffold(
         onBack = onBack,
+        title = "CONFIGURE SURPRISE ME",
+        subtitle = state.detail.title,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(24.dp),
+                .padding(horizontal = 20.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            SurpriseHeading(
-                title = "CONFIGURE SURPRISE ME",
-                promise = state.detail.promise,
-            )
+            Text(text = state.detail.promise, color = PrimaryText, fontSize = 16.sp)
             SurpriseDisclosure()
             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
                 if (maxWidth >= 900.dp) {
@@ -80,12 +67,13 @@ internal fun SurpriseWorkoutConfiguringScreen(
             }
             SurpriseCapsCard(state)
             state.errorMessage?.let { message ->
-                Text(text = message, color = SurpriseError, fontSize = 14.sp)
+                Text(text = message, color = Red, fontSize = 14.sp)
             }
-            SurpriseSetupButton(
-                label = "GENERATE PREVIEW",
+            ConsoleButton(
+                label = "Generate Preview",
                 onClick = { onAction(ProgramSetupAction.GenerateSurprisePreview) },
-                primary = true,
+                modifier = Modifier.fillMaxWidth(),
+                style = ConsoleButtonStyle.PRIMARY,
             )
         }
     }
@@ -99,47 +87,35 @@ internal fun SurpriseWorkoutDraftPreviewScreen(
 ) {
     ConsoleScaffold(
         onBack = onBack,
+        title = "PLAN PREVIEW",
+        subtitle = state.detail.title,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(24.dp),
+                .padding(horizontal = 20.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            SurpriseHeading(
-                title = "PLAN PREVIEW",
-                promise = state.detail.title,
-            )
             PreviewOnlyBanner()
             state.errorMessage?.let { message ->
-                Text(text = message, color = SurpriseError, fontSize = 14.sp)
+                Text(text = message, color = Red, fontSize = 14.sp)
             }
             SurpriseDraftMetadataCard(state.draft)
             SurpriseProfileCard(state.draft)
-            SurpriseSetupButton(
-                label = "REGENERATE",
+            ConsoleButton(
+                label = "Regenerate",
                 onClick = { onAction(ProgramSetupAction.RegenerateSurprisePreview) },
-                primary = false,
+                modifier = Modifier.fillMaxWidth(),
+                style = ConsoleButtonStyle.SECONDARY,
             )
-            SurpriseSetupButton(
-                label = "ACCEPT PLAN",
+            ConsoleButton(
+                label = "Accept Plan",
                 onClick = { onAction(ProgramSetupAction.AcceptSurprisePlan) },
-                primary = true,
+                modifier = Modifier.fillMaxWidth(),
+                style = ConsoleButtonStyle.PRIMARY,
             )
         }
-    }
-}
-
-@Composable
-private fun SurpriseHeading(
-    title: String,
-    promise: String,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(text = title, color = PrimaryText, fontSize = 26.sp, fontWeight = FontWeight.Bold)
-        Text(text = "SURPRISE ME", color = Cyan, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-        Text(text = promise, color = MutedText, fontSize = 14.sp)
     }
 }
 
@@ -147,15 +123,15 @@ private fun SurpriseHeading(
 private fun SurpriseDisclosure() {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(4.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, SurpriseWarning),
-        colors = CardDefaults.cardColors(containerColor = CarbonLow),
+        shape = CardShape,
+        border = androidx.compose.foundation.BorderStroke(1.dp, AmberBorder),
+        colors = CardDefaults.cardColors(containerColor = AmberWell),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 text = "DOES NOT USE YOUR WORKOUT HISTORY",
-                color = SurpriseWarning,
+                color = Amber,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
             )
@@ -177,7 +153,7 @@ private fun SurpriseDurationCard(
     ConsoleSetupCard(label = "DURATION", modifier = modifier) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SurpriseWorkoutDurationOptions.forEach { duration ->
-                SurpriseChoiceButton(
+                ConsoleChoiceButton(
                     label = "${duration.value} MIN",
                     selected = duration == state.duration,
                     description = "Select duration ${duration.value} minutes",
@@ -199,7 +175,7 @@ private fun SurpriseEffortCard(
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 SurpriseWorkoutEffort.entries.take(2).forEach { effort ->
-                    SurpriseChoiceButton(
+                    ConsoleChoiceButton(
                         label = effort.name,
                         selected = effort == state.effort,
                         description = "Select effort ${effort.name}",
@@ -210,7 +186,7 @@ private fun SurpriseEffortCard(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 SurpriseWorkoutEffort.entries.drop(2).forEach { effort ->
-                    SurpriseChoiceButton(
+                    ConsoleChoiceButton(
                         label = effort.name,
                         selected = effort == state.effort,
                         description = "Select effort ${effort.name}",
@@ -220,30 +196,6 @@ private fun SurpriseEffortCard(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun SurpriseChoiceButton(
-    label: String,
-    selected: Boolean,
-    description: String,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit,
-) {
-    Box(
-        modifier = modifier
-            .heightIn(min = 48.dp)
-            .background(if (selected) CarbonHigh else Color.Transparent, RoundedCornerShape(4.dp))
-            .border(1.dp, if (selected) Cyan else RuleColor, RoundedCornerShape(4.dp))
-            .consoleClickable(onClick = onClick)
-            .semantics {
-                role = Role.Button
-                contentDescription = description
-            },
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(text = label, color = if (selected) Cyan else PrimaryText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -258,7 +210,6 @@ private fun SurpriseCapsCard(state: ProgramSetupUiState.Configuring) {
         Text(
             text = "BASED ON STANDARD SETTINGS",
             color = MutedText,
-            fontFamily = FontFamily.Monospace,
             fontSize = 11.sp,
         )
     }
@@ -286,7 +237,7 @@ private fun SurpriseDraftMetadataCard(draft: SurpriseWorkoutDraft) {
             "LIMIT USED",
             "${draft.effectiveSpeedCap.asDecimal()} MPH / ${draft.effectiveInclineCap.asDecimal()}% MAX",
         )
-        Text(text = "GRADUAL SPEED AND INCLINE CHANGES", color = SurpriseWarning, fontSize = 12.sp)
+        Text(text = "GRADUAL SPEED AND INCLINE CHANGES", color = Amber, fontSize = 12.sp)
         Text(
             text = "Speed and incline adjust automatically when the treadmill is connected.",
             color = MutedText,
@@ -303,7 +254,7 @@ private fun SurpriseProfileCard(draft: SurpriseWorkoutDraft) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 48.dp)
-                    .border(1.dp, RuleColor, RoundedCornerShape(4.dp))
+                    .border(1.dp, RuleColor, ControlShape)
                     .padding(horizontal = 10.dp, vertical = 7.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
@@ -318,14 +269,12 @@ private fun SurpriseProfileCard(draft: SurpriseWorkoutDraft) {
                     text = "${segment.duration.value} MIN",
                     modifier = Modifier.weight(0.7f),
                     color = MutedText,
-                    fontFamily = FontFamily.Monospace,
                     fontSize = 11.sp,
                 )
                 Text(
                     text = "${segment.speed.asDecimal()} MPH / ${segment.incline.asDecimal()}%",
                     modifier = Modifier.weight(1.2f),
-                    color = Cyan,
-                    fontFamily = FontFamily.Monospace,
+                    color = Sky,
                     fontSize = 11.sp,
                 )
             }
@@ -338,14 +287,14 @@ private fun PreviewOnlyBanner() {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(CarbonLow, RoundedCornerShape(4.dp))
-            .border(1.dp, SurpriseWarning, RoundedCornerShape(4.dp))
+            .background(AmberWell, ControlShape)
+            .border(1.dp, AmberBorder, ControlShape)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text = "GUIDED WORKOUT", color = SurpriseWarning, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Text(text = "GUIDED WORKOUT", color = Amber, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         Spacer(modifier = Modifier.weight(1f))
-        Text(text = "AUTO ADJUSTS WHEN CONNECTED", color = MutedText, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
+        Text(text = "AUTO ADJUSTS WHEN CONNECTED", color = MutedText, fontSize = 11.sp)
     }
 }
 
@@ -356,35 +305,7 @@ private fun CapRow(label: String, value: String) {
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Text(text = label, color = MutedText, fontSize = 11.sp)
-        Text(text = value, color = PrimaryText, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
-    }
-}
-
-@Composable
-private fun SurpriseSetupButton(
-    label: String,
-    onClick: () -> Unit,
-    primary: Boolean,
-) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .background(if (primary) Cyan else CarbonHigh, RoundedCornerShape(4.dp))
-            .border(1.dp, if (primary) Cyan else RuleColor, RoundedCornerShape(4.dp))
-            .consoleClickable(onClick = onClick)
-            .semantics {
-                role = Role.Button
-                contentDescription = label
-            },
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = label,
-            color = if (primary) ConsoleCanvas else PrimaryText,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Bold,
-        )
+        Text(text = value, color = PrimaryText, fontSize = 12.sp)
     }
 }
 

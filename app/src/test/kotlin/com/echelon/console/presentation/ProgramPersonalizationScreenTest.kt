@@ -77,7 +77,7 @@ class ProgramPersonalizationScreenTest {
         composeTestRule.onNodeWithContentDescription("Decrease max incline").performScrollTo().performClick()
         composeTestRule.onNodeWithContentDescription("Select focus MORE SPEED").performScrollTo().performClick()
         composeTestRule.onNodeWithContentDescription("Adapt to You").performScrollTo().performClick()
-        composeTestRule.onNodeWithContentDescription("START WORKOUT").performScrollTo().performClick()
+        composeTestRule.onNodeWithContentDescription("Start Workout").performScrollTo().performClick()
 
         assertEquals(
             listOf(
@@ -97,7 +97,7 @@ class ProgramPersonalizationScreenTest {
             "Select duration 20 minutes",
             "Select intensity HIGH",
             "Adapt to You",
-            "START WORKOUT",
+            "Start Workout",
         ).forEach { description ->
             val node = composeTestRule
                 .onNodeWithContentDescription(description)
@@ -162,7 +162,7 @@ class ProgramPersonalizationScreenTest {
         setContent(onBack = { backCount++ })
 
         composeTestRule.onNodeWithContentDescription("Back").performClick()
-        composeTestRule.onNodeWithContentDescription("START WORKOUT").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Start Workout").performScrollTo().assertIsDisplayed()
 
         assertEquals(1, backCount)
     }
@@ -174,7 +174,7 @@ class ProgramPersonalizationScreenTest {
 
         composeTestRule.onNodeWithText("MAKE IT YOURS").assertIsDisplayed()
         composeTestRule.onNodeWithText("PROJECTED TRAJECTORY").assertIsDisplayed()
-        composeTestRule.onNodeWithContentDescription("START WORKOUT").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Start Workout").performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -199,7 +199,7 @@ class ProgramPersonalizationScreenTest {
     fun `compact landscape scrolls to action`() {
         setContent()
 
-        composeTestRule.onNodeWithContentDescription("START WORKOUT").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Start Workout").performScrollTo().assertIsDisplayed()
     }
 
     private fun setContent(

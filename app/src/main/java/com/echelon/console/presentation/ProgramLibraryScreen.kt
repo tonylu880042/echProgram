@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -38,7 +37,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -126,14 +124,14 @@ private fun ProgramLibraryStatus(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(24.dp)
+            .padding(horizontal = 20.dp, vertical = 16.dp)
             .semantics { contentDescription = "$title. $message" },
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.Start,
     ) {
         Text(
             text = title,
-            color = Cyan,
+            color = Sky,
             fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
         )
@@ -160,7 +158,7 @@ private fun ProgramLibraryReadyContent(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 20.dp),
+                .padding(horizontal = 20.dp, vertical = 20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Row(
@@ -215,19 +213,18 @@ private fun ExitAppButton(onExit: () -> Unit) {
         modifier = Modifier
             .heightIn(min = 48.dp)
             .widthIn(min = 96.dp)
-            .background(LiveEndFill, RoundedCornerShape(4.dp))
-            .border(1.dp, LiveWorkoutError, RoundedCornerShape(4.dp))
+            .background(RedFill, ControlShape)
+            .border(1.dp, RedBorder, ControlShape)
             .consoleClickable(role = Role.Button, sound = ConsoleSoundKind.END, onClick = onExit)
             .semantics { contentDescription = "Exit app" }
             .padding(horizontal = 16.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = "EXIT",
-            color = LiveWorkoutError,
+            text = "Exit",
+            color = Red,
             fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
-            fontFamily = FontFamily.Monospace,
         )
     }
 }
@@ -313,13 +310,13 @@ private fun HeroCard(
     modifier: Modifier,
     onClick: () -> Unit,
 ) {
-    val borderColor = if (selected) Cyan else RuleColor
+    val borderColor = if (selected) ActionBorder else RuleColor
     Card(
         onClick = withClickSound(onClick),
         modifier = modifier
             .fillMaxSize()
             .semantics { contentDescription = program.title },
-        shape = RoundedCornerShape(4.dp),
+        shape = CardShape,
         border = BorderStroke(1.dp, borderColor),
         colors = CardDefaults.cardColors(containerColor = CarbonLow),
         elevation = CardDefaults.cardElevation(
@@ -348,8 +345,7 @@ private fun HeroCard(
                 }
                 Text(
                     text = program.durationLabel,
-                    color = Cyan,
-                    fontFamily = FontFamily.Monospace,
+                    color = Sky,
                     fontSize = if (size == HeroCardSize.Large) 28.sp else 18.sp,
                     fontWeight = FontWeight.Bold,
                 )
@@ -408,8 +404,8 @@ private fun HeroCaption(text: String) {
 @Composable
 private fun Metric(label: String, value: String) {
     Column {
-        Text(text = label, color = MutedText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-        Text(text = value, color = PrimaryText, fontFamily = FontFamily.Monospace, fontSize = 22.sp)
+        ConsoleLabel(label)
+        Text(text = value, color = PrimaryText, fontSize = 22.sp)
     }
 }
 
@@ -445,14 +441,13 @@ private fun AllProgramsSection(
                     text = countLabel,
                     color = MutedText,
                     fontSize = 14.sp,
-                    fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.Medium,
                 )
             }
             Column(horizontalAlignment = Alignment.End) {
                 TextButton(
                     onClick = withClickSound { filterOpen = !filterOpen },
-                    colors = ButtonDefaults.textButtonColors(contentColor = Cyan),
+                    colors = ButtonDefaults.textButtonColors(contentColor = Sky),
                     modifier = Modifier.heightIn(min = 48.dp),
                 ) {
                     Text(text = "FILTER", fontSize = 14.sp, fontWeight = FontWeight.Bold)
@@ -460,7 +455,7 @@ private fun AllProgramsSection(
                 if (filterOpen) {
                     Surface(
                         modifier = Modifier.width(180.dp),
-                        shape = RoundedCornerShape(4.dp),
+                        shape = CardShape,
                         border = BorderStroke(1.dp, RuleColor),
                         color = CarbonHigh,
                     ) {
@@ -540,7 +535,7 @@ private fun ProgramCard(
             .height(PROGRAM_CARD_HEIGHT)
             .widthIn(min = 120.dp)
             .semantics { contentDescription = "Open ${program.title}" },
-        shape = RoundedCornerShape(4.dp),
+        shape = CardShape,
         border = BorderStroke(1.dp, RuleColor),
         colors = CardDefaults.cardColors(containerColor = CarbonLow),
         elevation = CardDefaults.cardElevation(
@@ -579,7 +574,6 @@ private fun ProgramCard(
                 Text(
                     text = program.durationLabel,
                     color = PrimaryText,
-                    fontFamily = FontFamily.Monospace,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,

@@ -1,18 +1,14 @@
 package com.echelon.console.presentation
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -21,12 +17,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -35,13 +25,10 @@ import com.echelon.console.domain.InclineTenths
 import com.echelon.console.domain.EquipmentReadState
 import com.echelon.console.domain.PlanFocus
 import com.echelon.console.domain.PlanIntensity
-import com.echelon.console.domain.ProgramId
 import com.echelon.console.domain.ProgramPreviewMode
 import com.echelon.console.domain.SpeedTenths
 import com.echelon.console.domain.ValidatedWorkoutPlan
 import java.util.Locale
-
-private val SetupError = Color(0xFFFF6B6B)
 
 @Composable
 fun ProgramSetupRoute(
@@ -73,7 +60,7 @@ fun ProgramSetupScreen(
             title = "PROGRAM LIBRARY",
             message = "Select a program to set up your workout.",
             onBack = null,
-            actionLabel = "BACK TO LIBRARY",
+            actionLabel = "Back to Library",
             onAction = onShowLibrary,
             modifier = modifier,
         )
@@ -200,19 +187,19 @@ private fun ProgramSetupStatus(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(24.dp),
+                .padding(horizontal = 20.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.Start,
         ) {
             Text(
                 text = title,
-                color = if (error) SetupError else Cyan,
+                color = if (error) Red else Sky,
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
             )
             Text(text = message, color = MutedText, fontSize = 16.sp, modifier = Modifier.padding(top = 8.dp))
             if (actionLabel != null && onAction != null) {
-                SetupActionButton(
+                ConsoleButton(
                     label = actionLabel,
                     onClick = onAction,
                     modifier = Modifier.padding(top = 24.dp),
@@ -233,16 +220,16 @@ private fun StartedWorkoutScreen(
     val settings = plan.plan.settings
     ConsoleScaffold(
         onBack = onBack,
+        title = "WORKOUT READY",
         modifier = modifier,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(24.dp),
+                .padding(horizontal = 20.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text(text = "WORKOUT READY", color = PrimaryText, fontSize = 28.sp, fontWeight = FontWeight.Bold)
             Text(
                 text = "Your plan is ready to start.",
                 color = MutedText,
@@ -251,7 +238,7 @@ private fun StartedWorkoutScreen(
             ProgramPreviewNotice(previewMode = previewMode)
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(4.dp),
+                shape = CardShape,
                 border = BorderStroke(1.dp, RuleColor),
                 colors = CardDefaults.cardColors(containerColor = CarbonLow),
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
@@ -260,7 +247,7 @@ private fun StartedWorkoutScreen(
                     modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Text(text = "SELECTED PLAN", color = MutedText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    ConsoleLabel("SELECTED PLAN")
                     StartedPlanRow("PROGRAM", plan.plan.programId.value)
                     StartedPlanRow("DURATION", "${settings.duration.value} MIN")
                     StartedPlanRow("INTENSITY", settings.intensity.label())
@@ -282,30 +269,7 @@ private fun StartedPlanRow(label: String, value: String) {
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Text(text = label, color = MutedText, fontSize = 12.sp)
-        Text(text = value, color = PrimaryText, fontFamily = FontFamily.Monospace, fontSize = 13.sp)
-    }
-}
-
-@Composable
-private fun SetupActionButton(
-    label: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Box(
-        modifier = modifier
-            .heightIn(min = 48.dp)
-            .background(CarbonHigh, RoundedCornerShape(4.dp))
-            .border(width = 1.dp, color = RuleColor, shape = RoundedCornerShape(4.dp))
-            .consoleClickable(onClick = onClick)
-            .semantics {
-                role = Role.Button
-                contentDescription = label
-            }
-            .padding(horizontal = 20.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(text = label, color = PrimaryText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Text(text = value, color = PrimaryText, fontSize = 13.sp)
     }
 }
 

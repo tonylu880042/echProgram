@@ -5,7 +5,7 @@
 An industrial, night-time Android treadmill console: cockpit-dense but legible,
 calibrated for a user who is moving and needs to understand the next decision in
 under a second. The visual language is **dark control-room utility** with
-measured glow-free cyan focus, crisp telemetry lines, and intentional negative
+measured glow-free blue focus, crisp telemetry lines, and intentional negative
 space around the current workout state.
 
 - Density: **8/10 — Cockpit Dense** for live workout screens; **6/10** for the
@@ -16,8 +16,8 @@ space around the current workout state.
 - Motion: **5/10 — Fluid Compose**. Motion communicates treadmill state and control
   feedback; it never competes with the workout.
 - Material: thin structural rules, matte charcoal surfaces, compact telemetry
-  labels, and restrained 2–6dp corner radii. This is hardware software, not a
-  wellness scrapbook. The running workout is the exception: it is built from
+  labels, and rounded cards (12dp) holding smaller-radius controls (8dp). This is
+  hardware software, not a wellness scrapbook. The running workout is the exception: it is built from
   opaque solid blocks with no outlines (see Buttons and controls).
 
 The customer’s goal is always the first readable noun. Use the four hero
@@ -34,53 +34,63 @@ system insets, and accessibility semantics.
 
 ## 2. Color Palette & Roles
 
-There is exactly one interactive accent. Opacity changes of that accent are
-allowed; introducing another hue for decoration is not.
+The palette follows the client's Zeplin project "HIIT" (Programs, P01–P31). Its
+tokens live in `presentation/ConsoleChrome.kt`; screens use the tokens, never
+their own hex values. Blue is the one interactive accent. Green, amber, and red
+carry status only and are never decoration.
 
-- **Console Void** (`#071016`) — page canvas and outer frame; never pure black.
-- **Carbon Surface** (`#0C171E`) — primary panel and side rail fill.
-- **Raised Carbon** (`#12232C`) — focused tile, control well, and chart frame.
-- **Steel Text** (`#E5EDF2`) — primary text, values, and active labels.
-- **Instrument Text** (`#A4B3BD`) — secondary copy and chart labels.
-- **Muted Steel** (`#6D7D88`) — metadata, helper text, disabled labels.
-- **Structural Line** (`#253842`) — 1dp dividers and quiet outlines.
-- **Echelon Cyan** (`#28A8FF`) — the sole accent for CTA, focus, selected
-  navigation, current segment, and active data trace.
-- **Cyan Wash** (`rgba(40, 168, 255, 0.14)`) — selected surface tint only; it is
-  not a second accent.
+- **Canvas** (`#0F1115`) — page background; never pure black.
+- **Card** (`#1A1D22`) — cards and panels, with a 1dp `#282C34` edge.
+- **Control** (`#21252C`) — secondary buttons, unselected options, input wells,
+  back button, with a 1dp `#313640` edge.
+- **Primary Text** (`#FFFFFF`), **Secondary Text** (`#B9C0CA`), **Muted Text**
+  (`#8A929E`) — values, supporting copy and clock, captions.
+- **Blue** (`#1282F6`) — chart marks, progress, and the header status dot.
+- **Sky** (`#7CB9F5`) — the accent when it is text: highlighted values, primary
+  button and selected-option labels.
+- **Action Fill** (`#1E4469`, edge `#2A6195`) — primary buttons and low-effort
+  chart bars.
+- **Selected Fill** (`#1A3A59`, edge `#2A6195`) — chosen option, `NOW` rows.
+- **Amber** (`#F4C779` on `#332613`, edge `#8F6524`) — notices and countdowns.
+- **Red** (`#E06C65` on `#3A2224`, edge `#593135`) — errors, stop, end, exit.
+- **Green** (`#4ADE80`) — completed status.
 
-Do not use gradients, neon purple/blue glows, pure black, or hue-shifting gray
-surfaces. If a workout chart has two metrics, use line style, opacity, dash
-pattern, and a labeled legend before introducing another color.
+Text on each fill keeps at least 4.5:1 contrast (`ConsoleChromeTest`). Do not
+use gradients, glows, pure black, or tinted gray surfaces. If a workout chart
+has two metrics, use line style, opacity, dash pattern, and a labeled legend
+before introducing another color.
 
 ## 3. Typography Rules
 
-- **Display / workout values:** `Geist` when the approved brand font is bundled
-  as an Android font resource; otherwise `sans-serif` as the foundation
-  fallback. Weight 650–750, track-tight, controlled rather than oversized.
-- **Body / controls:** `Geist` when approved and bundled, otherwise Android
-  `sans-serif`; 14–16sp
-  minimum, relaxed 1.45 line-height, and 65ch maximum for explanatory copy.
-- **Telemetry / numbers:** `Geist Mono` when approved and bundled, otherwise
-  Android `monospace`;
-  tabular numerals, uppercase micro-labels at 10–12sp, and clear unit suffixes.
-- **Brand-font note:** Geist/Geist Mono are design targets, not dependencies in
-  the foundation. Licensing, packaging under `res/font`, and fallback metrics
-  must be approved before adding font assets.
+- **All text:** the Android system `sans-serif` (Roboto), which matches the client
+  design. No font files are bundled.
+- **Workout values:** bold and proportional, never monospace. The shared frame
+  turns on tabular numerals so changing values do not shift.
+- **Body / controls:** 14–16sp minimum, 65ch maximum for explanatory copy.
+- **Captions and card titles:** `ConsoleLabel`, uppercase 13sp medium with 1sp
+  letter spacing, and clear unit suffixes.
 - Headings use weight and contrast for hierarchy. Never solve hierarchy with a
   huge all-caps headline or six-line wraps.
-- Use sentence case for explanatory copy and concise all-caps only for console
-  labels (`TIME REMAINING`, `NEXT UP`, `EFFORT`).
+- Use sentence case for explanatory copy, Title Case for action buttons (`Start
+  Workout`), and concise all-caps only for screen titles and console labels (`TIME REMAINING`, `NEXT UP`, `EFFORT`).
 
 `Inter` is banned for this system. Generic serif fonts are banned in the
 console. Minimum body size is 14sp; minimum interactive label size is 12sp.
 
 ## 4. Component Stylings
 
+### Page header
+
+`ConsoleScaffold` draws it: a 44dp rounded back button at the left, the uppercase
+screen title centred with a status dot, the program name below it, and the clock
+at the right. There is no full-width bar. Screens do not repeat the title in
+their content. The dot is blue normally, green when a workout is complete, and red
+when it was stopped. A running workout has no back button.
+
 ### Navigation rail
 
 The supported console landscape uses a 64dp left rail with line icons, an active
-cyan rule, and a text label visible on the goal library. A narrow Android window
+blue rule, and a text label visible on the goal library. A narrow Android window
 uses a 44dp+ top bar or a labeled menu; never hide the current location behind
 an unlabeled icon. A running workout is full-screen and hides the rail so a
 moving user cannot switch pages by accident (see `docs/LIVE_WORKOUT_V2.md`).
@@ -91,19 +101,21 @@ Use an asymmetric grid: one large hero tile may share a row with two compact
 tiles, followed by a horizontal program strip on wide screens. Each tile has a
 clear title, promise, duration/range metadata, and a low-contrast profile line.
 The whole tile is a keyboard target, but its icon is a line icon with an
-accessible label — never an emoji. Selected tiles use the cyan wash and a 1dp
-cyan edge; inactive tiles stay carbon-neutral.
+accessible label — never an emoji. Selected tiles use a 1dp
+action-coloured edge; inactive tiles stay neutral.
 
 ### Buttons and controls
 
-Primary action is a solid Echelon Cyan rectangle with 4dp radius, steel text,
-and a tactile `graphicsLayer { translationY = 1.dp.toPx() }` press state.
-Secondary actions are carbon surfaces with structural lines. During a running
+Use `ConsoleButton` (`PRIMARY`, `SECONDARY`, `DANGER`) and `ConsoleChoiceButton`
+for pick-one rows; do not restyle buttons per screen. Primary actions are Action
+Fill with Sky text and a thin edge. Secondary actions are Control surfaces.
+Selected options are Selected Fill with Sky text and also expose their selected
+state to accessibility. During a running
 workout there are no outlines, dashed lines, or gradients: every card, ladder
 row, tile, chart bar, tag, and button is an opaque solid block, and state is
 shown by changing the block's fill plus a text label (`NOW`, `NEXT`, `RESUME`).
 The fill table lives in `docs/LIVE_WORKOUT_V2.md` §3.1. Focus uses a 2dp
-cyan outline with 2dp offset. Every touch target is at least 44×44dp; during a
+blue outline with 2dp offset. Every touch target is at least 44×44dp; during a
 running workout every control is at least 64×64dp and the action bar is 96dp
 tall.
 

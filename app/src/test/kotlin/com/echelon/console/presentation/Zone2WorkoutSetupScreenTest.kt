@@ -93,7 +93,7 @@ class Zone2WorkoutSetupScreenTest {
                 .performScrollTo()
                 .performClick()
         }
-        composeTestRule.onNodeWithContentDescription("START ZONE 2")
+        composeTestRule.onNodeWithContentDescription("Start Zone 2")
             .performScrollTo()
             .performClick()
         composeTestRule.onNodeWithContentDescription("Back").performClick()
@@ -134,7 +134,7 @@ class Zone2WorkoutSetupScreenTest {
         composeTestRule.onNodeWithText("TREADMILL LIMIT").assertIsDisplayed()
         composeTestRule.onNodeWithText("12.0 MPH / 15.0%").assertIsDisplayed()
         composeTestRule.onNodeWithText("LIMIT USED").assertIsDisplayed()
-        composeTestRule.onNodeWithContentDescription("START ZONE 2")
+        composeTestRule.onNodeWithContentDescription("Start Zone 2")
             .performScrollTo()
             .performClick()
 

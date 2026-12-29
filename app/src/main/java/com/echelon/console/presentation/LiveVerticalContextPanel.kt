@@ -7,11 +7,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -28,28 +26,26 @@ internal fun LiveVerticalContextPanel(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(CarbonLow, RoundedCornerShape(4.dp))
-            .border(1.dp, RuleColor, RoundedCornerShape(4.dp))
+            .background(CarbonLow, CardShape)
+            .border(1.dp, RuleColor, CardShape)
             .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         Text(
             text = "VERTICAL TARGET DETAILS",
-            color = Cyan,
+            color = Sky,
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
         )
         Text(
             text = "TARGET ${context.target.liveLabel()}",
             color = PrimaryText,
-            fontFamily = FontFamily.Monospace,
             fontSize = 11.sp,
             modifier = Modifier.heightIn(min = 24.dp),
         )
         Text(
             text = "SUGGESTED MAX TIME ${context.proposedTimeLimit.minutes} MIN · SEPARATE FROM WORKOUT LENGTH",
             color = PrimaryText,
-            fontFamily = FontFamily.Monospace,
             fontSize = 11.sp,
             modifier = Modifier.heightIn(min = 24.dp),
         )
@@ -65,7 +61,7 @@ internal fun LiveVerticalContextPanel(
         )
         Text(
             text = "${context.controlStatus.liveLabel()} · AUTO ADJUSTS WHEN CONNECTED",
-            color = LiveWorkoutAmber,
+            color = Amber,
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
         )

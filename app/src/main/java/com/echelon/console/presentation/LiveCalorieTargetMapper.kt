@@ -13,7 +13,6 @@ import com.echelon.console.domain.CalorieSessionResetSemantics
 import com.echelon.console.domain.CalorieTargetEvaluation
 import com.echelon.console.domain.CalorieTargetEvaluationFailure
 import com.echelon.console.domain.CalorieTargetSelection
-import com.echelon.console.domain.CalorieTargetSource
 import com.echelon.console.domain.CalorieTelemetrySource
 import com.echelon.console.domain.CalorieUnitSemantics
 import com.echelon.console.domain.DurationMinutes

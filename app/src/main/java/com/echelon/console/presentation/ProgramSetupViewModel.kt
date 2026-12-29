@@ -24,7 +24,6 @@ import com.echelon.console.domain.FitnessSettingsSuggestion
 import com.echelon.console.domain.PlanSettings
 import com.echelon.console.domain.ProgramDetail
 import com.echelon.console.domain.ProgramId
-import com.echelon.console.domain.ProgramPreviewMode
 import com.echelon.console.domain.SurpriseWorkoutEffort
 import com.echelon.console.domain.VerticalTarget
 import com.echelon.console.domain.WorkoutPlan

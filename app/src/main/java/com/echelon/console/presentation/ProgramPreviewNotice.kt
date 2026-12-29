@@ -1,24 +1,19 @@
 package com.echelon.console.presentation
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.echelon.console.domain.ProgramPreviewMode
-
-private val PreviewNoticeColor = Color(0xFFFFC857)
 
 @Composable
 internal fun ProgramPreviewNotice(
@@ -32,20 +27,20 @@ internal fun ProgramPreviewNotice(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(CarbonLow, RoundedCornerShape(4.dp))
-            .border(BorderStroke(1.dp, PreviewNoticeColor), RoundedCornerShape(4.dp))
+            .background(AmberWell, ControlShape)
+            .border(1.dp, AmberBorder, ControlShape)
             .semantics { contentDescription = "GUIDED WORKOUT" }
             .padding(12.dp),
     ) {
         Text(
             text = "GUIDED WORKOUT",
-            color = PreviewNoticeColor,
+            color = Amber,
             fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
         )
         Text(
             text = message,
-            color = MutedText,
+            color = SecondaryText,
             fontSize = 14.sp,
             modifier = Modifier.padding(top = 4.dp),
         )

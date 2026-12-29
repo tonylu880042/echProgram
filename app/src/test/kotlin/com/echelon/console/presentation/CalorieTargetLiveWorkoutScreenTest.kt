@@ -82,7 +82,7 @@ class CalorieTargetLiveWorkoutScreenTest {
             "183.25",
             "0.5 SEC AGO",
             "UP TO DATE",
-            "END WORKOUT",
+            "End Workout",
         ).forEach { text -> composeTestRule.onNodeWithText(text).assertIsDisplayed() }
         composeTestRule.onAllNodesWithText("GUIDED WORKOUT").assertCountEquals(2)
     }
@@ -218,12 +218,12 @@ class CalorieTargetLiveWorkoutScreenTest {
         setContent(LiveWorkoutUiState.Completed(summary))
         composeTestRule.onNodeWithText("CALORIE TARGET DETAILS").assertIsDisplayed()
         composeTestRule.onNodeWithText("183.25").assertIsDisplayed()
-        composeTestRule.onNodeWithText("DONE").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Done").assertIsDisplayed()
 
         setContent(LiveWorkoutUiState.Stopped(summary))
         composeTestRule.onNodeWithText("CALORIE TARGET DETAILS").assertIsDisplayed()
         composeTestRule.onNodeWithText("183.25").assertIsDisplayed()
-        composeTestRule.onNodeWithText("DONE").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Done").assertIsDisplayed()
     }
 
     @Test
@@ -271,7 +271,7 @@ class CalorieTargetLiveWorkoutScreenTest {
     fun `active calorie panel keeps end workout visible at supported landscape size`() {
         setContent(LiveWorkoutUiState.Active(workout = workout(context = context())))
 
-        composeTestRule.onNodeWithText("END WORKOUT").assertIsDisplayed()
+        composeTestRule.onNodeWithText("End Workout").assertIsDisplayed()
     }
 
     @Test

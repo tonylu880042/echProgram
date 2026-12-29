@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,24 +18,22 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -54,8 +51,6 @@ import com.echelon.console.domain.SpeedTenths
 import java.util.Locale
 import kotlin.math.max
 
-private val PersonalizationError = Color(0xFFFF6B6B)
-
 @Composable
 fun ProgramPersonalizationScreen(
     state: ProgramSetupUiState.Personalizing,
@@ -64,11 +59,13 @@ fun ProgramPersonalizationScreen(
 ) {
     ConsoleScaffold(
         onBack = onBack,
+        title = "MAKE IT YOURS",
+        subtitle = state.detail.title,
     ) {
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 24.dp, vertical = 14.dp),
+                .padding(horizontal = 20.dp, vertical = 14.dp),
         ) {
             val viewportHeight = maxHeight
             val isWideLandscape = maxWidth >= 920.dp && viewportHeight >= 560.dp
@@ -120,8 +117,11 @@ fun ProgramPersonalizationScreen(
                                     fillHeight = true,
                                     modifier = Modifier.weight(1f),
                                 )
-                                PersonalizationStartButton(
+                                ConsoleButton(
+                                    label = "Start Workout",
                                     onClick = { onAction(ProgramSetupAction.StartCustomized) },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    style = ConsoleButtonStyle.PRIMARY,
                                 )
                             }
                         }
@@ -151,7 +151,12 @@ fun ProgramPersonalizationScreen(
                         settings = state.settings,
                         fitnessSuggestion = state.fitnessSuggestion,
                     )
-                    PersonalizationStartButton(onClick = { onAction(ProgramSetupAction.StartCustomized) })
+                    ConsoleButton(
+                        label = "Start Workout",
+                        onClick = { onAction(ProgramSetupAction.StartCustomized) },
+                        modifier = Modifier.fillMaxWidth(),
+                        style = ConsoleButtonStyle.PRIMARY,
+                    )
                 }
             }
         }
@@ -197,23 +202,11 @@ private fun HeadingCopy(
     fitnessSuggestion: FitnessSettingsSuggestion?,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = "MAKE IT YOURS",
-                color = PrimaryText,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold,
-            )
-            Text(text = detail.title, color = Cyan, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-            Text(text = detail.promise, color = MutedText, fontSize = 15.sp)
-        }
+        Text(text = detail.promise, color = PrimaryText, fontSize = 16.sp)
         if (fitnessSuggestion != null) {
             Text(
                 text = "PREFILLED FROM ${fitnessSuggestion.summaryLabel} — ${fitnessSuggestion.guidanceMessage}",
-                color = Cyan,
+                color = Sky,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium,
             )
@@ -246,8 +239,8 @@ private fun AdaptToYouControl(
     Column(
         modifier = Modifier
             .heightIn(min = 64.dp)
-            .background(CarbonLow, RoundedCornerShape(4.dp))
-            .border(width = 1.dp, color = RuleColor, shape = RoundedCornerShape(4.dp))
+            .background(CarbonLow, CardShape)
+            .border(width = 1.dp, color = RuleColor, shape = CardShape)
             .consoleClickable { onAction(ProgramSetupAction.SetAdaptToYou(!settings.adaptToYou)) }
             .semantics {
                 role = Role.Switch
@@ -273,18 +266,24 @@ private fun AdaptToYouControl(
                     onAction(ProgramSetupAction.SetAdaptToYou(checked))
                 },
                 modifier = Modifier.clearAndSetSemantics { },
+                colors = SwitchDefaults.colors(
+                    checkedThumbColor = PrimaryText,
+                    checkedTrackColor = Blue,
+                    uncheckedThumbColor = MutedText,
+                    uncheckedTrackColor = LiveSecondaryFill,
+                    uncheckedBorderColor = MutedText,
+                ),
             )
             Text(
                 text = if (settings.adaptToYou) "ON" else "OFF",
-                color = if (settings.adaptToYou) Cyan else MutedText,
-                fontFamily = FontFamily.Monospace,
+                color = if (settings.adaptToYou) Sky else MutedText,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
             )
         }
         Text(
             text = statusText,
-            color = if (settings.adaptToYou && fitnessSuggestion != null) Cyan else MutedText,
+            color = if (settings.adaptToYou && fitnessSuggestion != null) Sky else MutedText,
             fontSize = 12.sp,
         )
     }
@@ -388,7 +387,7 @@ private fun DurationOptionsCard(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             detail.supportedDurations.forEach { duration ->
-                OptionButton(
+                ConsoleChoiceButton(
                     label = "${duration.value} MIN",
                     selected = settings.duration == duration,
                     description = "Select duration ${duration.value} minutes",
@@ -420,8 +419,7 @@ private fun StepperCard(
             StepperButton(description = decrementDescription, symbol = "−", onClick = onDecrement)
             Text(
                 text = value,
-                color = Cyan,
-                fontFamily = FontFamily.Monospace,
+                color = Sky,
                 fontSize = 26.sp,
                 fontWeight = FontWeight.SemiBold,
             )
@@ -438,7 +436,7 @@ private fun IntensityCard(
     SettingCard(label = "TARGET INTENSITY") {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             PlanIntensity.entries.forEach { intensity ->
-                OptionButton(
+                ConsoleChoiceButton(
                     label = intensity.label(),
                     selected = settings.intensity == intensity,
                     description = "Select intensity ${intensity.label()}",
@@ -463,7 +461,7 @@ private fun FocusCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 PlanFocus.entries.forEach { focus ->
-                    OptionButton(
+                    ConsoleChoiceButton(
                         label = focus.label(),
                         selected = settings.focus == focus,
                         description = "Select focus ${focus.label()}",
@@ -475,7 +473,7 @@ private fun FocusCard(
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 PlanFocus.entries.forEach { focus ->
-                    OptionButton(
+                    ConsoleChoiceButton(
                         label = focus.label(),
                         selected = settings.focus == focus,
                         description = "Select focus ${focus.label()}",
@@ -497,7 +495,7 @@ private fun SettingCard(
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(4.dp),
+        shape = CardShape,
         border = BorderStroke(1.dp, RuleColor),
         colors = CardDefaults.cardColors(containerColor = CarbonLow),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
@@ -508,10 +506,10 @@ private fun SettingCard(
                 .padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(text = label, color = MutedText, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            ConsoleLabel(label)
             content()
             error?.let {
-                Text(text = it.asMessage(), color = PersonalizationError, fontSize = 14.sp)
+                Text(text = it.asMessage(), color = Red, fontSize = 14.sp)
             }
         }
     }
@@ -526,8 +524,8 @@ private fun StepperButton(
     Box(
         modifier = Modifier
             .size(48.dp)
-            .background(CarbonHigh, RoundedCornerShape(4.dp))
-            .border(width = 1.dp, color = RuleColor, shape = RoundedCornerShape(4.dp))
+            .background(CarbonHigh, ControlShape)
+            .border(width = 1.dp, color = ControlRule, shape = ControlShape)
             .consoleClickable(onClick = onClick)
             .semantics {
                 role = Role.Button
@@ -536,35 +534,6 @@ private fun StepperButton(
         contentAlignment = Alignment.Center,
     ) {
         Text(text = symbol, color = PrimaryText, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-    }
-}
-
-@Composable
-private fun OptionButton(
-    label: String,
-    selected: Boolean,
-    description: String,
-    modifier: Modifier,
-    onClick: () -> Unit,
-) {
-    Box(
-        modifier = modifier
-            .heightIn(min = 48.dp)
-            .background(if (selected) Cyan else CarbonHigh, RoundedCornerShape(4.dp))
-            .border(width = 1.dp, color = if (selected) Cyan else RuleColor, shape = RoundedCornerShape(4.dp))
-            .consoleClickable(onClick = onClick)
-            .semantics {
-                role = Role.Button
-                contentDescription = description
-            },
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = label,
-            color = if (selected) ConsoleCanvas else PrimaryText,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Bold,
-        )
     }
 }
 
@@ -589,7 +558,7 @@ private fun PersonalizationPreview(
 
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(4.dp),
+        shape = CardShape,
         border = BorderStroke(1.dp, RuleColor),
         colors = CardDefaults.cardColors(containerColor = CarbonLow),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
@@ -598,7 +567,6 @@ private fun PersonalizationPreview(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(ConsoleCanvas)
                     .padding(horizontal = 14.dp, vertical = 10.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
@@ -612,8 +580,7 @@ private fun PersonalizationPreview(
                 Text(
                     text = "${SpeedTenths(speedMin).asDecimal()}–${SpeedTenths(speedMax).asDecimal()} MPH · " +
                         "${InclineTenths(inclineMin).asDecimal()}–${InclineTenths(inclineMax).asDecimal()}%",
-                    color = Cyan,
-                    fontFamily = FontFamily.Monospace,
+                    color = Sky,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
                 )
@@ -684,7 +651,7 @@ private fun ProjectedTrajectoryCanvas(
         val projectedPoints = toOffsets(projected)
         projectedPoints.zipWithNext().forEach { (start, end) ->
             drawLine(
-                color = Cyan,
+                color = Blue,
                 start = start,
                 end = end,
                 strokeWidth = 3.dp.toPx(),
@@ -699,11 +666,10 @@ private fun SelectedConfiguration(settings: PlanSettings) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(ConsoleCanvas)
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        Text(text = "SELECTED CONFIGURATION", color = MutedText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        ConsoleLabel("SELECTED CONFIGURATION")
         ConfigurationRow("DURATION", "${settings.duration.value} MIN")
         ConfigurationRow("INTENSITY", settings.intensity.label())
         ConfigurationRow("MAX SPEED", "${settings.maxSpeed.asDecimal()} MPH")
@@ -720,25 +686,7 @@ private fun ConfigurationRow(label: String, value: String) {
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Text(text = label, color = MutedText, fontSize = 14.sp)
-        Text(text = value, color = PrimaryText, fontFamily = FontFamily.Monospace, fontSize = 15.sp)
-    }
-}
-
-@Composable
-private fun PersonalizationStartButton(onClick: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .background(Cyan, RoundedCornerShape(4.dp))
-            .consoleClickable(onClick = onClick)
-            .semantics {
-                role = Role.Button
-                contentDescription = "START WORKOUT"
-            },
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(text = "START WORKOUT", color = ConsoleCanvas, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Text(text = value, color = PrimaryText, fontSize = 15.sp)
     }
 }
 

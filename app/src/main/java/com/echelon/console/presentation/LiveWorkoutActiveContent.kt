@@ -10,12 +10,10 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -113,7 +111,7 @@ private fun LiveWorkoutTitleBlock(
                 workout.isVoiceOn?.let { voiceOn -> LiveVoiceToggle(voiceOn, onAction) }
                 Text(
                     text = if (workout.isPaused) "PAUSED" else "LIVE WORKOUT",
-                    color = if (workout.isPaused) LiveWorkoutAmber else Cyan,
+                    color = if (workout.isPaused) Amber else Sky,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
                 )
@@ -143,14 +141,14 @@ private fun LiveWorkoutPreviewNotice(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(CarbonLow, RoundedCornerShape(4.dp))
-            .border(1.dp, LiveWorkoutAmber, RoundedCornerShape(4.dp))
+            .background(AmberWell, ControlShape)
+            .border(1.dp, AmberBorder, ControlShape)
             .padding(horizontal = 10.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = "GUIDED WORKOUT",
-            color = LiveWorkoutAmber,
+            color = Amber,
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
         )
@@ -168,7 +166,6 @@ private fun LiveWorkoutPreviewNotice(
             text = equipmentConnectionTitle(equipmentState.connection),
             color = MutedText,
             fontSize = 10.sp,
-            fontFamily = FontFamily.Monospace,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(start = 6.dp),
@@ -239,13 +236,13 @@ private fun LiveWorkoutSessionPanel(
                 valueSize = 20.sp,
             )
             if (workout.deviceControlEnabled && !workout.isPaused) {
-                LiveWorkoutActionButton(
+                ConsoleButton(
                     label = "−",
                     onClick = { onAction(LiveWorkoutAction.AdjustSpeed(-SPEED_STEP_TENTHS)) },
                     modifier = Modifier.weight(0.35f),
                     sound = ConsoleSoundKind.STEP_DOWN,
                 )
-                LiveWorkoutActionButton(
+                ConsoleButton(
                     label = "+",
                     onClick = { onAction(LiveWorkoutAction.AdjustSpeed(SPEED_STEP_TENTHS)) },
                     modifier = Modifier.weight(0.35f),
@@ -259,13 +256,13 @@ private fun LiveWorkoutSessionPanel(
                 valueSize = 20.sp,
             )
             if (workout.deviceControlEnabled && !workout.isPaused) {
-                LiveWorkoutActionButton(
+                ConsoleButton(
                     label = "−",
                     onClick = { onAction(LiveWorkoutAction.AdjustIncline(-INCLINE_STEP_TENTHS)) },
                     modifier = Modifier.weight(0.35f),
                     sound = ConsoleSoundKind.STEP_DOWN,
                 )
-                LiveWorkoutActionButton(
+                ConsoleButton(
                     label = "+",
                     onClick = { onAction(LiveWorkoutAction.AdjustIncline(INCLINE_STEP_TENTHS)) },
                     modifier = Modifier.weight(0.35f),

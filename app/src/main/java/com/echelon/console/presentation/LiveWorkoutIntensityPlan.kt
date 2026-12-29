@@ -24,7 +24,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
@@ -49,7 +48,6 @@ internal fun LiveIntensityPlan(workout: LiveWorkoutReadModel, countdown: Boolean
             Text(
                 text = planTitle(workout, countdown, rated),
                 fontSize = 14.sp,
-                fontFamily = FontFamily.Monospace,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
@@ -58,7 +56,6 @@ internal fun LiveIntensityPlan(workout: LiveWorkoutReadModel, countdown: Boolean
                 text = "${(workout.elapsedSeconds + workout.remainingSeconds) / 60} MIN TOTAL",
                 color = MutedText,
                 fontSize = 13.sp,
-                fontFamily = FontFamily.Monospace,
             )
         }
         Row(modifier = Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -89,7 +86,6 @@ private fun EffortAxis(modifier: Modifier) {
                     text = level.label,
                     color = LiveDisabledText,
                     fontSize = 11.sp,
-                    fontFamily = FontFamily.Monospace,
                     maxLines = 1,
                     softWrap = false,
                     modifier = Modifier.offset(y = top - 6.dp),
@@ -112,7 +108,7 @@ private fun PlanColumn(
     val current = workout.currentSegment.index
     val isCurrent = index == current
     val isNext = index == workout.nextSegment?.index
-    val wash = if (isCurrent && !workout.isPaused) LiveCyanWash else Color.Transparent
+    val wash = if (isCurrent && !workout.isPaused) LiveNowWash else Color.Transparent
     Column(modifier = modifier.background(wash, RoundedCornerShape(4.dp))) {
         BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
             val fraction = if (rated) (segment.effort?.level ?: 1) / EffortLevel.entries.size.toFloat() else 0.6f
@@ -124,7 +120,6 @@ private fun PlanColumn(
                         color = ConsoleCanvas,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
-                        fontFamily = FontFamily.Monospace,
                         maxLines = 1,
                         softWrap = false,
                         modifier = Modifier
@@ -161,8 +156,8 @@ private fun PlanColumn(
             verticalArrangement = Arrangement.Bottom,
         ) {
             val nameColor = when {
-                isCurrent -> Cyan
-                isNext && countdown -> LiveWorkoutAmber
+                isCurrent -> Sky
+                isNext && countdown -> Amber
                 else -> MutedText
             }
             Text(segment.name, color = nameColor, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -170,7 +165,6 @@ private fun PlanColumn(
                 text = "${formatSpeed(segment.targetSpeed)} · ${compactIncline(segment.targetIncline.value)}",
                 color = LiveDisabledText,
                 fontSize = 11.sp,
-                fontFamily = FontFamily.Monospace,
                 maxLines = 1,
                 softWrap = false,
             )
@@ -185,8 +179,8 @@ private fun planTag(
     countdown: Boolean,
 ): Pair<String, Color>? = when {
     isCurrent && workout.isPaused -> "PAUSED" to MutedText
-    isCurrent -> "NOW" to Cyan
-    isNext && countdown -> "NEXT ${formatCountdown(workout.secondsUntilNextSegment ?: 0)}" to LiveWorkoutAmber
+    isCurrent -> "NOW" to Sky
+    isNext && countdown -> "NEXT ${formatCountdown(workout.secondsUntilNextSegment ?: 0)}" to Amber
     isNext && !workout.isPaused -> "NEXT" to PrimaryText
     else -> null
 }
@@ -202,8 +196,8 @@ private fun barFill(workout: LiveWorkoutReadModel, index: Int, isNext: Boolean, 
     } else {
         when {
             index < current -> LiveDoneFill
-            index == current -> Cyan
-            isNext && countdown -> LiveWorkoutAmber
+            index == current -> Blue
+            isNext && countdown -> Amber
             isNext -> LiveNextFill
             else -> LiveSecondaryFill
         }
@@ -217,15 +211,15 @@ private fun planTitle(workout: LiveWorkoutReadModel, countdown: Boolean, rated: 
         workout.isPaused -> withStyle(SpanStyle(color = MutedText)) { append(" · ON HOLD") }
         !rated || effort == null -> Unit
         countdown -> {
-            withStyle(SpanStyle(color = Cyan, fontWeight = FontWeight.Bold)) { append(" · ${effortText(effort)}") }
+            withStyle(SpanStyle(color = Sky, fontWeight = FontWeight.Bold)) { append(" · ${effortText(effort)}") }
             workout.nextSegment?.effort?.let { next ->
-                withStyle(SpanStyle(color = LiveWorkoutAmber, fontWeight = FontWeight.Bold)) {
+                withStyle(SpanStyle(color = Amber, fontWeight = FontWeight.Bold)) {
                     append(" → NEXT ${next.level}/5 ${next.label}")
                 }
             }
         }
         else -> {
-            withStyle(SpanStyle(color = Cyan, fontWeight = FontWeight.Bold)) { append(" · ${effortText(effort)}") }
+            withStyle(SpanStyle(color = Sky, fontWeight = FontWeight.Bold)) { append(" · ${effortText(effort)}") }
             withStyle(SpanStyle(color = MutedText)) { append(" — ${effort.talkTest}") }
         }
     }
@@ -251,4 +245,4 @@ internal const val INTENSITY_PLAN_BAR_TAG = "IntensityPlanBar"
 
 private val PLAN_LABEL_HEIGHT = 36.dp
 private val PLAN_TAG_SPACE = 22.dp
-internal val LiveCyanWash = Color(0x2428A8FF)
+internal val LiveNowWash = Color(0xFF1A2D40)

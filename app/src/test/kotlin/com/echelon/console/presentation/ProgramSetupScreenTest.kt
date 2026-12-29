@@ -73,8 +73,8 @@ class ProgramSetupScreenTest {
         setContent(ProgramSetupUiState.Ready(detail()), actions::add)
 
         composeTestRule.onNodeWithText("FAT BURN").assertIsDisplayed()
-        composeTestRule.onNodeWithText("MAKE IT YOURS").performScrollTo().performClick()
-        composeTestRule.onNodeWithText("START WORKOUT").performScrollTo().performClick()
+        composeTestRule.onNodeWithText("Make It Yours").performScrollTo().performClick()
+        composeTestRule.onNodeWithText("Start Workout").performScrollTo().performClick()
         composeTestRule.onNodeWithContentDescription("Back").performClick()
 
         assertEquals(
@@ -91,7 +91,7 @@ class ProgramSetupScreenTest {
             actions::add,
         )
         composeTestRule.onNodeWithText("MAKE IT YOURS").assertIsDisplayed()
-        composeTestRule.onNodeWithContentDescription("START WORKOUT").performScrollTo().performClick()
+        composeTestRule.onNodeWithContentDescription("Start Workout").performScrollTo().performClick()
         assertEquals(ProgramSetupAction.StartCustomized, actions.last())
     }
 
@@ -151,7 +151,7 @@ class ProgramSetupScreenTest {
         )
 
         composeTestRule.onNodeWithText("PROGRAM LIBRARY").assertIsDisplayed()
-        composeTestRule.onNodeWithContentDescription("BACK TO LIBRARY").performClick()
+        composeTestRule.onNodeWithContentDescription("Back to Library").performClick()
 
         assertEquals(1, showLibraryCount)
     }
@@ -179,9 +179,9 @@ class ProgramSetupScreenTest {
         composeTestRule.onNodeWithText("CONFIGURE SURPRISE ME").assertIsDisplayed()
         composeTestRule.onNodeWithText("DOES NOT USE YOUR WORKOUT HISTORY").assertIsDisplayed()
         composeTestRule.onNodeWithText("LIMIT USED").performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithContentDescription("Select duration 45 minutes").performClick()
+        composeTestRule.onNodeWithContentDescription("Select duration 45 minutes").performScrollTo().performClick()
         composeTestRule.onNodeWithContentDescription("Select effort HARD").performClick()
-        composeTestRule.onNodeWithContentDescription("GENERATE PREVIEW").performScrollTo().performClick()
+        composeTestRule.onNodeWithContentDescription("Generate Preview").performScrollTo().performClick()
 
         assertEquals(
             listOf(
@@ -209,12 +209,12 @@ class ProgramSetupScreenTest {
         composeTestRule.onNodeWithText("WARM UP").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithText("GRADUAL SPEED AND INCLINE CHANGES").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithText("TIMES REGENERATED").performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithContentDescription("REGENERATE").performScrollTo().performClick()
-        composeTestRule.onNodeWithContentDescription("ACCEPT PLAN").performScrollTo().performClick()
+        composeTestRule.onNodeWithContentDescription("Regenerate").performScrollTo().performClick()
+        composeTestRule.onNodeWithContentDescription("Accept Plan").performScrollTo().performClick()
 
         assertEquals(ProgramSetupAction.AcceptSurprisePlan, actions.last())
         assertTrue(
-            composeTestRule.onNodeWithContentDescription("ACCEPT PLAN")
+            composeTestRule.onNodeWithContentDescription("Accept Plan")
                 .fetchSemanticsNode()
                 .boundsInRoot
                 .height >= 48f,

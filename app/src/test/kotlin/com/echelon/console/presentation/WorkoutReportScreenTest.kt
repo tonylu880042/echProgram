@@ -54,7 +54,7 @@ class WorkoutReportScreenTest {
         composeTestRule.onAllNodesWithText("COMPLETED").assertCountEquals(2)
         composeTestRule.onNodeWithText("SKIPPED").assertIsDisplayed()
 
-        composeTestRule.onNodeWithText("DONE").assertIsDisplayed().performClick()
+        composeTestRule.onNodeWithText("Done").assertIsDisplayed().performClick()
         assertEquals(1, doneCount)
     }
 
@@ -105,7 +105,7 @@ class WorkoutReportScreenTest {
         composeTestRule.onNodeWithText("JUST RIGHT").assertIsDisplayed().performClick()
         assertEquals(PostWorkoutFeeling.JUST_RIGHT, pickedFeeling)
 
-        composeTestRule.onNodeWithText("TRY SWEAT 30").assertIsDisplayed().performClick()
+        composeTestRule.onNodeWithText("Try SWEAT 30").assertIsDisplayed().performClick()
         assertEquals(ProgramId("SWEAT_30"), nextProgramOpened)
     }
 

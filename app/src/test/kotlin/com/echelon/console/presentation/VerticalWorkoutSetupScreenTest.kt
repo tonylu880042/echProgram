@@ -65,7 +65,7 @@ class VerticalWorkoutSetupScreenTest {
         composeTestRule.onNodeWithContentDescription("Select vertical target 5,280 feet")
             .performScrollTo()
             .performClick()
-        composeTestRule.onNodeWithContentDescription("GENERATE VERTICAL PREVIEW")
+        composeTestRule.onNodeWithContentDescription("Generate Vertical Preview")
             .performScrollTo()
             .performClick()
 
@@ -77,7 +77,7 @@ class VerticalWorkoutSetupScreenTest {
             actions,
         )
         assertTrue(
-            composeTestRule.onNodeWithContentDescription("GENERATE VERTICAL PREVIEW")
+            composeTestRule.onNodeWithContentDescription("Generate Vertical Preview")
                 .fetchSemanticsNode()
                 .boundsInRoot
                 .height >= 48f,
@@ -108,15 +108,15 @@ class VerticalWorkoutSetupScreenTest {
             assertTrue(composeTestRule.onAllNodesWithText(name).fetchSemanticsNodes().isNotEmpty())
         }
         assertTrue(composeTestRule.onAllNodesWithText("TARGET IS A GOAL, NOT A MEASUREMENT").fetchSemanticsNodes().isNotEmpty())
-        composeTestRule.onNodeWithContentDescription("BACK TO VERTICAL SETTINGS").performScrollTo().performClick()
-        composeTestRule.onNodeWithContentDescription("ACCEPT VERTICAL PLAN").performScrollTo().performClick()
+        composeTestRule.onNodeWithContentDescription("Back to Vertical Settings").performScrollTo().performClick()
+        composeTestRule.onNodeWithContentDescription("Accept Vertical Plan").performScrollTo().performClick()
 
         assertEquals(
             listOf(ProgramSetupAction.Back, ProgramSetupAction.AcceptVerticalPlan),
             actions,
         )
         assertTrue(
-            composeTestRule.onNodeWithContentDescription("ACCEPT VERTICAL PLAN")
+            composeTestRule.onNodeWithContentDescription("Accept Vertical Plan")
                 .fetchSemanticsNode()
                 .boundsInRoot
                 .height >= 48f,

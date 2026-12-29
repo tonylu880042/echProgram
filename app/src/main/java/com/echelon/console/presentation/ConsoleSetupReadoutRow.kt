@@ -8,7 +8,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -22,6 +21,6 @@ internal fun ConsoleSetupReadoutRow(label: String, value: String) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(text = label, color = MutedText, fontSize = 12.sp)
-        Text(text = value, color = PrimaryText, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
+        Text(text = value, color = PrimaryText, fontSize = 12.sp)
     }
 }

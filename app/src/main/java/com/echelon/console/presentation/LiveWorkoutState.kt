@@ -2,7 +2,6 @@ package com.echelon.console.presentation
 
 import com.echelon.console.domain.EffortLevel
 import com.echelon.console.domain.WorkoutTimelineSegment
-import com.echelon.console.domain.EquipmentConnection
 import com.echelon.console.domain.EquipmentType
 import com.echelon.console.domain.HeartRateTargetRange
 import com.echelon.console.domain.InclineTenths

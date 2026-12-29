@@ -39,7 +39,7 @@ internal fun ProgramProfileBars(
                     .weight(segment.duration.value.toFloat().coerceAtLeast(1f))
                     .fillMaxHeight(level.toFloat() / EffortLevel.entries.size)
                     .background(
-                        color = if (level >= HARD_EFFORT_LEVEL) Cyan else Cyan.copy(alpha = 0.62f),
+                        color = if (level >= HARD_EFFORT_LEVEL) Blue else ActionFill,
                         shape = BarShape,
                     ),
             )

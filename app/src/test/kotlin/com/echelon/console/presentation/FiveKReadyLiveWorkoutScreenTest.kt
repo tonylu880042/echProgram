@@ -68,8 +68,8 @@ class FiveKReadyLiveWorkoutScreenTest {
         composeTestRule.onNodeWithText("GUIDED WORKOUT").assertIsDisplayed()
         composeTestRule.onNodeWithText("TARGET SPEED").assertIsDisplayed()
         composeTestRule.onNodeWithText("TARGET INCLINE").assertIsDisplayed()
-        composeTestRule.onNodeWithText("PAUSE").performClick()
-        composeTestRule.onNodeWithText("END WORKOUT").performClick()
+        composeTestRule.onNodeWithText("Pause").performClick()
+        composeTestRule.onNodeWithText("End Workout").performClick()
 
         assertEquals(
             listOf(LiveWorkoutAction.PauseResume, LiveWorkoutAction.End),

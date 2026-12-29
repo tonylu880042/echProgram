@@ -3,7 +3,6 @@ package com.echelon.console.presentation
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
@@ -21,13 +19,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -37,9 +32,6 @@ import com.echelon.console.domain.InclineTenths
 import com.echelon.console.domain.SpeedTenths
 import java.util.Locale
 
-private val FiveKWarning = Color(0xFFFFC857)
-private val FiveKError = Color(0xFFFF6B6B)
-
 @Composable
 internal fun FiveKReadyConfiguringScreen(
     state: ProgramSetupUiState.FiveKReadyConfiguring,
@@ -48,18 +40,17 @@ internal fun FiveKReadyConfiguringScreen(
 ) {
     ConsoleScaffold(
         onBack = onBack,
+        title = "CONFIGURE 5K READY",
+        subtitle = state.detail.title,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(24.dp),
+                .padding(horizontal = 20.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            FiveKHeading(
-                title = "CONFIGURE 5K READY",
-                promise = state.detail.promise,
-            )
+            Text(text = state.detail.promise, color = PrimaryText, fontSize = 16.sp)
             FiveKDisclosure()
             FiveKBaselineInput(
                 text = state.baselinePaceText,
@@ -73,12 +64,13 @@ internal fun FiveKReadyConfiguringScreen(
                 machineMaxIncline = state.machineMaxIncline,
             )
             state.errorMessage?.let { message ->
-                Text(text = message, color = FiveKError, fontSize = 14.sp)
+                Text(text = message, color = Red, fontSize = 14.sp)
             }
-            ConsoleSetupActionButton(
-                label = "GENERATE 5K PREVIEW",
+            ConsoleButton(
+                label = "Generate 5K Preview",
                 onClick = { onAction(ProgramSetupAction.GenerateFiveKReadyPreview) },
-                variant = ConsoleSetupActionButtonVariant.PRIMARY,
+                modifier = Modifier.fillMaxWidth(),
+                style = ConsoleButtonStyle.PRIMARY,
             )
         }
     }
@@ -92,22 +84,20 @@ internal fun FiveKReadyDraftPreviewScreen(
 ) {
     ConsoleScaffold(
         onBack = onBack,
+        title = "5K READY PREVIEW",
+        subtitle = state.detail.title,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(24.dp),
+                .padding(horizontal = 20.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            FiveKHeading(
-                title = "5K READY PREVIEW",
-                promise = state.detail.title,
-            )
             FiveKPreviewBanner()
             Text(
                 text = "SINGLE WORKOUT · DOES NOT GUARANTEE 5K COMPLETION",
-                color = FiveKWarning,
+                color = Amber,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
             )
@@ -115,9 +105,9 @@ internal fun FiveKReadyDraftPreviewScreen(
             if (state.draft.metadata.wasClamped) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(4.dp),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, FiveKWarning),
-                    colors = CardDefaults.cardColors(containerColor = CarbonLow),
+                    shape = CardShape,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, AmberBorder),
+                    colors = CardDefaults.cardColors(containerColor = AmberWell),
                     elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                 ) {
                     Column(
@@ -126,7 +116,7 @@ internal fun FiveKReadyDraftPreviewScreen(
                     ) {
                         Text(
                             text = "TARGETS ADJUSTED TO YOUR LIMITS",
-                            color = FiveKWarning,
+                            color = Amber,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                         )
@@ -144,28 +134,21 @@ internal fun FiveKReadyDraftPreviewScreen(
             }
             FiveKProfileCard(state.draft)
             state.errorMessage?.let { message ->
-                Text(text = message, color = FiveKError, fontSize = 14.sp)
+                Text(text = message, color = Red, fontSize = 14.sp)
             }
-            ConsoleSetupActionButton(
-                label = "BACK TO SETTINGS",
+            ConsoleButton(
+                label = "Back to Settings",
                 onClick = onBack,
-                variant = ConsoleSetupActionButtonVariant.SECONDARY,
+                modifier = Modifier.fillMaxWidth(),
+                style = ConsoleButtonStyle.SECONDARY,
             )
-            ConsoleSetupActionButton(
-                label = "ACCEPT 5K PLAN",
+            ConsoleButton(
+                label = "Accept 5K Plan",
                 onClick = { onAction(ProgramSetupAction.AcceptFiveKReadyPlan) },
-                variant = ConsoleSetupActionButtonVariant.PRIMARY,
+                modifier = Modifier.fillMaxWidth(),
+                style = ConsoleButtonStyle.PRIMARY,
             )
         }
-    }
-}
-
-@Composable
-private fun FiveKHeading(title: String, promise: String) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(text = title, color = PrimaryText, fontSize = 26.sp, fontWeight = FontWeight.Bold)
-        Text(text = "5K READY", color = Cyan, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-        Text(text = promise, color = MutedText, fontSize = 14.sp)
     }
 }
 
@@ -173,15 +156,15 @@ private fun FiveKHeading(title: String, promise: String) {
 private fun FiveKDisclosure() {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(4.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, FiveKWarning),
-        colors = CardDefaults.cardColors(containerColor = CarbonLow),
+        shape = CardShape,
+        border = androidx.compose.foundation.BorderStroke(1.dp, AmberBorder),
+        colors = CardDefaults.cardColors(containerColor = AmberWell),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 text = "SINGLE WORKOUT",
-                color = FiveKWarning,
+                color = Amber,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
             )
@@ -199,7 +182,7 @@ private fun FiveKBaselineInput(
     ConsoleSetupCard(label = "YOUR PACE") {
         Text(
             text = "SET YOUR RUN PACE",
-            color = FiveKWarning,
+            color = Amber,
             fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
         )
@@ -214,15 +197,14 @@ private fun FiveKBaselineInput(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
-                .background(CarbonHigh, RoundedCornerShape(4.dp))
-                .border(1.dp, RuleColor, RoundedCornerShape(4.dp))
+                .background(CarbonHigh, ControlShape)
+                .border(1.dp, ControlRule, ControlShape)
                 .padding(horizontal = 12.dp, vertical = 12.dp)
                 .semantics {
                     contentDescription = "RUN PACE (MPH)"
                 },
             textStyle = TextStyle(
                 color = PrimaryText,
-                fontFamily = FontFamily.Monospace,
                 fontSize = 16.sp,
             ),
             singleLine = true,
@@ -247,7 +229,7 @@ private fun FiveKDurationCard(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             FiveKReadyDurationOptions.forEach { duration ->
-                FiveKChoiceButton(
+                ConsoleChoiceButton(
                     label = "${duration.value} MIN",
                     selected = duration == state.duration,
                     description = "Select 5K duration ${duration.value} minutes",
@@ -288,7 +270,6 @@ private fun FiveKPreviewMetadataCard(draft: FiveKReadySessionDraft) {
         Text(
             text = "YOUR RUN PACE: ${draft.metadata.baselinePace.speed.fiveKSpeed()} MPH",
             color = PrimaryText,
-            fontFamily = FontFamily.Monospace,
             fontSize = 12.sp,
         )
         ConsoleSetupReadoutRow("DURATION", "${draft.metadata.durationMinutes} MIN")
@@ -300,7 +281,7 @@ private fun FiveKPreviewMetadataCard(draft: FiveKReadySessionDraft) {
         ConsoleSetupReadoutRow("WALK MINUTES", "${draft.runWalkSummary.walkMinutes} MIN")
         Text(
             text = "AUTO ADJUSTS WHEN CONNECTED",
-            color = FiveKWarning,
+            color = Amber,
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
         )
@@ -315,7 +296,7 @@ private fun FiveKProfileCard(draft: FiveKReadySessionDraft) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 48.dp)
-                    .border(1.dp, RuleColor, RoundedCornerShape(4.dp))
+                    .border(1.dp, RuleColor, ControlShape)
                     .padding(horizontal = 10.dp, vertical = 7.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -323,7 +304,7 @@ private fun FiveKProfileCard(draft: FiveKReadySessionDraft) {
                 Column(modifier = Modifier.weight(1.4f)) {
                     Text(
                         text = segment.role.displayName(),
-                        color = Cyan,
+                        color = Sky,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                     )
@@ -334,8 +315,7 @@ private fun FiveKProfileCard(draft: FiveKReadySessionDraft) {
                         if (ordinal != null && total != null) {
                             Text(
                                 text = "RUN $ordinal OF $total",
-                                color = FiveKWarning,
-                                fontFamily = FontFamily.Monospace,
+                                color = Amber,
                                 fontSize = 11.sp,
                             )
                         }
@@ -345,14 +325,12 @@ private fun FiveKProfileCard(draft: FiveKReadySessionDraft) {
                     text = "${segment.summary.duration.value} MIN",
                     modifier = Modifier.weight(0.7f),
                     color = MutedText,
-                    fontFamily = FontFamily.Monospace,
                     fontSize = 11.sp,
                 )
                 Text(
                     text = "${segment.summary.speed.fiveKSpeed()} MPH / ${segment.summary.incline.fiveKIncline()}%",
                     modifier = Modifier.weight(1.2f),
                     color = PrimaryText,
-                    fontFamily = FontFamily.Monospace,
                     fontSize = 11.sp,
                 )
             }
@@ -361,47 +339,18 @@ private fun FiveKProfileCard(draft: FiveKReadySessionDraft) {
 }
 
 @Composable
-private fun FiveKChoiceButton(
-    label: String,
-    selected: Boolean,
-    description: String,
-    modifier: Modifier,
-    onClick: () -> Unit,
-) {
-    Box(
-        modifier = modifier
-            .heightIn(min = 48.dp)
-            .background(if (selected) CarbonHigh else Color.Transparent, RoundedCornerShape(4.dp))
-            .border(1.dp, if (selected) Cyan else RuleColor, RoundedCornerShape(4.dp))
-            .consoleClickable(onClick = onClick)
-            .semantics {
-                role = Role.Button
-                contentDescription = description
-            },
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = label,
-            color = if (selected) Cyan else PrimaryText,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Bold,
-        )
-    }
-}
-
-@Composable
 private fun FiveKPreviewBanner() {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(CarbonLow, RoundedCornerShape(4.dp))
-            .border(1.dp, FiveKWarning, RoundedCornerShape(4.dp))
+            .background(AmberWell, ControlShape)
+            .border(1.dp, AmberBorder, ControlShape)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text = "GUIDED WORKOUT", color = FiveKWarning, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Text(text = "GUIDED WORKOUT", color = Amber, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         Spacer(modifier = Modifier.weight(1f))
-        Text(text = "AUTO ADJUSTS WHEN CONNECTED", color = MutedText, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
+        Text(text = "AUTO ADJUSTS WHEN CONNECTED", color = MutedText, fontSize = 11.sp)
     }
 }
 

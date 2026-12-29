@@ -3,7 +3,6 @@ package com.echelon.console.presentation
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,38 +11,27 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.echelon.console.domain.DurationMinutes
 import com.echelon.console.domain.EquipmentConnection
 import com.echelon.console.domain.EquipmentReadState
 import com.echelon.console.domain.EquipmentType
 import com.echelon.console.domain.InclineTenths
 import com.echelon.console.domain.SpeedTenths
 import java.util.Locale
-
-private val Zone2Warning = Color(0xFFFFC857)
-private val Zone2Error = Color(0xFFFF6B6B)
 
 @Composable
 internal fun Zone2WorkoutSetupScreen(
@@ -55,16 +43,18 @@ internal fun Zone2WorkoutSetupScreen(
 ) {
     ConsoleScaffold(
         onBack = onBack,
+        title = "CONFIGURE ZONE 2",
+        subtitle = state.detail.title,
         modifier = modifier,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(24.dp),
+                .padding(horizontal = 20.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Zone2Heading(state.detail.promise)
+            Text(text = state.detail.promise, color = PrimaryText, fontSize = 16.sp)
             Zone2Disclosure()
             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
                 if (maxWidth >= 720.dp) {
@@ -103,38 +93,25 @@ internal fun Zone2WorkoutSetupScreen(
             state.errorMessage?.let { message ->
                 Text(
                     text = message,
-                    color = Zone2Error,
+                    color = Red,
                     fontSize = 14.sp,
                     modifier = Modifier.semantics { contentDescription = "ZONE 2 SETUP ERROR" },
                 )
             }
-            ConsoleSetupActionButton(
-                label = "START ZONE 2",
+            ConsoleButton(
+                label = "Start Zone 2",
                 onClick = { onAction(ProgramSetupAction.StartZone2Preview) },
-                variant = ConsoleSetupActionButtonVariant.PRIMARY,
+                modifier = Modifier.fillMaxWidth(),
+                style = ConsoleButtonStyle.PRIMARY,
             )
         }
     }
 }
 
 @Composable
-private fun Zone2Heading(promise: String) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(
-            text = "CONFIGURE ZONE 2",
-            color = PrimaryText,
-            fontSize = 26.sp,
-            fontWeight = FontWeight.Bold,
-        )
-        Text(text = "ZONE 2", color = Cyan, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-        Text(text = promise, color = MutedText, fontSize = 14.sp)
-    }
-}
-
-@Composable
 private fun Zone2Disclosure() {
-    ConsoleSetupCard(label = "HOW IT WORKS", borderColor = Zone2Warning) {
-        Text(text = "GUIDED WORKOUT", color = Zone2Warning, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+    ConsoleSetupCard(label = "HOW IT WORKS", notice = true) {
+        Text(text = "GUIDED WORKOUT", color = Amber, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         Text(text = "YOUR CONFIRMED TARGET", color = PrimaryText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         Text(text = "NOT CALCULATED FROM AGE OR MAX HEART RATE", color = MutedText, fontSize = 12.sp)
         Text(text = "GUIDANCE ONLY", color = MutedText, fontSize = 12.sp)
@@ -156,7 +133,7 @@ private fun Zone2TargetCard(
     ConsoleSetupCard(label = "TARGET HEART RATE", modifier = modifier) {
         Text(
             text = "ENTER YOUR TARGET RANGE",
-            color = Zone2Warning,
+            color = Amber,
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
         )
@@ -188,20 +165,19 @@ private fun Zone2BpmField(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        Text(text = label, color = MutedText, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        ConsoleLabel(label)
         BasicTextField(
             value = text,
             onValueChange = onTextChange,
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
-                .background(CarbonHigh, RoundedCornerShape(4.dp))
-                .border(1.dp, RuleColor, RoundedCornerShape(4.dp))
+                .background(CarbonHigh, ControlShape)
+                .border(1.dp, ControlRule, ControlShape)
                 .padding(horizontal = 12.dp, vertical = 12.dp)
                 .semantics { contentDescription = label },
             textStyle = TextStyle(
                 color = PrimaryText,
-                fontFamily = FontFamily.Monospace,
                 fontSize = 16.sp,
             ),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -229,8 +205,9 @@ private fun Zone2DurationCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 row.forEach { duration ->
-                    Zone2DurationButton(
-                        duration = duration,
+                    ConsoleChoiceButton(
+                        label = "${duration.value} MIN",
+                        description = "Select Zone 2 duration ${duration.value} minutes",
                         selected = duration == state.duration,
                         modifier = Modifier.weight(1f),
                         onClick = { onAction(ProgramSetupAction.SetZone2Duration(duration)) },
@@ -238,35 +215,6 @@ private fun Zone2DurationCard(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun Zone2DurationButton(
-    duration: DurationMinutes,
-    selected: Boolean,
-    modifier: Modifier,
-    onClick: () -> Unit,
-) {
-    Box(
-        modifier = modifier
-            .heightIn(min = 48.dp)
-            .background(if (selected) CarbonHigh else Color.Transparent, RoundedCornerShape(4.dp))
-            .border(1.dp, if (selected) Cyan else RuleColor, RoundedCornerShape(4.dp))
-            .consoleClickable(onClick = onClick)
-            .semantics {
-                role = Role.Button
-                contentDescription = "Select Zone 2 duration ${duration.value} minutes"
-                this.selected = selected
-            },
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = "${duration.value} MIN",
-            color = if (selected) Cyan else PrimaryText,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Bold,
-        )
     }
 }
 
@@ -331,7 +279,7 @@ private fun Zone2ReadoutRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(text = label, color = MutedText, fontSize = 11.sp)
-        Text(text = value, color = PrimaryText, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
+        Text(text = value, color = PrimaryText, fontSize = 12.sp)
     }
 }
 

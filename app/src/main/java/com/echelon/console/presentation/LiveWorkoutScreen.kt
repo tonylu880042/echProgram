@@ -4,10 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -101,20 +99,31 @@ fun LiveWorkoutScreen(
     val isActiveSession = state is LiveWorkoutUiState.Active
     ConsoleScaffold(
         onBack = if (isActiveSession) null else onBackToPrograms,
+        title = when (state) {
+            is LiveWorkoutUiState.Completed -> "WORKOUT COMPLETE"
+            is LiveWorkoutUiState.Stopped -> "WORKOUT STOPPED"
+            else -> null
+        },
+        subtitle = when (state) {
+            is LiveWorkoutUiState.Completed -> state.summary.programTitle
+            is LiveWorkoutUiState.Stopped -> state.summary.programTitle
+            else -> null
+        },
+        status = if (state is LiveWorkoutUiState.Stopped) Red else Green,
         modifier = modifier,
     ) {
         when (state) {
             LiveWorkoutUiState.NoSession -> LiveWorkoutStatusContent(
                 title = "NO ACTIVE WORKOUT",
                 message = "Start a program before opening the live workout console.",
-                actionLabel = "BACK TO PROGRAMS",
+                actionLabel = "Back to Programs",
                 onAction = onBackToPrograms,
             )
 
             is LiveWorkoutUiState.Error -> LiveWorkoutStatusContent(
                 title = "WORKOUT UNAVAILABLE",
                 message = state.message,
-                actionLabel = "BACK TO PROGRAMS",
+                actionLabel = "Back to Programs",
                 onAction = onBackToPrograms,
                 error = true,
             )
@@ -126,7 +135,6 @@ fun LiveWorkoutScreen(
             )
 
             is LiveWorkoutUiState.Completed -> WorkoutReportContent(
-                title = "WORKOUT COMPLETE",
                 summary = state.summary,
                 onDone = onBackToPrograms,
                 onSelectFeeling = { feeling ->
@@ -136,7 +144,6 @@ fun LiveWorkoutScreen(
             )
 
             is LiveWorkoutUiState.Stopped -> WorkoutReportContent(
-                title = "WORKOUT STOPPED",
                 summary = state.summary,
                 onDone = onBackToPrograms,
                 onSelectFeeling = { feeling ->
@@ -171,20 +178,20 @@ private fun LiveWorkoutStatusContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(24.dp)
+            .padding(horizontal = 20.dp, vertical = 16.dp)
             .semantics { contentDescription = "$title. $message" },
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.Start,
     ) {
         Text(
             text = title,
-            color = if (error) LiveWorkoutError else Cyan,
+            color = if (error) Red else Sky,
             fontSize = 24.sp,
             fontWeight = FontWeight.Bold,
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(text = message, color = MutedText, fontSize = 16.sp)
-        LiveWorkoutActionButton(
+        ConsoleButton(
             label = actionLabel,
             onClick = onAction,
             modifier = Modifier

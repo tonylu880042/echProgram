@@ -3,7 +3,6 @@ package com.echelon.console.presentation
 import androidx.lifecycle.ViewModel
 import com.echelon.console.application.usecase.ConnectEquipment
 import com.echelon.console.application.usecase.DisconnectEquipment
-import com.echelon.console.application.usecase.EquipmentTelemetrySource
 import com.echelon.console.application.usecase.ObserveEquipmentTelemetry
 import com.echelon.console.domain.EquipmentReadState
 import kotlinx.coroutines.flow.StateFlow

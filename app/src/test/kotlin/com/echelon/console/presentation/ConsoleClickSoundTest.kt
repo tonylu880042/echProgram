@@ -56,7 +56,7 @@ class ConsoleClickSoundTest {
         val detail = checkNotNull(StaticProgramCatalog().findProgramDetail(ProgramId("FAT_BURN")))
         setContent { ProgramDetailScreen(detail = detail, onBack = {}, onMakeItYours = {}, onStartDefault = {}) }
 
-        composeTestRule.onNodeWithText("START WORKOUT").performScrollTo().performClick()
+        composeTestRule.onNodeWithText("Start Workout").performScrollTo().performClick()
         composeTestRule.onNodeWithContentDescription("Back").performClick()
 
         assertEquals(2, clicks)

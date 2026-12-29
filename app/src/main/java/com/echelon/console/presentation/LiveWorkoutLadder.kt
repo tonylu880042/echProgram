@@ -18,7 +18,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -101,19 +100,18 @@ private fun LiveTargetLadder(
             .padding(10.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Text(title, color = MutedText, fontSize = 13.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
+        Text(title, color = MutedText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 format(target),
                 color = PrimaryText,
                 fontSize = 34.sp,
                 fontWeight = FontWeight.Bold,
-                fontFamily = FontFamily.Monospace,
             )
             Text(unit, color = MutedText, fontSize = 15.sp, modifier = Modifier.padding(bottom = 5.dp))
         }
         actual?.let {
-            Text("ACTUAL $it", color = MutedText, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
+            Text("ACTUAL $it", color = MutedText, fontSize = 12.sp)
         }
         Column(
             modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -141,7 +139,7 @@ private fun LiveTargetLadder(
             workout.isPaused -> "PAUSED"
             else -> "TAP LEVEL OR − / +"
         }
-        Text(controlHint, color = if (interactive) MutedText else LiveDisabledText, fontSize = 12.sp, fontFamily = FontFamily.Monospace, maxLines = 1)
+        Text(controlHint, color = if (interactive) MutedText else LiveDisabledText, fontSize = 12.sp, maxLines = 1)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             StepButton(
                 symbol = "−",
@@ -171,10 +169,10 @@ private fun ladderRowStyle(
     countdown: Boolean,
 ): LadderRowStyle = when {
     value == target && workout.isPaused -> LadderRowStyle("RESUME", LiveDoneFill, PrimaryText)
-    value == target -> LadderRowStyle("NOW", Cyan, ConsoleCanvas)
+    value == target -> LadderRowStyle("NOW", SelectedFill, Sky)
     value == next && countdown -> LadderRowStyle(
         "NEXT · ${formatCountdown(workout.secondsUntilNextSegment ?: 0)}",
-        LiveWorkoutAmber,
+        Amber,
         ConsoleCanvas,
     )
     workout.isPaused -> LadderRowStyle("", CarbonHigh, LiveDisabledText)
@@ -210,11 +208,10 @@ private fun LadderRow(
             color = style.text,
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
-            fontFamily = FontFamily.Monospace,
             maxLines = 1,
             modifier = Modifier.weight(1f),
         )
-        Text(value, color = style.text, fontSize = 20.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
+        Text(value, color = style.text, fontSize = 20.sp, fontWeight = FontWeight.Bold)
     }
 }
 

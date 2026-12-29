@@ -84,8 +84,8 @@ class ProgramDetailScreenTest {
         )
 
         composeTestRule.onNodeWithContentDescription("Back").performClick()
-        composeTestRule.onNodeWithText("MAKE IT YOURS").performScrollTo().performClick()
-        composeTestRule.onNodeWithText("START WORKOUT").performScrollTo().performClick()
+        composeTestRule.onNodeWithText("Make It Yours").performScrollTo().performClick()
+        composeTestRule.onNodeWithText("Start Workout").performScrollTo().performClick()
 
         assertEquals(1, backCount)
         assertEquals(1, makeItYoursCount)
@@ -112,8 +112,8 @@ class ProgramDetailScreenTest {
 
         assertTrue("header overlaps status bar", header.boundsInRoot.top >= 24f)
         assertTrue("title overlaps status bar", title.boundsInRoot.top >= 24f)
-        composeTestRule.onNodeWithText("START WORKOUT").performScrollTo().assertIsDisplayed()
-        val action = composeTestRule.onNodeWithText("START WORKOUT").fetchSemanticsNode()
+        composeTestRule.onNodeWithText("Start Workout").performScrollTo().assertIsDisplayed()
+        val action = composeTestRule.onNodeWithText("Start Workout").fetchSemanticsNode()
         assertTrue("action overlaps navigation bar", action.boundsInRoot.bottom <= root.boundsInRoot.bottom - 24f)
     }
 
@@ -122,8 +122,8 @@ class ProgramDetailScreenTest {
     fun `compact landscape can scroll to both actions`() {
         setContent()
 
-        composeTestRule.onNodeWithText("START WORKOUT").performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithText("MAKE IT YOURS").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("Start Workout").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("Make It Yours").performScrollTo().assertIsDisplayed()
     }
 
     private fun setContent(

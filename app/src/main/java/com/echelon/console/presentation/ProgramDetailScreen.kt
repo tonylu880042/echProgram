@@ -2,14 +2,12 @@ package com.echelon.console.presentation
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,7 +16,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -28,13 +25,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Fill
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -56,11 +49,12 @@ fun ProgramDetailScreen(
 ) {
     ConsoleScaffold(
         onBack = onBack,
+        title = detail.title,
     ) {
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 24.dp, vertical = 14.dp),
+                .padding(horizontal = 20.dp, vertical = 14.dp),
         ) {
             val viewportHeight = maxHeight
             val isWideLandscape = maxWidth >= 920.dp && viewportHeight >= 560.dp
@@ -112,28 +106,11 @@ private fun ProgramDetailHeading(
     fitnessSuggestion: FitnessSettingsSuggestion?,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalAlignment = Alignment.Bottom,
-        ) {
-            Text(
-                text = detail.title,
-                color = PrimaryText,
-                fontSize = 26.sp,
-                fontWeight = FontWeight.Bold,
-            )
-            Text(
-                text = detail.promise,
-                color = MutedText,
-                fontSize = 14.sp,
-                modifier = Modifier.padding(bottom = 2.dp),
-            )
-        }
+        Text(text = detail.promise, color = PrimaryText, fontSize = 16.sp)
         if (fitnessSuggestion != null) {
             Text(
                 text = "FITNESS ASSESSMENT: ${fitnessSuggestion.summaryLabel} — ${fitnessSuggestion.guidanceMessage}",
-                color = Cyan,
+                color = Sky,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium,
             )
@@ -237,7 +214,7 @@ private fun DetailMetric(
 ) {
     Card(
         modifier = modifier.heightIn(min = 84.dp),
-        shape = RoundedCornerShape(4.dp),
+        shape = CardShape,
         border = BorderStroke(1.dp, RuleColor),
         colors = CardDefaults.cardColors(containerColor = CarbonLow),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
@@ -256,8 +233,7 @@ private fun DetailMetric(
             )
             Text(
                 text = value,
-                color = Cyan,
-                fontFamily = FontFamily.Monospace,
+                color = Sky,
                 fontSize = if (label == "TOTAL DURATION") 30.sp else 24.sp,
                 fontWeight = FontWeight.SemiBold,
             )
@@ -273,7 +249,7 @@ private fun IntensityProfile(
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(4.dp),
+        shape = CardShape,
         border = BorderStroke(1.dp, RuleColor),
         colors = CardDefaults.cardColors(containerColor = CarbonLow),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
@@ -283,7 +259,6 @@ private fun IntensityProfile(
                 text = "INTENSITY PROFILE",
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(ConsoleCanvas)
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 color = MutedText,
                 fontSize = 14.sp,
@@ -309,21 +284,18 @@ private fun IntensityProfile(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(ConsoleCanvas)
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Text(text = "0:00", color = MutedText, fontFamily = FontFamily.Monospace, fontSize = 13.sp)
+                Text(text = "0:00", color = MutedText, fontSize = 13.sp)
                 Text(
                     text = detail.defaultDuration.asHalfClock(),
                     color = MutedText,
-                    fontFamily = FontFamily.Monospace,
                     fontSize = 13.sp,
                 )
                 Text(
                     text = detail.defaultDuration.asClock(),
                     color = MutedText,
-                    fontFamily = FontFamily.Monospace,
                     fontSize = 13.sp,
                 )
             }
@@ -343,7 +315,7 @@ private fun IntensityProfileCanvas(detail: ProgramDetail) {
             val barWidth = (slotWidth * 0.7f).coerceAtLeast(8.dp.toPx())
             val x = index * slotWidth + (slotWidth - barWidth) / 2f
             drawRoundRect(
-                color = if (heightRatio > 0.7f) Cyan else Cyan.copy(alpha = 0.62f),
+                color = if (heightRatio > 0.7f) Blue else ActionFill,
                 topLeft = Offset(x, size.height - barHeight),
                 size = Size(barWidth, barHeight),
                 cornerRadius = androidx.compose.ui.geometry.CornerRadius(4.dp.toPx()),
@@ -361,7 +333,7 @@ private fun SegmentBreakdown(
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(4.dp),
+        shape = CardShape,
         border = BorderStroke(1.dp, RuleColor),
         colors = CardDefaults.cardColors(containerColor = CarbonLow),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
@@ -371,7 +343,6 @@ private fun SegmentBreakdown(
                 text = "SEGMENT BREAKDOWN",
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(ConsoleCanvas)
                     .padding(horizontal = 14.dp, vertical = 10.dp),
                 color = MutedText,
                 fontSize = 13.sp,
@@ -383,9 +354,9 @@ private fun SegmentBreakdown(
                     .padding(horizontal = 14.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Text(text = "PHASE", color = MutedText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                Text(text = "TIME", color = MutedText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                Text(text = "TARGET", color = MutedText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                ConsoleLabel("PHASE")
+                ConsoleLabel("TIME")
+                ConsoleLabel("TARGET")
             }
             Column(
                 modifier = if (scrollable) {
@@ -425,14 +396,12 @@ private fun SegmentRow(segment: ProgramSegmentSummary) {
             text = segment.duration.asClock(),
             modifier = Modifier.weight(0.6f),
             color = MutedText,
-            fontFamily = FontFamily.Monospace,
             fontSize = 14.sp,
         )
         Text(
             text = "${segment.speed.asDecimal()} MPH / ${segment.incline.asDecimal()}%",
             modifier = Modifier.weight(1.2f),
-            color = Cyan,
-            fontFamily = FontFamily.Monospace,
+            color = Sky,
             fontSize = 14.sp,
         )
     }
@@ -445,52 +414,19 @@ private fun DetailActions(
 ) {
     Column(
         modifier = Modifier
-            .fillMaxWidth()
-            .background(CarbonHigh, RoundedCornerShape(4.dp))
-            .border(width = 1.dp, color = RuleColor, shape = RoundedCornerShape(4.dp))
-            .padding(12.dp),
+            .fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        ConsoleActionButton(
-            label = "START WORKOUT",
-            primary = true,
+        ConsoleButton(
+            label = "Start Workout",
             onClick = onStartDefault,
+            modifier = Modifier.fillMaxWidth(),
+            style = ConsoleButtonStyle.PRIMARY,
         )
-        ConsoleActionButton(
-            label = "MAKE IT YOURS",
-            primary = false,
+        ConsoleButton(
+            label = "Make It Yours",
             onClick = onMakeItYours,
-        )
-    }
-}
-
-@Composable
-private fun ConsoleActionButton(
-    label: String,
-    primary: Boolean,
-    onClick: () -> Unit,
-) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .background(
-                color = if (primary) Cyan else Color.Transparent,
-                shape = RoundedCornerShape(4.dp),
-            )
-            .border(width = 1.dp, color = if (primary) Cyan else RuleColor, shape = RoundedCornerShape(4.dp))
-            .consoleClickable(onClick = onClick)
-            .semantics {
-                role = Role.Button
-                contentDescription = label
-            },
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = label,
-            color = if (primary) ConsoleCanvas else PrimaryText,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.Bold,
+            modifier = Modifier.fillMaxWidth(),
         )
     }
 }

@@ -60,7 +60,7 @@ class FiveKReadySetupScreenTest {
         composeTestRule.onNodeWithContentDescription("Select 5K duration 40 minutes")
             .performScrollTo()
             .performClick()
-        composeTestRule.onNodeWithContentDescription("GENERATE 5K PREVIEW")
+        composeTestRule.onNodeWithContentDescription("Generate 5K Preview")
             .performScrollTo()
             .performClick()
 
@@ -73,7 +73,7 @@ class FiveKReadySetupScreenTest {
             actions,
         )
         val button = composeTestRule
-            .onNodeWithContentDescription("GENERATE 5K PREVIEW")
+            .onNodeWithContentDescription("Generate 5K Preview")
             .fetchSemanticsNode()
         assertTrue(button.boundsInRoot.height >= 48f)
     }
@@ -104,13 +104,13 @@ class FiveKReadySetupScreenTest {
         composeTestRule.onNodeWithText("DOES NOT GUARANTEE 5K COMPLETION", substring = true)
             .performScrollTo()
             .assertIsDisplayed()
-        composeTestRule.onNodeWithContentDescription("ACCEPT 5K PLAN")
+        composeTestRule.onNodeWithContentDescription("Accept 5K Plan")
             .performScrollTo()
             .performClick()
 
         assertEquals(listOf(ProgramSetupAction.AcceptFiveKReadyPlan), actions)
         assertTrue(
-            composeTestRule.onNodeWithContentDescription("ACCEPT 5K PLAN")
+            composeTestRule.onNodeWithContentDescription("Accept 5K Plan")
                 .fetchSemanticsNode()
                 .boundsInRoot
                 .height >= 48f,

@@ -6,13 +6,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -30,7 +28,7 @@ fun EquipmentTelemetryPanel(
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(4.dp),
+        shape = CardShape,
         border = BorderStroke(1.dp, RuleColor),
         colors = CardDefaults.cardColors(containerColor = CarbonLow),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
@@ -80,7 +78,7 @@ private fun StatusBody(
         modifier = Modifier.padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(text = title, color = Cyan, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        Text(text = title, color = Sky, fontSize = 14.sp, fontWeight = FontWeight.Bold)
         Text(text = message, color = MutedText, fontSize = 13.sp)
     }
 }
@@ -91,7 +89,7 @@ private fun ReadyBody(telemetry: EquipmentTelemetry?) {
         modifier = Modifier.padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text(text = "LIVE READINGS", color = Cyan, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        Text(text = "LIVE READINGS", color = Sky, fontSize = 14.sp, fontWeight = FontWeight.Bold)
         if (telemetry == null) {
             Text(text = "Waiting for the first treadmill reading.", color = MutedText, fontSize = 13.sp)
             return
@@ -127,7 +125,7 @@ private fun TelemetryRow(
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Text(text = label, color = MutedText, fontSize = 11.sp)
-        Text(text = value, color = PrimaryText, fontFamily = FontFamily.Monospace, fontSize = 13.sp)
+        Text(text = value, color = PrimaryText, fontSize = 13.sp)
     }
 }
 

@@ -226,7 +226,7 @@ class Zone2LiveWorkoutScreenTest {
             ),
         )
 
-        composeTestRule.onNodeWithText("END WORKOUT").assertIsDisplayed()
+        composeTestRule.onNodeWithText("End Workout").assertIsDisplayed()
     }
 
     @Test

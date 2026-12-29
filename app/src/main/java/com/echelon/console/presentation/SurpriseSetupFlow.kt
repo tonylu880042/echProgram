@@ -6,6 +6,8 @@ import com.echelon.console.application.usecase.StartSurpriseWorkoutDraft
 import com.echelon.console.application.usecase.StartSurpriseWorkoutDraftResult
 import com.echelon.console.domain.DeviceCapabilities
 import com.echelon.console.domain.DurationMinutes
+import com.echelon.console.domain.FitnessAssessmentProfile
+import com.echelon.console.domain.FitnessIntensityAdvisor
 import com.echelon.console.domain.ProgramDetail
 import com.echelon.console.domain.ProgramPreviewMode
 import com.echelon.console.domain.SurpriseWorkoutDraft
@@ -18,18 +20,45 @@ internal class SurpriseSetupFlow(
     private val startDraft: StartSurpriseWorkoutDraft,
     private val capabilities: DeviceCapabilities?,
 ) {
-    fun enter(detail: ProgramDetail): ProgramSetupUiState {
+    fun enter(
+        detail: ProgramDetail,
+        fitnessProfile: FitnessAssessmentProfile? = null,
+        nowEpochMillis: Long = System.currentTimeMillis(),
+    ): ProgramSetupUiState {
         val deviceCapabilities = capabilities ?: return ProgramSetupUiState.DeviceUnavailable
+        val effort = fitnessProfile?.let {
+            val recommended = it.recommendedSurpriseEffort
+            if (it.isStale(nowEpochMillis) && recommended == SurpriseWorkoutEffort.HARD) {
+                SurpriseWorkoutEffort.BURN
+            } else {
+                recommended
+            }
+        } ?: surpriseDefaultEffort
+        val userMaxSpeed = fitnessProfile?.let {
+            FitnessIntensityAdvisor.suggestUserMaxSpeed(
+                defaultMaxSpeed = detail.defaultSettings.maxSpeed,
+                profile = it,
+                capabilities = deviceCapabilities,
+                nowEpochMillis = nowEpochMillis,
+            )
+        } ?: detail.defaultSettings.maxSpeed
+        val userMaxIncline = fitnessProfile?.let {
+            FitnessIntensityAdvisor.suggestUserMaxIncline(
+                defaultMaxIncline = detail.defaultSettings.maxIncline,
+                profile = it,
+                capabilities = deviceCapabilities,
+            )
+        } ?: detail.defaultSettings.maxIncline
         return ProgramSetupUiState.Configuring(
             detail = detail,
             duration = detail.defaultSettings.duration.takeIf {
                 it in SurpriseWorkoutDurationOptions
             } ?: surpriseDefaultDuration,
-            effort = surpriseDefaultEffort,
+            effort = effort,
             regenerationIndex = 0,
-            userMaxSpeed = detail.defaultSettings.maxSpeed,
+            userMaxSpeed = userMaxSpeed,
             machineMaxSpeed = deviceCapabilities.speed.max,
-            userMaxIncline = detail.defaultSettings.maxIncline,
+            userMaxIncline = userMaxIncline,
             machineMaxIncline = deviceCapabilities.incline.max,
             errorMessage = if (detail.defaultSettings.duration in SurpriseWorkoutDurationOptions) {
                 null
@@ -150,8 +179,8 @@ internal class SurpriseSetupFlow(
 }
 
 private const val SURPRISE_PROFILE_REVISION = "anonymous-baseline-r1"
-private const val SURPRISE_GENERATION_ERROR = "Unable to generate workout preview"
-private const val SURPRISE_ACCEPT_ERROR = "Unable to accept workout preview"
+private const val SURPRISE_GENERATION_ERROR = "Unable to create this plan"
+private const val SURPRISE_ACCEPT_ERROR = "Unable to start this plan"
 private const val SURPRISE_UNSUPPORTED_DURATION_ERROR =
     "Default duration unavailable; using 20 minutes"
 

@@ -61,15 +61,15 @@ class Zone2WorkoutSetupScreenTest {
         composeTestRule.onNodeWithText("CONFIGURE ZONE 2").assertIsDisplayed()
         composeTestRule.onNodeWithText(zone2State().detail.promise).assertIsDisplayed()
         listOf(
-            "PREVIEW ONLY",
-            "USER-CONFIRMED TARGET",
-            "NO AGE OR MAX-HR FORMULA",
-            "ADVISORY ONLY",
-            "NO DEVICE COMMANDS",
-            "USER CONFIRMED",
-            "FITOS EQUIPMENT SNAPSHOT",
-            "FITOS TELEMETRY READY",
-            "CURRENT EQUIPMENT BPM",
+            "GUIDED WORKOUT",
+            "YOUR CONFIRMED TARGET",
+            "NOT CALCULATED FROM AGE OR MAX HEART RATE",
+            "GUIDANCE ONLY",
+            "AUTO ADJUSTS WHEN CONNECTED",
+            "SET BY YOU",
+            "TREADMILL READING",
+            "TREADMILL CONNECTED",
+            "CURRENT HEART RATE",
             "132 BPM",
         ).forEach { text ->
             composeTestRule.onNodeWithText(text).performScrollTo().assertIsDisplayed()
@@ -93,7 +93,7 @@ class Zone2WorkoutSetupScreenTest {
                 .performScrollTo()
                 .performClick()
         }
-        composeTestRule.onNodeWithContentDescription("START ZONE 2 PREVIEW")
+        composeTestRule.onNodeWithContentDescription("START ZONE 2")
             .performScrollTo()
             .performClick()
         composeTestRule.onNodeWithContentDescription("Back").performClick()
@@ -129,12 +129,12 @@ class Zone2WorkoutSetupScreenTest {
         )
 
         composeTestRule.onNodeWithText("LOWER BPM IS REQUIRED").performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithText("USER CAP").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("YOUR LIMIT").performScrollTo().assertIsDisplayed()
         composeTestRule.onAllNodesWithText("5.0 MPH / 8.0%").assertCountEquals(2)
-        composeTestRule.onNodeWithText("MACHINE CAP").assertIsDisplayed()
+        composeTestRule.onNodeWithText("TREADMILL LIMIT").assertIsDisplayed()
         composeTestRule.onNodeWithText("12.0 MPH / 15.0%").assertIsDisplayed()
-        composeTestRule.onNodeWithText("EFFECTIVE CAP").assertIsDisplayed()
-        composeTestRule.onNodeWithContentDescription("START ZONE 2 PREVIEW")
+        composeTestRule.onNodeWithText("LIMIT USED").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("START ZONE 2")
             .performScrollTo()
             .performClick()
 
@@ -150,17 +150,17 @@ class Zone2WorkoutSetupScreenTest {
         )
 
         composeTestRule.onNodeWithText("EQUIPMENT NOT CONNECTED").performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithText("USER CONFIRMED").assertIsDisplayed()
-        composeTestRule.onNodeWithText("FITOS EQUIPMENT SNAPSHOT").assertIsDisplayed()
-        composeTestRule.onNodeWithText("CURRENT EQUIPMENT BPM").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("SET BY YOU").assertIsDisplayed()
+        composeTestRule.onNodeWithText("TREADMILL READING").assertIsDisplayed()
+        composeTestRule.onNodeWithText("CURRENT HEART RATE").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithText("NOT AVAILABLE").assertIsDisplayed()
 
         setContent(
             state = state,
             equipmentState = EquipmentReadState(connection = EquipmentConnection.Ready),
         )
-        composeTestRule.onNodeWithText("FITOS TELEMETRY READY").assertIsDisplayed()
-        composeTestRule.onNodeWithText("CURRENT EQUIPMENT BPM").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("TREADMILL CONNECTED").assertIsDisplayed()
+        composeTestRule.onNodeWithText("CURRENT HEART RATE").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithText("NOT AVAILABLE").assertIsDisplayed()
     }
 
@@ -198,7 +198,7 @@ class Zone2WorkoutSetupScreenTest {
             ),
         ).forEach { equipmentState ->
             setContent(state = zone2State(), equipmentState = equipmentState)
-            composeTestRule.onNodeWithText("CURRENT EQUIPMENT BPM").performScrollTo().assertIsDisplayed()
+            composeTestRule.onNodeWithText("CURRENT HEART RATE").performScrollTo().assertIsDisplayed()
             composeTestRule.onNodeWithText("NOT AVAILABLE").assertIsDisplayed()
             composeTestRule.onNodeWithText("132 BPM").assertDoesNotExist()
         }

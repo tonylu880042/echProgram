@@ -65,7 +65,7 @@ class StaticProgramCatalog : ProgramCatalog, ProgramDetailCatalog {
             ),
             programDefinition(
                 id = "VERTICAL", title = "VERTICAL", category = ProgramCategory.CLIMB,
-                durationLabel = "1,000 FT", promise = "A representative elevation profile for a clear climbing milestone.",
+                durationLabel = "1,000 FT", promise = "Steady climbing toward a clear elevation goal.",
                 duration = 50, supportedDurations = listOf(50),
                 intensity = PlanIntensity.HIGH, focus = PlanFocus.MORE_INCLINE,
                 maxSpeed = 40, maxIncline = 150, speedRange = 25..40, inclineRange = 20..150,
@@ -78,7 +78,7 @@ class StaticProgramCatalog : ProgramCatalog, ProgramDetailCatalog {
             ),
             programDefinition(
                 id = "SURPRISE_ME", title = "SURPRISE ME", category = ProgramCategory.SURPRISE,
-                durationLabel = "10–45 MIN", promise = "A deterministic generated profile to preview before you accept a plan.",
+                durationLabel = "10–45 MIN", promise = "A fresh plan built for you to review before you start.",
                 duration = 20, supportedDurations = listOf(10, 20, 30, 45),
                 intensity = PlanIntensity.MEDIUM, focus = PlanFocus.BALANCED,
                 maxSpeed = 80, maxIncline = 100, speedRange = 25..80, inclineRange = 0..100,
@@ -91,7 +91,7 @@ class StaticProgramCatalog : ProgramCatalog, ProgramDetailCatalog {
             ),
             programDefinition(
                 id = "SUMMIT", title = "SUMMIT", category = ProgramCategory.CLIMB,
-                durationLabel = "30 MIN", promise = "A progressive climb with visible milestones toward a representative summit.",
+                durationLabel = "30 MIN", promise = "A progressive climb with visible milestones toward the summit.",
                 duration = 30, supportedDurations = listOf(20, 30, 45, 60),
                 intensity = PlanIntensity.HIGH, focus = PlanFocus.MORE_INCLINE,
                 maxSpeed = 45, maxIncline = 150, speedRange = 25..45, inclineRange = 10..150,
@@ -139,7 +139,7 @@ class StaticProgramCatalog : ProgramCatalog, ProgramDetailCatalog {
             ),
             programDefinition(
                 id = "BOOTY_BURN_15", title = "BOOTY BURN 15", category = ProgramCategory.GLUTES_LEGS,
-                durationLabel = "15 MIN", promise = "A short, steep hill profile for a concentrated glutes-and-legs preview.",
+                durationLabel = "15 MIN", promise = "A short, steep hill workout focused on glutes and legs.",
                 duration = 15, supportedDurations = listOf(10, 15, 20),
                 intensity = PlanIntensity.HIGH, focus = PlanFocus.MORE_INCLINE,
                 maxSpeed = 38, maxIncline = 150, speedRange = 25..38, inclineRange = 60..150,
@@ -150,7 +150,7 @@ class StaticProgramCatalog : ProgramCatalog, ProgramDetailCatalog {
             ),
             programDefinition(
                 id = "5K_READY", title = "5K READY", category = ProgramCategory.RUN,
-                durationLabel = "30 MIN", promise = "A baseline run-walk sample for previewing time on feet.",
+                durationLabel = "30 MIN", promise = "A run-walk workout that builds time on your feet.",
                 duration = 30, supportedDurations = listOf(20, 30, 40, 60),
                 intensity = PlanIntensity.MEDIUM, focus = PlanFocus.MORE_SPEED,
                 maxSpeed = 60, maxIncline = 60, speedRange = 28..60, inclineRange = 0..60,
@@ -163,7 +163,7 @@ class StaticProgramCatalog : ProgramCatalog, ProgramDetailCatalog {
             ),
             programDefinition(
                 id = "ECHELON_CHALLENGE", title = "ECHELON CHALLENGE", category = ProgramCategory.CHALLENGE,
-                durationLabel = "30 MIN", promise = "A representative baseline-match profile with one controlled challenge block.",
+                durationLabel = "30 MIN", promise = "A steady workout with one controlled challenge block.",
                 duration = 30, supportedDurations = listOf(20, 30, 45, 60),
                 intensity = PlanIntensity.HIGH, focus = PlanFocus.BALANCED,
                 maxSpeed = 53, maxIncline = 40, speedRange = 30..80, inclineRange = 0..100,
@@ -175,7 +175,7 @@ class StaticProgramCatalog : ProgramCatalog, ProgramDetailCatalog {
             ),
             programDefinition(
                 id = "TWELVE_3_30", title = "12-3-30", category = ProgramCategory.CLIMB,
-                durationLabel = "30 MIN", promise = "A safe representative preview of the fixed 12% incline walking concept.",
+                durationLabel = "30 MIN", promise = "A steady walk at a fixed 12% incline.",
                 duration = 30, supportedDurations = listOf(30),
                 intensity = PlanIntensity.HIGH, focus = PlanFocus.MORE_INCLINE,
                 maxSpeed = 30, maxIncline = 120, speedRange = 25..30, inclineRange = 10..120,
@@ -196,7 +196,7 @@ class StaticProgramCatalog : ProgramCatalog, ProgramDetailCatalog {
             ),
             programDefinition(
                 id = "ROLLING_HILLS", title = "ROLLING HILLS", category = ProgramCategory.STAMINA,
-                durationLabel = "45 MIN", promise = "Changing hill and valley blocks for a steady rolling-stamina preview.",
+                durationLabel = "45 MIN", promise = "Changing hill and valley blocks for steady rolling stamina.",
                 duration = 45, supportedDurations = listOf(30, 45, 60),
                 intensity = PlanIntensity.MEDIUM, focus = PlanFocus.MORE_INCLINE,
                 maxSpeed = 55, maxIncline = 80, speedRange = 28..55, inclineRange = 0..80,
@@ -208,7 +208,7 @@ class StaticProgramCatalog : ProgramCatalog, ProgramDetailCatalog {
             ),
             programDefinition(
                 id = "ZONE_2", title = "ZONE 2", category = ProgramCategory.HEART_RATE,
-                durationLabel = "30 MIN", promise = "A representative phase profile that stays preview-only until HR is connected.",
+                durationLabel = "30 MIN", promise = "Steady aerobic work guided by your heart rate range.",
                 duration = 30, supportedDurations = listOf(20, 30, 45, 60),
                 intensity = PlanIntensity.LOW, focus = PlanFocus.BALANCED,
                 maxSpeed = 50, maxIncline = 80, speedRange = 25..50, inclineRange = 0..80,
@@ -276,7 +276,7 @@ class StaticProgramCatalog : ProgramCatalog, ProgramDetailCatalog {
             ),
             programDefinition(
                 id = "CALORIE_TARGET", title = "CALORIE TARGET", category = ProgramCategory.BURN,
-                durationLabel = "100–500 CAL", promise = "A representative estimated-calorie profile with an explicit target caveat.",
+                durationLabel = "100–500 CAL", promise = "A steady workout with an estimated calorie goal.",
                 duration = 40, supportedDurations = listOf(40),
                 intensity = PlanIntensity.MEDIUM, focus = PlanFocus.BALANCED,
                 maxSpeed = 60, maxIncline = 100, speedRange = 25..60, inclineRange = 0..100,
@@ -288,7 +288,7 @@ class StaticProgramCatalog : ProgramCatalog, ProgramDetailCatalog {
             ),
             programDefinition(
                 id = "ECHELON_HYBRID_RUN", title = "ECHELON HYBRID RUN", category = ProgramCategory.HYBRID,
-                durationLabel = "30 MIN", promise = "A treadmill-only sample switching between run, climb, walk, and sprint demands.",
+                durationLabel = "30 MIN", promise = "A treadmill workout switching between run, climb, walk, and sprint demands.",
                 duration = 30, supportedDurations = listOf(20, 30, 45),
                 intensity = PlanIntensity.HIGH, focus = PlanFocus.BALANCED,
                 maxSpeed = 90, maxIncline = 80, speedRange = 30..90, inclineRange = 0..80,

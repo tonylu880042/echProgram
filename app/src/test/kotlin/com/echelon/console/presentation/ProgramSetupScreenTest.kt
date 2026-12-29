@@ -54,7 +54,7 @@ class ProgramSetupScreenTest {
         composeTestRule.onNodeWithContentDescription("Back").performClick()
 
         setContent(ProgramSetupUiState.DeviceUnavailable, actions::add)
-        composeTestRule.onNodeWithText("DEVICE UNAVAILABLE").assertIsDisplayed()
+        composeTestRule.onNodeWithText("TREADMILL UNAVAILABLE").assertIsDisplayed()
         composeTestRule.onNodeWithContentDescription("Back").performClick()
 
         setContent(ProgramSetupUiState.Error("Unable to load program detail"), actions::add)
@@ -119,11 +119,11 @@ class ProgramSetupScreenTest {
     fun `non fixed preview is disclosed on detail personalization and ready states`() {
         val detail = requireNotNull(StaticProgramCatalog().findProgramDetail(ProgramId("ZONE_2")))
         setContent(ProgramSetupUiState.Ready(detail), onAction = {})
-        composeTestRule.onNodeWithText("PREVIEW ONLY").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Heart-rate zone control requires an approved HR source.").assertIsDisplayed()
+        composeTestRule.onNodeWithText("GUIDED WORKOUT").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Heart rate is for guidance. It does not change speed or incline.").assertIsDisplayed()
 
         setContent(ProgramSetupUiState.Personalizing(detail, detail.defaultSettings), onAction = {})
-        composeTestRule.onNodeWithText("PREVIEW ONLY").assertIsDisplayed()
+        composeTestRule.onNodeWithText("GUIDED WORKOUT").assertIsDisplayed()
 
         val capabilities = DeviceCapabilities(
             duration = DurationLimits(DurationMinutes(10), DurationMinutes(60), DurationMinutes(5)),
@@ -138,7 +138,7 @@ class ProgramSetupScreenTest {
             ProgramSetupUiState.Started(plan, ProgramPreviewMode.HEART_RATE_PREVIEW),
             onAction = {},
         )
-        composeTestRule.onNodeWithText("PREVIEW ONLY").assertIsDisplayed()
+        composeTestRule.onNodeWithText("GUIDED WORKOUT").assertIsDisplayed()
     }
 
     @Test
@@ -177,8 +177,8 @@ class ProgramSetupScreenTest {
         )
 
         composeTestRule.onNodeWithText("CONFIGURE SURPRISE ME").assertIsDisplayed()
-        composeTestRule.onNodeWithText("NO HISTORY / PERSONAL PROFILE APPLIED").assertIsDisplayed()
-        composeTestRule.onNodeWithText("EFFECTIVE INTERSECTION").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("DOES NOT USE YOUR WORKOUT HISTORY").assertIsDisplayed()
+        composeTestRule.onNodeWithText("LIMIT USED").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithContentDescription("Select duration 45 minutes").performClick()
         composeTestRule.onNodeWithContentDescription("Select effort HARD").performClick()
         composeTestRule.onNodeWithContentDescription("GENERATE PREVIEW").performScrollTo().performClick()
@@ -204,11 +204,11 @@ class ProgramSetupScreenTest {
             onAction = actions::add,
         )
 
-        composeTestRule.onNodeWithText("DRAFT PREVIEW").assertIsDisplayed()
-        composeTestRule.onNodeWithText("PREVIEW ONLY").assertIsDisplayed()
+        composeTestRule.onNodeWithText("PLAN PREVIEW").assertIsDisplayed()
+        composeTestRule.onNodeWithText("GUIDED WORKOUT").assertIsDisplayed()
         composeTestRule.onNodeWithText("WARM UP").performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithText("BASELINE RAMP PROPOSAL").performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithText("REGENERATION INDEX").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("GRADUAL SPEED AND INCLINE CHANGES").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("TIMES REGENERATED").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithContentDescription("REGENERATE").performScrollTo().performClick()
         composeTestRule.onNodeWithContentDescription("ACCEPT PLAN").performScrollTo().performClick()
 

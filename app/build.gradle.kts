@@ -11,8 +11,8 @@ val releaseSigning = rootProject.file("keystore.properties").takeIf { it.exists(
     Properties().apply { file.inputStream().use { load(it) } }
 }
 
-val appVersionCode = 2
-val appVersionName = "0.1.1"
+val appVersionCode = 3
+val appVersionName = "0.1.2"
 
 base {
     archivesName.set("echelon-console-v$appVersionName")

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -39,6 +40,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.echelon.console.domain.FitnessIntensityAdvisor
+import com.echelon.console.domain.FitnessSettingsSuggestion
 import com.echelon.console.domain.InclineTenths
 import com.echelon.console.domain.PlanField
 import com.echelon.console.domain.PlanFocus
@@ -46,6 +49,7 @@ import com.echelon.console.domain.PlanIntensity
 import com.echelon.console.domain.PlanSettings
 import com.echelon.console.domain.PlanValidationError
 import com.echelon.console.domain.ProgramDetail
+import com.echelon.console.domain.ProgramSegmentSummary
 import com.echelon.console.domain.SpeedTenths
 import java.util.Locale
 import kotlin.math.max
@@ -64,39 +68,91 @@ fun ProgramPersonalizationScreen(
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(24.dp),
+                .padding(horizontal = 24.dp, vertical = 14.dp),
         ) {
-            val isWideLandscape = maxWidth >= 920.dp
-            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                PersonalizationHeading(
-                    detail = state.detail,
-                    settings = state.settings,
-                    onAction = onAction,
-                    isWideLandscape = isWideLandscape,
-                )
-                if (isWideLandscape) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.Top,
+            val viewportHeight = maxHeight
+            val isWideLandscape = maxWidth >= 920.dp && viewportHeight >= 560.dp
+            if (isWideLandscape) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState()),
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(viewportHeight),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        PersonalizationControls(
-                            state = state,
-                            onAction = onAction,
-                            modifier = Modifier.weight(1f),
-                        )
-                        PersonalizationPreview(
+                        PersonalizationHeading(
                             detail = state.detail,
                             settings = state.settings,
-                            modifier = Modifier.weight(2f),
+                            fitnessSuggestion = state.fitnessSuggestion,
+                            onAction = onAction,
+                            isWideLandscape = true,
                         )
+                        Row(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.Top,
+                        ) {
+                            PersonalizationControls(
+                                state = state,
+                                onAction = onAction,
+                                compactLandscape = true,
+                                modifier = Modifier
+                                    .weight(1.3f)
+                                    .fillMaxHeight()
+                                    .verticalScroll(rememberScrollState()),
+                            )
+                            Column(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight(),
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                PersonalizationPreview(
+                                    detail = state.detail,
+                                    settings = state.settings,
+                                    fitnessSuggestion = state.fitnessSuggestion,
+                                    fillHeight = true,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                PersonalizationStartButton(
+                                    onClick = { onAction(ProgramSetupAction.StartCustomized) },
+                                )
+                            }
+                        }
                     }
-                } else {
-                    PersonalizationControls(state = state, onAction = onAction)
-                    PersonalizationPreview(detail = state.detail, settings = state.settings)
                 }
-                PersonalizationStartButton(onClick = { onAction(ProgramSetupAction.StartCustomized) })
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    PersonalizationHeading(
+                        detail = state.detail,
+                        settings = state.settings,
+                        fitnessSuggestion = state.fitnessSuggestion,
+                        onAction = onAction,
+                        isWideLandscape = false,
+                    )
+                    PersonalizationControls(
+                        state = state,
+                        onAction = onAction,
+                        compactLandscape = false,
+                    )
+                    PersonalizationPreview(
+                        detail = state.detail,
+                        settings = state.settings,
+                        fitnessSuggestion = state.fitnessSuggestion,
+                    )
+                    PersonalizationStartButton(onClick = { onAction(ProgramSetupAction.StartCustomized) })
+                }
             }
         }
     }
@@ -106,6 +162,7 @@ fun ProgramPersonalizationScreen(
 private fun PersonalizationHeading(
     detail: ProgramDetail,
     settings: PlanSettings,
+    fitnessSuggestion: FitnessSettingsSuggestion?,
     onAction: (ProgramSetupAction) -> Unit,
     isWideLandscape: Boolean,
 ) {
@@ -115,28 +172,58 @@ private fun PersonalizationHeading(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.Top,
         ) {
-            HeadingCopy(detail = detail)
-            AdaptToYouControl(settings = settings, onAction = onAction)
+            HeadingCopy(detail = detail, fitnessSuggestion = fitnessSuggestion)
+            AdaptToYouControl(
+                settings = settings,
+                fitnessSuggestion = fitnessSuggestion,
+                onAction = onAction,
+            )
         }
     } else {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            HeadingCopy(detail = detail)
-            AdaptToYouControl(settings = settings, onAction = onAction)
+            HeadingCopy(detail = detail, fitnessSuggestion = fitnessSuggestion)
+            AdaptToYouControl(
+                settings = settings,
+                fitnessSuggestion = fitnessSuggestion,
+                onAction = onAction,
+            )
         }
     }
 }
 
 @Composable
-private fun HeadingCopy(detail: ProgramDetail) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            text = "MAKE IT YOURS",
-            color = PrimaryText,
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold,
-        )
-        Text(text = detail.title, color = Cyan, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-        Text(text = detail.promise, color = MutedText, fontSize = 14.sp)
+private fun HeadingCopy(
+    detail: ProgramDetail,
+    fitnessSuggestion: FitnessSettingsSuggestion?,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = "MAKE IT YOURS",
+                color = PrimaryText,
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(text = detail.title, color = Cyan, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text(text = detail.promise, color = MutedText, fontSize = 15.sp)
+        }
+        if (fitnessSuggestion != null) {
+            Text(
+                text = "PREFILLED FROM ${fitnessSuggestion.summaryLabel} — ${fitnessSuggestion.guidanceMessage}",
+                color = Cyan,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Medium,
+            )
+        } else {
+            Text(
+                text = "Tip: Complete a 6–10 min Fitness Assessment to auto-tailor speed and incline to your level.",
+                color = MutedText,
+                fontSize = 14.sp,
+            )
+        }
         ProgramPreviewNotice(previewMode = detail.previewMode)
     }
 }
@@ -144,10 +231,19 @@ private fun HeadingCopy(detail: ProgramDetail) {
 @Composable
 private fun AdaptToYouControl(
     settings: PlanSettings,
+    fitnessSuggestion: FitnessSettingsSuggestion?,
     onAction: (ProgramSetupAction) -> Unit,
 ) {
     val click = clickSound()
-    Row(
+    val statusText = when {
+        settings.adaptToYou && fitnessSuggestion != null ->
+            "Auto-scaling to Fit Level ${fitnessSuggestion.profile.fitLevel}"
+        settings.adaptToYou ->
+            "No fitness test yet — using manual caps"
+        else ->
+            "Fixed targets (capped to your max limits)"
+    }
+    Column(
         modifier = Modifier
             .heightIn(min = 64.dp)
             .background(CarbonLow, RoundedCornerShape(4.dp))
@@ -157,30 +253,39 @@ private fun AdaptToYouControl(
                 role = Role.Switch
                 contentDescription = "Adapt to You"
             }
-            .padding(horizontal = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalArrangement = Arrangement.Center,
     ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                text = "ADAPT TO YOU",
+                color = MutedText,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+            )
+            Switch(
+                checked = settings.adaptToYou,
+                onCheckedChange = { checked ->
+                    click()
+                    onAction(ProgramSetupAction.SetAdaptToYou(checked))
+                },
+                modifier = Modifier.clearAndSetSemantics { },
+            )
+            Text(
+                text = if (settings.adaptToYou) "ON" else "OFF",
+                color = if (settings.adaptToYou) Cyan else MutedText,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+            )
+        }
         Text(
-            text = "ADAPT TO YOU",
-            color = MutedText,
+            text = statusText,
+            color = if (settings.adaptToYou && fitnessSuggestion != null) Cyan else MutedText,
             fontSize = 12.sp,
-            fontWeight = FontWeight.Bold,
-        )
-        Switch(
-            checked = settings.adaptToYou,
-            onCheckedChange = { checked ->
-                click()
-                onAction(ProgramSetupAction.SetAdaptToYou(checked))
-            },
-            modifier = Modifier.clearAndSetSemantics { },
-        )
-        Text(
-            text = if (settings.adaptToYou) "ON" else "OFF",
-            color = if (settings.adaptToYou) Cyan else MutedText,
-            fontFamily = FontFamily.Monospace,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Bold,
         )
     }
 }
@@ -189,9 +294,10 @@ private fun AdaptToYouControl(
 private fun PersonalizationControls(
     state: ProgramSetupUiState.Personalizing,
     onAction: (ProgramSetupAction) -> Unit,
+    compactLandscape: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         DurationOptionsCard(
             detail = state.detail,
             settings = state.settings,
@@ -199,33 +305,73 @@ private fun PersonalizationControls(
             error = state.fieldErrors.firstOrNull { it.field == PlanField.DURATION },
         )
         IntensityCard(settings = state.settings, onAction = onAction)
-        StepperCard(
-            label = "MAX SPEED (MPH)",
-            value = state.settings.maxSpeed.asDecimal(),
-            decrementDescription = "Decrease max speed",
-            incrementDescription = "Increase max speed",
-            onDecrement = {
-                onAction(ProgramSetupAction.SetMaxSpeed(SpeedTenths(state.settings.maxSpeed.value - 5)))
-            },
-            onIncrement = {
-                onAction(ProgramSetupAction.SetMaxSpeed(SpeedTenths(state.settings.maxSpeed.value + 5)))
-            },
-            error = state.fieldErrors.firstOrNull { it.field == PlanField.MAX_SPEED },
+        if (compactLandscape) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                StepperCard(
+                    label = "MAX SPEED (MPH)",
+                    value = state.settings.maxSpeed.asDecimal(),
+                    decrementDescription = "Decrease max speed",
+                    incrementDescription = "Increase max speed",
+                    onDecrement = {
+                        onAction(ProgramSetupAction.SetMaxSpeed(SpeedTenths(state.settings.maxSpeed.value - 5)))
+                    },
+                    onIncrement = {
+                        onAction(ProgramSetupAction.SetMaxSpeed(SpeedTenths(state.settings.maxSpeed.value + 5)))
+                    },
+                    error = state.fieldErrors.firstOrNull { it.field == PlanField.MAX_SPEED },
+                    modifier = Modifier.weight(1f),
+                )
+                StepperCard(
+                    label = "MAX INCLINE (%)",
+                    value = state.settings.maxIncline.asDecimal(),
+                    decrementDescription = "Decrease max incline",
+                    incrementDescription = "Increase max incline",
+                    onDecrement = {
+                        onAction(ProgramSetupAction.SetMaxIncline(InclineTenths(state.settings.maxIncline.value - 10)))
+                    },
+                    onIncrement = {
+                        onAction(ProgramSetupAction.SetMaxIncline(InclineTenths(state.settings.maxIncline.value + 10)))
+                    },
+                    error = state.fieldErrors.firstOrNull { it.field == PlanField.MAX_INCLINE },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        } else {
+            StepperCard(
+                label = "MAX SPEED (MPH)",
+                value = state.settings.maxSpeed.asDecimal(),
+                decrementDescription = "Decrease max speed",
+                incrementDescription = "Increase max speed",
+                onDecrement = {
+                    onAction(ProgramSetupAction.SetMaxSpeed(SpeedTenths(state.settings.maxSpeed.value - 5)))
+                },
+                onIncrement = {
+                    onAction(ProgramSetupAction.SetMaxSpeed(SpeedTenths(state.settings.maxSpeed.value + 5)))
+                },
+                error = state.fieldErrors.firstOrNull { it.field == PlanField.MAX_SPEED },
+            )
+            StepperCard(
+                label = "MAX INCLINE (%)",
+                value = state.settings.maxIncline.asDecimal(),
+                decrementDescription = "Decrease max incline",
+                incrementDescription = "Increase max incline",
+                onDecrement = {
+                    onAction(ProgramSetupAction.SetMaxIncline(InclineTenths(state.settings.maxIncline.value - 10)))
+                },
+                onIncrement = {
+                    onAction(ProgramSetupAction.SetMaxIncline(InclineTenths(state.settings.maxIncline.value + 10)))
+                },
+                error = state.fieldErrors.firstOrNull { it.field == PlanField.MAX_INCLINE },
+            )
+        }
+        FocusCard(
+            settings = state.settings,
+            onAction = onAction,
+            horizontal = compactLandscape,
         )
-        StepperCard(
-            label = "MAX INCLINE (%)",
-            value = state.settings.maxIncline.asDecimal(),
-            decrementDescription = "Decrease max incline",
-            incrementDescription = "Increase max incline",
-            onDecrement = {
-                onAction(ProgramSetupAction.SetMaxIncline(InclineTenths(state.settings.maxIncline.value - 10)))
-            },
-            onIncrement = {
-                onAction(ProgramSetupAction.SetMaxIncline(InclineTenths(state.settings.maxIncline.value + 10)))
-            },
-            error = state.fieldErrors.firstOrNull { it.field == PlanField.MAX_INCLINE },
-        )
-        FocusCard(settings = state.settings, onAction = onAction)
     }
 }
 
@@ -263,8 +409,9 @@ private fun StepperCard(
     onDecrement: () -> Unit,
     onIncrement: () -> Unit,
     error: PlanValidationError?,
+    modifier: Modifier = Modifier,
 ) {
-    SettingCard(label = label, error = error) {
+    SettingCard(label = label, error = error, modifier = modifier) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -275,7 +422,7 @@ private fun StepperCard(
                 text = value,
                 color = Cyan,
                 fontFamily = FontFamily.Monospace,
-                fontSize = 32.sp,
+                fontSize = 26.sp,
                 fontWeight = FontWeight.SemiBold,
             )
             StepperButton(description = incrementDescription, symbol = "+", onClick = onIncrement)
@@ -307,17 +454,35 @@ private fun IntensityCard(
 private fun FocusCard(
     settings: PlanSettings,
     onAction: (ProgramSetupAction) -> Unit,
+    horizontal: Boolean = false,
 ) {
     SettingCard(label = "FOCUS") {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            PlanFocus.entries.forEach { focus ->
-                OptionButton(
-                    label = focus.label(),
-                    selected = settings.focus == focus,
-                    description = "Select focus ${focus.label()}",
-                    modifier = Modifier.fillMaxWidth(),
-                    onClick = { onAction(ProgramSetupAction.SetFocus(focus)) },
-                )
+        if (horizontal) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                PlanFocus.entries.forEach { focus ->
+                    OptionButton(
+                        label = focus.label(),
+                        selected = settings.focus == focus,
+                        description = "Select focus ${focus.label()}",
+                        modifier = Modifier.weight(1f),
+                        onClick = { onAction(ProgramSetupAction.SetFocus(focus)) },
+                    )
+                }
+            }
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                PlanFocus.entries.forEach { focus ->
+                    OptionButton(
+                        label = focus.label(),
+                        selected = settings.focus == focus,
+                        description = "Select focus ${focus.label()}",
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = { onAction(ProgramSetupAction.SetFocus(focus)) },
+                    )
+                }
             }
         }
     }
@@ -327,10 +492,11 @@ private fun FocusCard(
 private fun SettingCard(
     label: String,
     error: PlanValidationError? = null,
+    modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(4.dp),
         border = BorderStroke(1.dp, RuleColor),
         colors = CardDefaults.cardColors(containerColor = CarbonLow),
@@ -339,13 +505,13 @@ private fun SettingCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(text = label, color = MutedText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(text = label, color = MutedText, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             content()
             error?.let {
-                Text(text = it.asMessage(), color = PersonalizationError, fontSize = 12.sp)
+                Text(text = it.asMessage(), color = PersonalizationError, fontSize = 14.sp)
             }
         }
     }
@@ -396,7 +562,7 @@ private fun OptionButton(
         Text(
             text = label,
             color = if (selected) ConsoleCanvas else PrimaryText,
-            fontSize = 12.sp,
+            fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
         )
     }
@@ -406,8 +572,21 @@ private fun OptionButton(
 private fun PersonalizationPreview(
     detail: ProgramDetail,
     settings: PlanSettings,
+    fitnessSuggestion: FitnessSettingsSuggestion? = null,
+    fillHeight: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
+    val projectedSegments = FitnessIntensityAdvisor.projectProfileSegments(
+        segments = detail.profile,
+        settings = settings,
+        profile = fitnessSuggestion?.profile,
+        nowEpochMillis = System.currentTimeMillis(),
+    )
+    val speedMin = projectedSegments.minOfOrNull { it.speed.value } ?: detail.speedRange.min.value
+    val speedMax = projectedSegments.maxOfOrNull { it.speed.value } ?: detail.speedRange.max.value
+    val inclineMin = projectedSegments.minOfOrNull { it.incline.value } ?: detail.inclineRange.min.value
+    val inclineMax = projectedSegments.maxOfOrNull { it.incline.value } ?: detail.inclineRange.max.value
+
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(4.dp),
@@ -415,25 +594,57 @@ private fun PersonalizationPreview(
         colors = CardDefaults.cardColors(containerColor = CarbonLow),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            Text(
-                text = "PROJECTED TRAJECTORY",
+        Column(modifier = Modifier.fillMaxSize()) {
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(ConsoleCanvas)
-                    .padding(16.dp),
-                color = MutedText,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
-            )
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(260.dp)
-                    .padding(16.dp)
-                    .semantics { contentDescription = "Projected trajectory profile" },
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                ProjectedTrajectoryCanvas(detail = detail)
+                Text(
+                    text = "PROJECTED TRAJECTORY",
+                    color = MutedText,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    text = "${SpeedTenths(speedMin).asDecimal()}–${SpeedTenths(speedMax).asDecimal()} MPH · " +
+                        "${InclineTenths(inclineMin).asDecimal()}–${InclineTenths(inclineMax).asDecimal()}%",
+                    color = Cyan,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+            Box(
+                modifier = if (fillHeight) {
+                    Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .padding(12.dp)
+                        .semantics { contentDescription = "Projected trajectory profile" }
+                } else {
+                    Modifier
+                        .fillMaxWidth()
+                        .height(220.dp)
+                        .padding(16.dp)
+                        .semantics { contentDescription = "Projected trajectory profile" }
+                },
+            ) {
+                ProjectedTrajectoryCanvas(
+                    baseline = detail.profile,
+                    projected = projectedSegments,
+                    scaleMaxSpeed = max(
+                        1f,
+                        maxOf(
+                            detail.speedRange.max.value,
+                            settings.maxSpeed.value,
+                            speedMax,
+                        ).toFloat(),
+                    ),
+                )
             }
             SelectedConfiguration(settings = settings)
         }
@@ -441,19 +652,37 @@ private fun PersonalizationPreview(
 }
 
 @Composable
-private fun ProjectedTrajectoryCanvas(detail: ProgramDetail) {
+private fun ProjectedTrajectoryCanvas(
+    baseline: List<ProgramSegmentSummary>,
+    projected: List<ProgramSegmentSummary>,
+    scaleMaxSpeed: Float,
+) {
     Canvas(
         modifier = Modifier
             .fillMaxSize()
             .semantics { contentDescription = "Projected trajectory canvas" },
     ) {
-        val maxSpeed = max(1f, detail.speedRange.max.value.toFloat())
-        val points = detail.profile.mapIndexed { index, segment ->
-            val x = if (detail.profile.size == 1) 0f else size.width * index / (detail.profile.lastIndex)
-            val y = size.height * (1f - (segment.speed.value / maxSpeed).coerceIn(0.08f, 1f))
+        val canvasWidth = size.width
+        val canvasHeight = size.height
+        fun toOffsets(segments: List<ProgramSegmentSummary>): List<Offset> = segments.mapIndexed { index, segment ->
+            val x = if (segments.size <= 1) 0f else canvasWidth * index / (segments.lastIndex)
+            val y = canvasHeight * (1f - (segment.speed.value / scaleMaxSpeed).coerceIn(0.08f, 1f))
             Offset(x, y)
         }
-        points.zipWithNext().forEach { (start, end) ->
+
+        val baselinePoints = toOffsets(baseline)
+        baselinePoints.zipWithNext().forEach { (start, end) ->
+            drawLine(
+                color = MutedText.copy(alpha = 0.30f),
+                start = start,
+                end = end,
+                strokeWidth = 2.dp.toPx(),
+                cap = StrokeCap.Round,
+            )
+        }
+
+        val projectedPoints = toOffsets(projected)
+        projectedPoints.zipWithNext().forEach { (start, end) ->
             drawLine(
                 color = Cyan,
                 start = start,
@@ -471,10 +700,10 @@ private fun SelectedConfiguration(settings: PlanSettings) {
         modifier = Modifier
             .fillMaxWidth()
             .background(ConsoleCanvas)
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        Text(text = "SELECTED CONFIGURATION", color = MutedText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Text(text = "SELECTED CONFIGURATION", color = MutedText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
         ConfigurationRow("DURATION", "${settings.duration.value} MIN")
         ConfigurationRow("INTENSITY", settings.intensity.label())
         ConfigurationRow("MAX SPEED", "${settings.maxSpeed.asDecimal()} MPH")
@@ -490,8 +719,8 @@ private fun ConfigurationRow(label: String, value: String) {
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(text = label, color = MutedText, fontSize = 12.sp)
-        Text(text = value, color = PrimaryText, fontFamily = FontFamily.Monospace, fontSize = 13.sp)
+        Text(text = label, color = MutedText, fontSize = 14.sp)
+        Text(text = value, color = PrimaryText, fontFamily = FontFamily.Monospace, fontSize = 15.sp)
     }
 }
 
@@ -509,7 +738,7 @@ private fun PersonalizationStartButton(onClick: () -> Unit) {
             },
         contentAlignment = Alignment.Center,
     ) {
-        Text(text = "START WORKOUT", color = ConsoleCanvas, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Text(text = "START WORKOUT", color = ConsoleCanvas, fontSize = 15.sp, fontWeight = FontWeight.Bold)
     }
 }
 

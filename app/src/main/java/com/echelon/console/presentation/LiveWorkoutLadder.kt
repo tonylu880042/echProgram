@@ -101,7 +101,7 @@ private fun LiveTargetLadder(
             .padding(10.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Text(title, color = MutedText, fontSize = 11.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
+        Text(title, color = MutedText, fontSize = 13.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 format(target),
@@ -110,10 +110,10 @@ private fun LiveTargetLadder(
                 fontWeight = FontWeight.Bold,
                 fontFamily = FontFamily.Monospace,
             )
-            Text(unit, color = MutedText, fontSize = 13.sp, modifier = Modifier.padding(bottom = 5.dp))
+            Text(unit, color = MutedText, fontSize = 15.sp, modifier = Modifier.padding(bottom = 5.dp))
         }
         actual?.let {
-            Text("ACTUAL $it", color = MutedText, fontSize = 10.sp, fontFamily = FontFamily.Monospace)
+            Text("ACTUAL $it", color = MutedText, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
         }
         Column(
             modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -141,7 +141,7 @@ private fun LiveTargetLadder(
             workout.isPaused -> "PAUSED"
             else -> "TAP LEVEL OR − / +"
         }
-        Text(controlHint, color = if (interactive) MutedText else LiveDisabledText, fontSize = 10.sp, fontFamily = FontFamily.Monospace)
+        Text(controlHint, color = if (interactive) MutedText else LiveDisabledText, fontSize = 12.sp, fontFamily = FontFamily.Monospace, maxLines = 1)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             StepButton(
                 symbol = "−",
@@ -208,7 +208,7 @@ private fun LadderRow(
         Text(
             text = style.tag,
             color = style.text,
-            fontSize = 10.sp,
+            fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
             fontFamily = FontFamily.Monospace,
             maxLines = 1,

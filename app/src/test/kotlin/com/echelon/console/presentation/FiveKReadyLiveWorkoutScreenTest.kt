@@ -65,7 +65,7 @@ class FiveKReadyLiveWorkoutScreenTest {
         composeTestRule.onNodeWithText("05:00").assertIsDisplayed()
         composeTestRule.onNodeWithText("PLANNED RUN").assertIsDisplayed()
         composeTestRule.onNodeWithText("PLANNED WALK").assertIsDisplayed()
-        composeTestRule.onNodeWithText("PREVIEW ONLY").assertIsDisplayed()
+        composeTestRule.onNodeWithText("GUIDED WORKOUT").assertIsDisplayed()
         composeTestRule.onNodeWithText("TARGET SPEED").assertIsDisplayed()
         composeTestRule.onNodeWithText("TARGET INCLINE").assertIsDisplayed()
         composeTestRule.onNodeWithText("PAUSE").performClick()

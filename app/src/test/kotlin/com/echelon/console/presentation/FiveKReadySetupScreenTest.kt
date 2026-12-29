@@ -55,7 +55,7 @@ class FiveKReadySetupScreenTest {
         )
 
         composeTestRule.onNodeWithText("SET YOUR RUN PACE").assertIsDisplayed()
-        composeTestRule.onNodeWithText("The console will not infer 4.0 MPH", substring = true).assertIsDisplayed()
+        composeTestRule.onNodeWithText("Enter your usual run pace in MPH.").assertIsDisplayed()
         composeTestRule.onNodeWithContentDescription("RUN PACE (MPH)").performTextInput("4.0")
         composeTestRule.onNodeWithContentDescription("Select 5K duration 40 minutes")
             .performScrollTo()
@@ -97,20 +97,20 @@ class FiveKReadySetupScreenTest {
 
         composeTestRule.onNodeWithText("5K READY PREVIEW").assertIsDisplayed()
         composeTestRule.onNodeWithText("SINGLE SESSION").performScrollTo().assertIsDisplayed()
-        assertTrue(composeTestRule.onAllNodesWithText("PREVIEW ONLY").fetchSemanticsNodes().isNotEmpty())
-        assertTrue(composeTestRule.onAllNodesWithText("NO DEVICE COMMANDS").fetchSemanticsNodes().isNotEmpty())
-        composeTestRule.onNodeWithText("USER-ENTERED", substring = true).performScrollTo().assertIsDisplayed()
+        assertTrue(composeTestRule.onAllNodesWithText("GUIDED WORKOUT").fetchSemanticsNodes().isNotEmpty())
+        assertTrue(composeTestRule.onAllNodesWithText("AUTO ADJUSTS WHEN CONNECTED").fetchSemanticsNodes().isNotEmpty())
+        composeTestRule.onNodeWithText("YOUR RUN PACE:", substring = true).performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithText("RUN 1 OF 3").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithText("DOES NOT GUARANTEE 5K COMPLETION", substring = true)
             .performScrollTo()
             .assertIsDisplayed()
-        composeTestRule.onNodeWithContentDescription("ACCEPT 5K PREVIEW")
+        composeTestRule.onNodeWithContentDescription("ACCEPT 5K PLAN")
             .performScrollTo()
             .performClick()
 
         assertEquals(listOf(ProgramSetupAction.AcceptFiveKReadyPlan), actions)
         assertTrue(
-            composeTestRule.onNodeWithContentDescription("ACCEPT 5K PREVIEW")
+            composeTestRule.onNodeWithContentDescription("ACCEPT 5K PLAN")
                 .fetchSemanticsNode()
                 .boundsInRoot
                 .height >= 48f,

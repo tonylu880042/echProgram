@@ -48,7 +48,7 @@ internal fun LiveIntensityPlan(workout: LiveWorkoutReadModel, countdown: Boolean
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = planTitle(workout, countdown, rated),
-                fontSize = 12.sp,
+                fontSize = 14.sp,
                 fontFamily = FontFamily.Monospace,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -57,7 +57,7 @@ internal fun LiveIntensityPlan(workout: LiveWorkoutReadModel, countdown: Boolean
             Text(
                 text = "${(workout.elapsedSeconds + workout.remainingSeconds) / 60} MIN TOTAL",
                 color = MutedText,
-                fontSize = 11.sp,
+                fontSize = 13.sp,
                 fontFamily = FontFamily.Monospace,
             )
         }
@@ -88,8 +88,10 @@ private fun EffortAxis(modifier: Modifier) {
                 Text(
                     text = level.label,
                     color = LiveDisabledText,
-                    fontSize = 9.sp,
+                    fontSize = 11.sp,
                     fontFamily = FontFamily.Monospace,
+                    maxLines = 1,
+                    softWrap = false,
                     modifier = Modifier.offset(y = top - 6.dp),
                 )
             }
@@ -120,7 +122,7 @@ private fun PlanColumn(
                     Text(
                         text = label,
                         color = ConsoleCanvas,
-                        fontSize = 9.sp,
+                        fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         fontFamily = FontFamily.Monospace,
                         maxLines = 1,
@@ -163,11 +165,11 @@ private fun PlanColumn(
                 isNext && countdown -> LiveWorkoutAmber
                 else -> MutedText
             }
-            Text(segment.name, color = nameColor, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(segment.name, color = nameColor, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 text = "${formatSpeed(segment.targetSpeed)} · ${compactIncline(segment.targetIncline.value)}",
                 color = LiveDisabledText,
-                fontSize = 9.sp,
+                fontSize = 11.sp,
                 fontFamily = FontFamily.Monospace,
                 maxLines = 1,
                 softWrap = false,

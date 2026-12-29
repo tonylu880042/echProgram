@@ -3,8 +3,10 @@ package com.echelon.console.data.fitos
 import android.os.SystemClock
 import com.echelon.console.application.usecase.EquipmentController
 import com.echelon.console.application.usecase.EquipmentTelemetrySource
+import com.echelon.console.application.usecase.FitnessResultSource
 import com.echelon.console.domain.EquipmentConnection
 import com.echelon.console.domain.EquipmentReadState
+import com.echelon.console.domain.FitnessAssessmentProfile
 import com.echelon.console.domain.InclineTenths
 import com.echelon.console.domain.SpeedTenths
 import kotlin.math.roundToInt
@@ -27,7 +29,7 @@ internal class FitOsEquipmentAdapter(
     private val connectTimeoutMillis: Long = DEFAULT_CONNECT_TIMEOUT_MILLIS,
     private val staleAfterMillis: Long = DEFAULT_STALE_AFTER_MILLIS,
     private val staleCheckIntervalMillis: Long = DEFAULT_STALE_CHECK_INTERVAL_MILLIS,
-) : EquipmentTelemetrySource, EquipmentController {
+) : EquipmentTelemetrySource, EquipmentController, FitnessResultSource {
     init {
         require(connectTimeoutMillis > 0L) { "Connect timeout must be positive" }
         require(staleAfterMillis > 0L) { "Stale threshold must be positive" }
@@ -150,6 +152,13 @@ internal class FitOsEquipmentAdapter(
             requestedLevel.coerceIn(range.min.value, range.max.value)
         } ?: requestedLevel.coerceAtLeast(0)
         runControlCommand { it.setIncline(clampedLevel) }
+    }
+
+    override fun currentFitnessProfile(): FitnessAssessmentProfile? {
+        if ((_state.value.apiVersion ?: 0) < FITOS_FITNESS_RESULT_API_VERSION) return null
+        val host = currentClient() ?: return null
+        val payload = runCatching { host.getFitnessResult() }.getOrNull() ?: return null
+        return FitOsPayloadMapper.mapFitnessResult(payload)
     }
 
     private inline fun runControlCommand(command: (FitOsClient) -> Unit) {

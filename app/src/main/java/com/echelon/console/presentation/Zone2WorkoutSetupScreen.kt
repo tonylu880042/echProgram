@@ -109,7 +109,7 @@ internal fun Zone2WorkoutSetupScreen(
                 )
             }
             ConsoleSetupActionButton(
-                label = "START ZONE 2 PREVIEW",
+                label = "START ZONE 2",
                 onClick = { onAction(ProgramSetupAction.StartZone2Preview) },
                 variant = ConsoleSetupActionButtonVariant.PRIMARY,
             )
@@ -133,14 +133,14 @@ private fun Zone2Heading(promise: String) {
 
 @Composable
 private fun Zone2Disclosure() {
-    ConsoleSetupCard(label = "PREVIEW CONTRACT", borderColor = Zone2Warning) {
-        Text(text = "PREVIEW ONLY", color = Zone2Warning, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-        Text(text = "USER-CONFIRMED TARGET", color = PrimaryText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-        Text(text = "NO AGE OR MAX-HR FORMULA", color = MutedText, fontSize = 12.sp)
-        Text(text = "ADVISORY ONLY", color = MutedText, fontSize = 12.sp)
-        Text(text = "NO DEVICE COMMANDS", color = MutedText, fontSize = 12.sp)
+    ConsoleSetupCard(label = "HOW IT WORKS", borderColor = Zone2Warning) {
+        Text(text = "GUIDED WORKOUT", color = Zone2Warning, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Text(text = "YOUR CONFIRMED TARGET", color = PrimaryText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Text(text = "NOT CALCULATED FROM AGE OR MAX HEART RATE", color = MutedText, fontSize = 12.sp)
+        Text(text = "GUIDANCE ONLY", color = MutedText, fontSize = 12.sp)
+        Text(text = "AUTO ADJUSTS WHEN CONNECTED", color = MutedText, fontSize = 12.sp)
         Text(
-            text = "You confirm the target range; FitOS telemetry does not supply it or evaluate thresholds here.",
+            text = "You choose the target range. It is not set by the treadmill.",
             color = MutedText,
             fontSize = 12.sp,
         )
@@ -155,7 +155,7 @@ private fun Zone2TargetCard(
 ) {
     ConsoleSetupCard(label = "TARGET HEART RATE", modifier = modifier) {
         Text(
-            text = "ENTER THE RANGE YOU CONFIRM",
+            text = "ENTER YOUR TARGET RANGE",
             color = Zone2Warning,
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
@@ -275,10 +275,10 @@ private fun Zone2SourceCard(
     equipmentState: EquipmentReadState,
     modifier: Modifier = Modifier,
 ) {
-    ConsoleSetupCard(label = "SOURCE / READINESS", modifier = modifier) {
-        Zone2ReadoutRow(label = "TARGET SOURCE", value = "USER CONFIRMED")
-        Zone2ReadoutRow(label = "INTENDED HR SOURCE", value = "FITOS EQUIPMENT SNAPSHOT")
-        Zone2ReadoutRow(label = "FITOS STATUS", value = equipmentState.connection.zone2Status())
+    ConsoleSetupCard(label = "HEART RATE SOURCE", modifier = modifier) {
+        Zone2ReadoutRow(label = "TARGET", value = "SET BY YOU")
+        Zone2ReadoutRow(label = "HEART RATE FROM", value = "TREADMILL READING")
+        Zone2ReadoutRow(label = "TREADMILL STATUS", value = equipmentState.connection.zone2Status())
         val bpm = equipmentState.telemetry
             ?.heartRateBpm
             ?.takeIf {
@@ -286,9 +286,9 @@ private fun Zone2SourceCard(
                     equipmentState.equipment?.equipmentType == EquipmentType.RUN &&
                     it > 0
             }
-        Zone2ReadoutRow(label = "CURRENT EQUIPMENT BPM", value = bpm?.let { "$it BPM" } ?: "NOT AVAILABLE")
+        Zone2ReadoutRow(label = "CURRENT HEART RATE", value = bpm?.let { "$it BPM" } ?: "NOT AVAILABLE")
         Text(
-            text = "Telemetry is read-only and does not change the user-confirmed target.",
+            text = "Heart rate readings do not change your target.",
             color = MutedText,
             fontSize = 12.sp,
         )
@@ -302,17 +302,17 @@ private fun Zone2CapsCard(
 ) {
     val effectiveSpeed = SpeedTenths(minOf(state.userMaxSpeed.value, state.machineMaxSpeed.value))
     val effectiveIncline = InclineTenths(minOf(state.userMaxIncline.value, state.machineMaxIncline.value))
-    ConsoleSetupCard(label = "CAPABILITIES", modifier = modifier) {
+    ConsoleSetupCard(label = "SPEED AND INCLINE LIMITS", modifier = modifier) {
         Zone2ReadoutRow(
-            label = "USER CAP",
+            label = "YOUR LIMIT",
             value = "${state.userMaxSpeed.zone2Speed()} MPH / ${state.userMaxIncline.zone2Incline()}%",
         )
         Zone2ReadoutRow(
-            label = "MACHINE CAP",
+            label = "TREADMILL LIMIT",
             value = "${state.machineMaxSpeed.zone2Speed()} MPH / ${state.machineMaxIncline.zone2Incline()}%",
         )
         Zone2ReadoutRow(
-            label = "EFFECTIVE CAP",
+            label = "LIMIT USED",
             value = "${effectiveSpeed.zone2Speed()} MPH / ${effectiveIncline.zone2Incline()}%",
         )
     }
@@ -336,13 +336,13 @@ private fun Zone2ReadoutRow(
 }
 
 private fun EquipmentConnection.zone2Status(): String = when (this) {
-    EquipmentConnection.Connecting -> "CONNECTING TO FITOS"
+    EquipmentConnection.Connecting -> "CONNECTING TO TREADMILL"
     EquipmentConnection.Disconnected -> "EQUIPMENT NOT CONNECTED"
-    EquipmentConnection.Ready -> "FITOS TELEMETRY READY"
+    EquipmentConnection.Ready -> "TREADMILL CONNECTED"
     is EquipmentConnection.EquipmentDisconnected -> "EQUIPMENT DISCONNECTED"
     is EquipmentConnection.ServiceUnavailable -> "EQUIPMENT UNAVAILABLE"
-    is EquipmentConnection.UnsupportedApi -> "FITOS API UNSUPPORTED"
-    is EquipmentConnection.Stale -> "TELEMETRY STALE"
+    is EquipmentConnection.UnsupportedApi -> "TREADMILL UPDATE REQUIRED"
+    is EquipmentConnection.Stale -> "TREADMILL DATA DELAYED"
 }
 
 private fun SpeedTenths.zone2Speed(): String = String.format(Locale.US, "%.1f", value / 10f)

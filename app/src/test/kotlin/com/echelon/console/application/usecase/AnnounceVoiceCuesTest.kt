@@ -162,6 +162,26 @@ class AnnounceVoiceCuesTest {
         return running
     }
 
+    @Test
+    fun `speakFeedback plays pre-recorded clip ID with fallback text and respects mute`() {
+        val clipPlayer = ClipRecordingVoicePlayer()
+        val coach = AnnounceVoiceCues(
+            scripts = { _, _, _ -> "" },
+            player = clipPlayer,
+            clips = { _, _, _ -> emptyList() },
+        )
+
+        coach.speakFeedback("coach_suggest_level_up", "Felt easy! Level up next time.")
+        assertEquals(
+            listOf(ClipCall(listOf("coach_suggest_level_up"), "Felt easy! Level up next time.", interrupt = true)),
+            clipPlayer.calls,
+        )
+
+        coach.setMuted(true)
+        coach.speakFeedback("coach_suggest_sweet_spot", "Right in your sweet spot!")
+        assertEquals(1, clipPlayer.calls.size)
+    }
+
     private fun tick(state: WorkoutSessionState, seconds: Int): WorkoutSessionState {
         val next = advance(state, seconds)
         announce(state, next, WorkoutSessionAction.ADVANCE)

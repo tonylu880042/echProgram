@@ -64,27 +64,27 @@ class CalorieTargetLiveWorkoutScreenTest {
         )
 
         listOf(
-            "CALORIE TARGET PREVIEW",
+            "CALORIE TARGET DETAILS",
             "300 CAL EST",
-            "USER SELECTED",
+            "SELECTED BY YOU",
             "40 MIN",
             "60 MIN",
-            "NOT SESSION DURATION",
-            "NOT CLIENT APPROVED",
+            "SEPARATE FROM WORKOUT LENGTH",
+            "SUGGESTED ONLY",
             "ESTIMATED",
-            "FITOS EQUIPMENT SNAPSHOT CALORIES",
-            "UNIT SEMANTICS UNCONFIRMED",
-            "SESSION RESET UNCONFIRMED",
-            "COMPLETION AUTHORITY NOT APPROVED",
-            "DISPLAY ONLY / NO TARGET PROGRESS",
-            "NO DEVICE COMMANDS",
-            "FITOS SNAPSHOT DISPLAY",
+            "TREADMILL CALORIE READING",
+            "SHOWN AS REPORTED BY TREADMILL",
+            "MAY INCLUDE EARLIER CALORIES",
+            "WORKOUT ENDS ON TIME, NOT CALORIES",
+            "TARGET PROGRESS NOT TRACKED",
+            "AUTO ADJUSTS WHEN CONNECTED",
+            "CURRENT CALORIES",
             "183.25",
-            "500 MS",
-            "FRESH",
+            "0.5 SEC AGO",
+            "UP TO DATE",
             "END WORKOUT",
         ).forEach { text -> composeTestRule.onNodeWithText(text).assertIsDisplayed() }
-        composeTestRule.onAllNodesWithText("PREVIEW ONLY").assertCountEquals(2)
+        composeTestRule.onAllNodesWithText("GUIDED WORKOUT").assertCountEquals(2)
     }
 
     @Test
@@ -103,11 +103,11 @@ class CalorieTargetLiveWorkoutScreenTest {
             ),
         )
 
-        composeTestRule.onNodeWithText("LAST FITOS SNAPSHOT DISPLAY").assertIsDisplayed()
+        composeTestRule.onNodeWithText("LAST CALORIES").assertIsDisplayed()
         composeTestRule.onNodeWithText("1,234.5").assertIsDisplayed()
-        composeTestRule.onNodeWithText("3,000 MS").assertIsDisplayed()
-        composeTestRule.onNodeWithText("STALE").assertIsDisplayed()
-        composeTestRule.onAllNodesWithText("FITOS SNAPSHOT DISPLAY").assertCountEquals(0)
+        composeTestRule.onNodeWithText("3.0 SEC AGO").assertIsDisplayed()
+        composeTestRule.onNodeWithText("DELAYED").assertIsDisplayed()
+        composeTestRule.onAllNodesWithText("CURRENT CALORIES").assertCountEquals(0)
     }
 
     @Test
@@ -127,7 +127,7 @@ class CalorieTargetLiveWorkoutScreenTest {
             composeTestRule.onNodeWithText("${option.estimatedKcal} CAL EST").assertIsDisplayed()
             composeTestRule.onNodeWithText("40 MIN").assertIsDisplayed()
             composeTestRule.onNodeWithText("$proposedMinutes MIN").assertIsDisplayed()
-            composeTestRule.onNodeWithText("NOT SESSION DURATION").assertIsDisplayed()
+            composeTestRule.onNodeWithText("SEPARATE FROM WORKOUT LENGTH").assertIsDisplayed()
         }
     }
 
@@ -146,12 +146,12 @@ class CalorieTargetLiveWorkoutScreenTest {
             ),
         )
 
-        composeTestRule.onNodeWithText("CALORIES DISPLAY UNAVAILABLE").assertIsDisplayed()
+        composeTestRule.onNodeWithText("CALORIES UNAVAILABLE").assertIsDisplayed()
         composeTestRule
             .onNodeWithText(formatLiveCalorieTargetUnavailableReason(reason))
             .assertIsDisplayed()
         composeTestRule.onAllNodesWithText("183.25").assertCountEquals(0)
-        composeTestRule.onAllNodesWithText("SAMPLE AGE").assertCountEquals(0)
+        composeTestRule.onAllNodesWithText("LAST UPDATED").assertCountEquals(0)
     }
 
     @Test
@@ -206,6 +206,9 @@ class CalorieTargetLiveWorkoutScreenTest {
         reasons.forEach { reason ->
             val label = formatLiveCalorieTargetUnavailableReason(reason)
             check(label.isNotBlank()) { "Missing label for $reason" }
+            listOf("FITOS", "API", "SNAPSHOT", "CONTRACT", "TELEMETRY", "TIMESTAMP").forEach { internalTerm ->
+                check(internalTerm !in label) { "Internal wording for $reason: $label" }
+            }
         }
     }
 
@@ -213,12 +216,12 @@ class CalorieTargetLiveWorkoutScreenTest {
     fun `completed and stopped screens retain the typed panel`() {
         val summary = terminalSummary(context())
         setContent(LiveWorkoutUiState.Completed(summary))
-        composeTestRule.onNodeWithText("CALORIE TARGET PREVIEW").assertIsDisplayed()
+        composeTestRule.onNodeWithText("CALORIE TARGET DETAILS").assertIsDisplayed()
         composeTestRule.onNodeWithText("183.25").assertIsDisplayed()
         composeTestRule.onNodeWithText("DONE").assertIsDisplayed()
 
         setContent(LiveWorkoutUiState.Stopped(summary))
-        composeTestRule.onNodeWithText("CALORIE TARGET PREVIEW").assertIsDisplayed()
+        composeTestRule.onNodeWithText("CALORIE TARGET DETAILS").assertIsDisplayed()
         composeTestRule.onNodeWithText("183.25").assertIsDisplayed()
         composeTestRule.onNodeWithText("DONE").assertIsDisplayed()
     }
@@ -235,7 +238,7 @@ class CalorieTargetLiveWorkoutScreenTest {
                 ),
             ),
         )
-        composeTestRule.onAllNodesWithText("CALORIE TARGET PREVIEW").assertCountEquals(0)
+        composeTestRule.onAllNodesWithText("CALORIE TARGET DETAILS").assertCountEquals(0)
 
         setContent(
             LiveWorkoutUiState.Active(
@@ -248,7 +251,7 @@ class CalorieTargetLiveWorkoutScreenTest {
                 ),
             ),
         )
-        composeTestRule.onAllNodesWithText("CALORIE TARGET PREVIEW").assertCountEquals(0)
+        composeTestRule.onAllNodesWithText("CALORIE TARGET DETAILS").assertCountEquals(0)
 
         setContent(
             LiveWorkoutUiState.Active(
@@ -261,7 +264,7 @@ class CalorieTargetLiveWorkoutScreenTest {
                 ),
             ),
         )
-        composeTestRule.onAllNodesWithText("CALORIE TARGET PREVIEW").assertCountEquals(0)
+        composeTestRule.onAllNodesWithText("CALORIE TARGET DETAILS").assertCountEquals(0)
     }
 
     @Test
@@ -277,7 +280,7 @@ class CalorieTargetLiveWorkoutScreenTest {
         try {
             java.util.Locale.setDefault(java.util.Locale.GERMANY)
             org.junit.Assert.assertEquals("1,234.57", formatCalorieTargetDisplay(1_234.567))
-            org.junit.Assert.assertEquals("3,000 MS", formatCalorieTargetSampleAge(3_000L))
+            org.junit.Assert.assertEquals("3.0 SEC AGO", formatCalorieTargetSampleAge(3_000L))
         } finally {
             java.util.Locale.setDefault(previous)
         }

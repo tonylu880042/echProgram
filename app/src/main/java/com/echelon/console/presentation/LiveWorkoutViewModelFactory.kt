@@ -6,6 +6,7 @@ import com.echelon.console.application.usecase.AnnounceVoiceCues
 import com.echelon.console.application.usecase.EquipmentController
 import com.echelon.console.application.usecase.EvaluateCalorieTargetEquipmentSnapshot
 import com.echelon.console.application.usecase.EvaluateZone2EquipmentHeartRate
+import com.echelon.console.application.usecase.GetCurrentFitnessProfile
 import com.echelon.console.application.usecase.GetProgramDetail
 import com.echelon.console.application.usecase.WorkoutSessionController
 
@@ -20,6 +21,7 @@ class LiveWorkoutViewModelFactory(
     /** Called once per ViewModel, so the coach and its player live as long as the ViewModel. */
     private val createVoiceCoach: () -> AnnounceVoiceCues? = { null },
     private val equipmentController: EquipmentController? = null,
+    private val getCurrentFitnessProfile: GetCurrentFitnessProfile = GetCurrentFitnessProfile { null },
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -32,6 +34,7 @@ class LiveWorkoutViewModelFactory(
                 evaluateCalorieTargetEquipmentSnapshot = evaluateCalorieTargetEquipmentSnapshot,
                 announceVoiceCues = createVoiceCoach(),
                 equipmentController = equipmentController,
+                getCurrentFitnessProfile = getCurrentFitnessProfile,
             ) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")

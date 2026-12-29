@@ -137,7 +137,7 @@ private fun LiveHeader(
                 workout.previewMode.disclosureMessage()
             },
             color = LiveDisabledText,
-            fontSize = 11.sp,
+            fontSize = 13.sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
@@ -180,16 +180,16 @@ private fun LiveHeader(
             Text(
                 text = equipmentConnectionTitle(equipmentState.connection),
                 color = LiveDisabledText,
-                fontSize = 11.sp,
+                fontSize = 13.sp,
                 fontFamily = FontFamily.Monospace,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false),
             )
             Text(
-                text = if (fitOsLiveControl) "FITOS CONTROL" else "PREVIEW ONLY",
+                text = if (fitOsLiveControl) "AUTO CONTROL" else "NOT CONNECTED",
                 color = if (fitOsLiveControl) Cyan else LiveWorkoutAmber,
-                fontSize = 11.sp,
+                fontSize = 13.sp,
                 fontWeight = FontWeight.Bold,
                 fontFamily = FontFamily.Monospace,
                 modifier = Modifier
@@ -218,7 +218,7 @@ internal fun LiveVoiceToggle(voiceOn: Boolean, onAction: (LiveWorkoutAction) -> 
         Text(
             text = if (voiceOn) "VOICE ON" else "VOICE OFF",
             color = if (voiceOn) Cyan else LiveDisabledText,
-            fontSize = 11.sp,
+            fontSize = 13.sp,
             fontWeight = FontWeight.Bold,
             fontFamily = FontFamily.Monospace,
         )
@@ -272,7 +272,7 @@ private fun LiveSegmentCard(workout: LiveWorkoutReadModel, countdown: Boolean, m
                     Text(
                         text = "TIME LEFT IN $segmentName",
                         color = MutedText,
-                        fontSize = 11.sp,
+                        fontSize = 13.sp,
                         fontFamily = FontFamily.Monospace,
                     )
                 }
@@ -289,7 +289,7 @@ private fun LiveSegmentCard(workout: LiveWorkoutReadModel, countdown: Boolean, m
                         text = "${formatWorkoutClock(segmentElapsed)} ELAPSED · " +
                             "${formatWorkoutClock(segmentLeft)} LEFT",
                         color = MutedText,
-                        fontSize = 11.sp,
+                        fontSize = 13.sp,
                         fontFamily = FontFamily.Monospace,
                     )
                 }
@@ -307,7 +307,7 @@ private fun LiveSegmentCard(workout: LiveWorkoutReadModel, countdown: Boolean, m
                         next.targetIncline.value - segment.targetIncline.value,
                     )
                     workout.nextSegment?.effort?.let { effort ->
-                        Text(effort.talkTest, color = PrimaryText, fontSize = 13.sp)
+                        Text(effort.talkTest, color = PrimaryText, fontSize = 15.sp)
                     }
                 }
                 workout.isPaused -> {
@@ -335,7 +335,7 @@ private fun LiveSegmentCard(workout: LiveWorkoutReadModel, countdown: Boolean, m
                     Text(
                         text = "IN ${formatWorkoutClock(segmentLeft)}",
                         color = MutedText,
-                        fontSize = 12.sp,
+                        fontSize = 14.sp,
                         fontFamily = FontFamily.Monospace,
                     )
                 }
@@ -359,7 +359,7 @@ private fun CardLabel(text: String, color: Color, modifier: Modifier = Modifier)
     Text(
         text = text,
         color = color,
-        fontSize = 12.sp,
+        fontSize = 14.sp,
         fontWeight = FontWeight.Bold,
         fontFamily = FontFamily.Monospace,
         maxLines = 1,
@@ -446,7 +446,7 @@ private fun RowScope.StatTile(label: String, value: String, unit: String) {
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(label, color = MutedText, fontSize = 10.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
+        Text(label, color = MutedText, fontSize = 12.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 value,
@@ -456,7 +456,7 @@ private fun RowScope.StatTile(label: String, value: String, unit: String) {
                 fontFamily = FontFamily.Monospace,
             )
             if (unit.isNotEmpty()) {
-                Text(unit, color = MutedText, fontSize = 12.sp, modifier = Modifier.padding(bottom = 3.dp))
+                Text(unit, color = MutedText, fontSize = 14.sp, modifier = Modifier.padding(bottom = 3.dp))
             }
         }
     }
@@ -577,10 +577,10 @@ private fun RowScope.CompactTargetTile(
             CompactStepButton("−", "Decrease $label", ConsoleSoundKind.STEP_DOWN, onDecrease)
         }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
-            Text(label, color = MutedText, fontSize = 10.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
+            Text(label, color = MutedText, fontSize = 12.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(value, color = PrimaryText, fontSize = 22.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
-                Text(unit, color = MutedText, fontSize = 12.sp, modifier = Modifier.padding(bottom = 2.dp))
+                Text(unit, color = MutedText, fontSize = 14.sp, modifier = Modifier.padding(bottom = 2.dp))
             }
         }
         if (interactive) {

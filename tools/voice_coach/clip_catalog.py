@@ -438,6 +438,37 @@ def full_clips() -> tuple[VoiceClipSpec, ...]:
         VoiceClipSpec("conn_incline", "Incline:", STYLE_STEADY_DIRECTIVE),
         # Fallback program intro
         VoiceClipSpec("prog_start_default", "Let's start your workout.", STYLE_ENERGETIC_COACH),
+        # Post-workout adherence, peak praise & 1-tap RPE interactive coaching cues
+        VoiceClipSpec(
+            "coach_strong_complete",
+            "You nailed every single block today! That consistency is paying off.",
+            STYLE_ENERGETIC_COACH,
+        ),
+        VoiceClipSpec(
+            "coach_peak_conquered",
+            "You crushed the hardest block of the session! Strong finish from here.",
+            STYLE_INTENSE_PEAK,
+        ),
+        VoiceClipSpec(
+            "coach_suggest_level_up",
+            "Felt easy and you hit every target! Next time, bump the intensity up or retake your fitness assessment to level up.",
+            STYLE_ENERGETIC_COACH,
+        ),
+        VoiceClipSpec(
+            "coach_suggest_sweet_spot",
+            "Right in your sweet spot! Keep this rhythm going and your endurance will keep climbing.",
+            STYLE_ENERGETIC_COACH,
+        ),
+        VoiceClipSpec(
+            "coach_suggest_consolidate",
+            "Tough session, and you stayed with it! Lock in this level for a couple more workouts, and take a recovery walk tomorrow.",
+            STYLE_COOLDOWN_COACH,
+        ),
+        VoiceClipSpec(
+            "coach_suggest_rebuild",
+            "Every minute counts! Next time, start with a lighter intensity or a recovery walk to build momentum.",
+            STYLE_COOLDOWN_COACH,
+        ),
     ]
 
     # 22 programs: spoken start title + start/peak/halfway persona lines

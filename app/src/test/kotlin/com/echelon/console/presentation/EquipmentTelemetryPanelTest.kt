@@ -34,7 +34,7 @@ class EquipmentTelemetryPanelTest {
         setContent(EquipmentReadState(connection = EquipmentConnection.ServiceUnavailable("timeout")))
 
         composeTestRule.onNodeWithText("EQUIPMENT UNAVAILABLE").assertIsDisplayed()
-        composeTestRule.onNodeWithText("FitOS equipment service is not available.").assertIsDisplayed()
+        composeTestRule.onNodeWithText("The treadmill connection is not available.").assertIsDisplayed()
     }
 
     @Test
@@ -64,7 +64,7 @@ class EquipmentTelemetryPanelTest {
             ),
         )
 
-        composeTestRule.onNodeWithText("LIVE TELEMETRY").assertIsDisplayed()
+        composeTestRule.onNodeWithText("LIVE READINGS").assertIsDisplayed()
         composeTestRule.onNodeWithText("00:12:34").assertIsDisplayed()
         composeTestRule.onNodeWithText("8.0 MPH").assertIsDisplayed()
         composeTestRule.onNodeWithText("3 LEVEL").assertIsDisplayed()
@@ -90,8 +90,8 @@ class EquipmentTelemetryPanelTest {
             ),
         )
 
-        composeTestRule.onNodeWithText("TELEMETRY STALE").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Waiting for a fresh FitOS reading.").assertIsDisplayed()
+        composeTestRule.onNodeWithText("TREADMILL DATA DELAYED").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Waiting for a new treadmill reading.").assertIsDisplayed()
     }
 
     private fun setContent(state: EquipmentReadState) {

@@ -5,6 +5,7 @@ import com.ucare.fitosequipmentsdk.EquipmentLimits
 import com.ucare.fitosequipmentsdk.EquipmentServiceClient
 import com.ucare.fitosequipmentsdk.EquipmentSnapshot
 import com.ucare.fitosequipmentsdk.EquipmentState
+import com.ucare.fitosequipmentsdk.FitnessResult
 
 internal class AndroidFitOsClientFactory(
     private val context: Context,
@@ -52,6 +53,9 @@ private class AndroidFitOsClient(
 
     override fun getLimits(): FitOsLimitsPayload? = serviceClient.getLimits()?.toPayload()
 
+    override fun getFitnessResult(): FitOsFitnessResultPayload? =
+        serviceClient.fitnessResult?.toPayload()
+
     override fun startRecordedSession() = serviceClient.startRecordedSession()
 
     override fun endRecordedSession(upload: Boolean) = serviceClient.endRecordedSession(upload)
@@ -90,4 +94,14 @@ private fun EquipmentLimits.toPayload(): FitOsLimitsPayload = FitOsLimitsPayload
     runInclineMax = runInclineMax,
     runSpeedMinKmh = runSpeedMinKmh,
     runSpeedMaxKmh = runSpeedMaxKmh,
+)
+
+private fun FitnessResult.toPayload(): FitOsFitnessResultPayload = FitOsFitnessResultPayload(
+    protocol = protocol,
+    assessedAtMs = assessedAtMs,
+    fitLevel = fitLevel,
+    vo2Max = vo2Max,
+    hrMax = hrMax,
+    thresholdPaceSecPerKm = thresholdPaceSecPerKm,
+    maxSafeInclinePct = maxSafeInclinePct,
 )

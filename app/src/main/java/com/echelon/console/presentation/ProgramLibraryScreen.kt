@@ -101,7 +101,7 @@ private fun ProgramLibraryContent(
     when (state) {
         ProgramLibraryUiState.Loading -> ProgramLibraryStatus(
             title = "LOADING PROGRAM LIBRARY",
-            message = "Reading program telemetry profiles.",
+            message = "Loading programs.",
         )
 
         is ProgramLibraryUiState.Error -> ProgramLibraryStatus(
@@ -399,7 +399,7 @@ private fun HeroCaption(text: String) {
     Text(
         text = text,
         color = MutedText,
-        fontSize = 11.sp,
+        fontSize = 13.sp,
         fontWeight = FontWeight.Bold,
         letterSpacing = 0.5.sp,
     )
@@ -408,8 +408,8 @@ private fun HeroCaption(text: String) {
 @Composable
 private fun Metric(label: String, value: String) {
     Column {
-        Text(text = label, color = MutedText, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-        Text(text = value, color = PrimaryText, fontFamily = FontFamily.Monospace, fontSize = 20.sp)
+        Text(text = label, color = MutedText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Text(text = value, color = PrimaryText, fontFamily = FontFamily.Monospace, fontSize = 22.sp)
     }
 }
 
@@ -444,7 +444,7 @@ private fun AllProgramsSection(
                 Text(
                     text = countLabel,
                     color = MutedText,
-                    fontSize = 12.sp,
+                    fontSize = 14.sp,
                     fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.Medium,
                 )
@@ -455,7 +455,7 @@ private fun AllProgramsSection(
                     colors = ButtonDefaults.textButtonColors(contentColor = Cyan),
                     modifier = Modifier.heightIn(min = 48.dp),
                 ) {
-                    Text(text = "FILTER", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(text = "FILTER", fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 }
                 if (filterOpen) {
                     Surface(
@@ -469,7 +469,7 @@ private fun AllProgramsSection(
                                 Text(
                                     text = category.label,
                                     color = PrimaryText,
-                                    fontSize = 13.sp,
+                                    fontSize = 15.sp,
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .heightIn(min = 48.dp)
@@ -500,7 +500,7 @@ private fun AllProgramsSection(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(text = "NO MATCHING PROGRAMS", color = PrimaryText, fontWeight = FontWeight.Bold)
                     Text(
-                        text = "No ${activeCategory.label} profiles are available.",
+                        text = "No ${activeCategory.label} programs are available.",
                         color = MutedText,
                         fontSize = 14.sp,
                     )
@@ -566,7 +566,7 @@ private fun ProgramCard(
                 Text(
                     text = program.category.label,
                     color = MutedText,
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

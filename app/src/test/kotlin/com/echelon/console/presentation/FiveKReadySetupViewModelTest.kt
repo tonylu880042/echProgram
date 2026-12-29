@@ -199,7 +199,7 @@ class FiveKReadySetupViewModelTest {
             viewModel.onAction(ProgramSetupAction.GenerateFiveKReadyPreview)
 
             val state = viewModel.state.value as ProgramSetupUiState.FiveKReadyConfiguring
-            assertEquals("CAPABILITIES CANNOT SUPPORT THIS PREVIEW", state.errorMessage)
+            assertEquals("THIS PLAN DOES NOT FIT YOUR SPEED AND INCLINE LIMITS", state.errorMessage)
             assertNull(coordinator.currentState())
         } finally {
             Dispatchers.resetMain()

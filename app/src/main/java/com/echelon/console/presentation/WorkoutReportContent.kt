@@ -1,6 +1,7 @@
 package com.echelon.console.presentation
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -21,7 +23,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -29,9 +33,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.echelon.console.domain.EffortLevel
+import com.echelon.console.domain.PostWorkoutFeeling
+import com.echelon.console.domain.ProgramId
 import com.echelon.console.domain.ProgramPreviewMode
 import com.echelon.console.domain.SegmentOutcome
 import com.echelon.console.domain.SegmentReport
+import com.echelon.console.domain.WorkoutCoachingInsight
 import com.echelon.console.domain.WorkoutReport
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -41,7 +48,7 @@ internal const val REPORT_ESTIMATE_CAVEAT =
 
 private val TileShape = RoundedCornerShape(6.dp)
 private val BarShape = RoundedCornerShape(topStart = 3.dp, topEnd = 3.dp)
-private val ReportBarArea = 150.dp
+private val ReportBarArea = 104.dp
 
 /** Screen 7: the measured session time first, target-based estimates marked, then the segment record. */
 @Composable
@@ -49,6 +56,8 @@ internal fun WorkoutReportContent(
     title: String,
     summary: LiveWorkoutSummary,
     onDone: () -> Unit,
+    onSelectFeeling: (PostWorkoutFeeling) -> Unit = {},
+    onOpenNextProgram: ((ProgramId) -> Unit)? = null,
 ) {
     val report = summary.report
     Column(modifier = Modifier.fillMaxSize()) {
@@ -56,29 +65,35 @@ internal fun WorkoutReportContent(
             modifier = Modifier
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(horizontal = 24.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            ReportBody(title, summary, report)
+            ReportBody(title, summary, report, onSelectFeeling, onOpenNextProgram)
         }
         // DONE stays pinned below the scroll area so it is reachable at any font scale.
         LiveWorkoutActionButton(
             label = "DONE",
             onClick = onDone,
             modifier = Modifier
-                .padding(horizontal = 24.dp, vertical = 16.dp)
+                .padding(horizontal = 24.dp, vertical = 10.dp)
                 .widthIn(min = 200.dp),
         )
     }
 }
 
 @Composable
-private fun ReportBody(title: String, summary: LiveWorkoutSummary, report: WorkoutReport?) {
+private fun ReportBody(
+    title: String,
+    summary: LiveWorkoutSummary,
+    report: WorkoutReport?,
+    onSelectFeeling: (PostWorkoutFeeling) -> Unit,
+    onOpenNextProgram: ((ProgramId) -> Unit)?,
+) {
     Column {
         Text(text = title, color = Cyan, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         Text(text = summary.programTitle, color = PrimaryText, fontSize = 30.sp, fontWeight = FontWeight.Bold)
         if (summary.previewMode != ProgramPreviewMode.FIXED_PROFILE_PREVIEW) {
-            Text(text = summary.previewMode.disclosureMessage(), color = MutedText, fontSize = 13.sp)
+            Text(text = summary.previewMode.disclosureMessage(), color = MutedText, fontSize = 14.sp)
         }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -102,7 +117,15 @@ private fun ReportBody(title: String, summary: LiveWorkoutSummary, report: Worko
         }
     }
     if (report != null) {
-        Text(text = REPORT_ESTIMATE_CAVEAT, color = MutedText, fontSize = 12.sp)
+        Text(text = REPORT_ESTIMATE_CAVEAT, color = MutedText, fontSize = 14.sp)
+        summary.coachingInsight?.let { insight ->
+            CoachInsightCard(
+                insight = insight,
+                selectedFeeling = summary.selectedFeeling,
+                onSelectFeeling = onSelectFeeling,
+                onOpenNextProgram = onOpenNextProgram,
+            )
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             SegmentBars(report, Modifier.weight(1.1f))
             SegmentTable(report, Modifier.weight(1f))
@@ -132,7 +155,7 @@ private fun RowScope.ReportTile(
             .background(CarbonHigh, TileShape)
             .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
-        Text(text = label, color = MutedText, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        Text(text = label, color = MutedText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
         Text(
             text = value,
             color = if (emphasis) Cyan else PrimaryText,
@@ -141,7 +164,7 @@ private fun RowScope.ReportTile(
             fontWeight = FontWeight.Bold,
             maxLines = 1,
         )
-        Text(text = detail.orEmpty(), color = MutedText, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        Text(text = detail.orEmpty(), color = MutedText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -154,7 +177,7 @@ private fun SegmentBars(report: WorkoutReport, modifier: Modifier) {
             .padding(16.dp)
             .semantics { contentDescription = barsDescription(report) },
     ) {
-        Text(text = "SEGMENTS", color = MutedText, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        Text(text = "SEGMENTS", color = MutedText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -198,7 +221,7 @@ private fun SegmentBars(report: WorkoutReport, modifier: Modifier) {
 private fun LegendSwatch(color: Color, label: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.padding(end = 6.dp).size(12.dp).background(color))
-        Text(text = label, color = MutedText, fontSize = 10.sp)
+        Text(text = label, color = MutedText, fontSize = 12.sp)
     }
 }
 
@@ -233,7 +256,7 @@ private fun TableRow(
     header: Boolean = false,
     statusColor: Color = MutedText,
 ) {
-    val size = if (header) 10.sp else 13.sp
+    val size = if (header) 12.sp else 14.sp
     val color = if (header) MutedText else PrimaryText
     val family = if (header) FontFamily.Default else FontFamily.Monospace
     Row(
@@ -259,3 +282,153 @@ private fun barsDescription(report: WorkoutReport): String =
     report.segments.joinToString(prefix = "Segment results: ") { segment: SegmentReport ->
         "${segment.segment.name} ${outcomeLabel(segment.outcome).lowercase(Locale.US)}"
     }
+
+@Composable
+private fun CoachInsightCard(
+    insight: WorkoutCoachingInsight,
+    selectedFeeling: PostWorkoutFeeling?,
+    onSelectFeeling: (PostWorkoutFeeling) -> Unit,
+    onOpenNextProgram: ((ProgramId) -> Unit)?,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(CarbonLow, TileShape)
+            .border(width = 1.dp, color = RuleColor, shape = TileShape)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = insight.headline,
+                color = Cyan,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold,
+            )
+            if (insight.suggestFitnessRetest) {
+                Text(
+                    text = "RETEST RECOMMENDED",
+                    color = ConsoleCanvas,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier
+                        .background(Cyan, RoundedCornerShape(4.dp))
+                        .padding(horizontal = 8.dp, vertical = 3.dp),
+                )
+            }
+        }
+        Text(
+            text = insight.recommendation,
+            color = PrimaryText,
+            fontSize = 16.sp,
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(
+                modifier = Modifier.weight(1.2f),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    text = "HOW DID THAT FEEL?",
+                    color = MutedText,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    PostWorkoutFeeling.entries.forEach { feeling ->
+                        val selected = selectedFeeling == feeling
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 44.dp)
+                                .background(
+                                    color = if (selected) Cyan else CarbonHigh,
+                                    shape = RoundedCornerShape(4.dp),
+                                )
+                                .border(
+                                    width = 1.dp,
+                                    color = if (selected) Cyan else RuleColor,
+                                    shape = RoundedCornerShape(4.dp),
+                                )
+                                .consoleClickable { onSelectFeeling(feeling) }
+                                .semantics {
+                                    role = Role.Button
+                                    contentDescription = "Feeling ${feeling.label}"
+                                },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = feeling.label,
+                                color = if (selected) ConsoleCanvas else PrimaryText,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+                    }
+                }
+            }
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .background(CarbonHigh, RoundedCornerShape(4.dp))
+                    .border(width = 1.dp, color = RuleColor, shape = RoundedCornerShape(4.dp))
+                    .padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text(
+                    text = "RECOMMENDED NEXT",
+                    color = MutedText,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    text = insight.nextProgram.title,
+                    color = Cyan,
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    text = insight.nextProgram.reason,
+                    color = MutedText,
+                    fontSize = 14.sp,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (onOpenNextProgram != null) {
+                    Box(
+                        modifier = Modifier
+                            .padding(top = 4.dp)
+                            .heightIn(min = 44.dp)
+                            .background(Cyan, RoundedCornerShape(4.dp))
+                            .consoleClickable { onOpenNextProgram(insight.nextProgram.programId) }
+                            .semantics {
+                                role = Role.Button
+                                contentDescription = "TRY ${insight.nextProgram.title}"
+                            }
+                            .padding(horizontal = 14.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = "TRY ${insight.nextProgram.title}",
+                            color = ConsoleCanvas,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}

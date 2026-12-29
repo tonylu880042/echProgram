@@ -501,7 +501,7 @@ class ProgramSetupViewModelTest {
             advanceUntilIdle()
             unsafeViewModel.onAction(ProgramSetupAction.StartDefault)
             val configuring = unsafeViewModel.state.value as ProgramSetupUiState.Configuring
-            assertEquals("Unable to generate workout preview", configuring.errorMessage)
+            assertEquals("Unable to create this plan", configuring.errorMessage)
             assertNull(unsafeCoordinator.currentState())
         } finally {
             Dispatchers.resetMain()
@@ -531,7 +531,7 @@ class ProgramSetupViewModelTest {
             viewModel.onAction(ProgramSetupAction.AcceptSurprisePlan)
 
             assertEquals(
-                ProgramSetupUiState.Error("Unable to accept workout preview"),
+                ProgramSetupUiState.Error("Unable to start this plan"),
                 viewModel.state.value,
             )
             assertTrue(coordinator.currentState() is WorkoutSessionState.Running)

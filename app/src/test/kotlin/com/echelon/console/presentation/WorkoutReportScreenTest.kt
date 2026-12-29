@@ -10,9 +10,11 @@ import androidx.compose.ui.test.performClick
 import com.echelon.console.MainActivity
 import com.echelon.console.domain.EquipmentReadState
 import com.echelon.console.domain.InclineTenths
+import com.echelon.console.domain.PostWorkoutFeeling
 import com.echelon.console.domain.ProgramId
 import com.echelon.console.domain.ProgramPreviewMode
 import com.echelon.console.domain.SpeedTenths
+import com.echelon.console.domain.WorkoutCoachingAdvisor
 import com.echelon.console.domain.WorkoutReport
 import com.echelon.console.domain.WorkoutSessionResult
 import com.echelon.console.domain.WorkoutSessionState
@@ -66,6 +68,45 @@ class WorkoutReportScreenTest {
         composeTestRule.onNodeWithText("1 OF 3").assertIsDisplayed()
         composeTestRule.onNodeWithText("ENDED HERE").assertIsDisplayed()
         composeTestRule.onNodeWithText("NOT REACHED").assertIsDisplayed()
+    }
+
+    @Test
+    fun `coach insight card exposes 1-tap feeling buttons and recommended next program action`() {
+        val completed = (advance(start(), 360) as WorkoutSessionState.Completed).toReport()
+        val insight = WorkoutCoachingAdvisor.evaluate(
+            report = completed,
+            feeling = PostWorkoutFeeling.TOO_EASY,
+            fitnessProfile = null,
+            nowEpochMillis = 1_750_000_000_000L,
+        )
+        var pickedFeeling: PostWorkoutFeeling? = null
+        var nextProgramOpened: ProgramId? = null
+
+        composeTestRule.activity.setContent {
+            LiveWorkoutScreen(
+                state = LiveWorkoutUiState.Completed(
+                    summary(completed).copy(
+                        selectedFeeling = PostWorkoutFeeling.TOO_EASY,
+                        coachingInsight = insight,
+                    ),
+                ),
+                equipmentState = EquipmentReadState(),
+                onAction = { action ->
+                    if (action is LiveWorkoutAction.SelectPostWorkoutFeeling) {
+                        pickedFeeling = action.feeling
+                    }
+                },
+                onBackToPrograms = {},
+                onOpenNextProgram = { nextProgramOpened = it },
+            )
+        }
+
+        composeTestRule.onNodeWithText("HOW DID THAT FEEL?").assertIsDisplayed()
+        composeTestRule.onNodeWithText("JUST RIGHT").assertIsDisplayed().performClick()
+        assertEquals(PostWorkoutFeeling.JUST_RIGHT, pickedFeeling)
+
+        composeTestRule.onNodeWithText("TRY SWEAT 30").assertIsDisplayed().performClick()
+        assertEquals(ProgramId("SWEAT_30"), nextProgramOpened)
     }
 
     private fun setContent(state: LiveWorkoutUiState, onDone: () -> Unit = {}) {

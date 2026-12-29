@@ -50,16 +50,16 @@ internal fun LiveZone2HeartRatePanel(
             second = "SOURCE" to context.intendedSource.liveLabel(),
         )
         Zone2PanelPair(
-            first = "TARGET ORIGIN" to "USER-CONFIRMED TARGET",
-            second = "PREVIEW STATUS" to context.previewStatus.liveLabel(),
+            first = "TARGET TYPE" to "YOUR CONFIRMED TARGET",
+            second = "WORKOUT TYPE" to context.previewStatus.liveLabel(),
         )
         Zone2PanelPair(
-            first = "ADVICE MODE" to context.adviceMode.liveLabel(),
-            second = "THRESHOLD MODE" to context.thresholdMode.liveLabel(),
+            first = "COACHING" to context.adviceMode.liveLabel(),
+            second = "ZONE CHECK" to context.thresholdMode.liveLabel(),
         )
         Zone2PanelPair(
-            first = "HYSTERESIS" to context.hysteresisStatus.liveLabel(),
-            second = "" to "NO DEVICE COMMANDS",
+            first = "STATUS UPDATES" to context.hysteresisStatus.liveLabel(),
+            second = "" to "AUTO ADJUSTS WHEN CONNECTED",
             secondValueColor = LiveWorkoutAmber,
         )
         when (val reading = context.reading) {
@@ -82,7 +82,7 @@ private fun Zone2EvaluatedReading(
             }
         ) to "${reading.currentBpm} BPM",
         firstValueColor = reading.status.liveColor(),
-        second = "SAMPLE AGE" to formatZone2SampleAge(reading.sampleAgeMillis),
+        second = "LAST UPDATED" to formatZone2SampleAge(reading.sampleAgeMillis),
     )
     Zone2PanelPair(
         first = "STATUS" to reading.status.liveLabel(),
@@ -156,67 +156,35 @@ private fun Zone2PanelPair(
 }
 
 internal fun formatZone2SampleAge(sampleAgeMillis: Long): String =
-    String.format(Locale.US, "%,d MS", sampleAgeMillis)
+    String.format(Locale.US, "%.1f SEC AGO", sampleAgeMillis / 1000.0)
 
 internal fun formatZone2UnavailableReason(
     reason: LiveZone2HeartRateUnavailableReason,
 ): String = when (reason) {
-    is LiveZone2HeartRateUnavailableReason.EvaluationSnapshotMismatch ->
-        "EVALUATION SNAPSHOT MISMATCH: ${reason.field.liveLabel()}"
+    is LiveZone2HeartRateUnavailableReason.SourceUnavailable -> reason.reason.liveLabel()
 
-    is LiveZone2HeartRateUnavailableReason.ContextContractMismatch ->
-        "CONTEXT CONTRACT MISMATCH: ${reason.field.liveLabel()}"
-
-    is LiveZone2HeartRateUnavailableReason.SourceUnavailable ->
-        reason.reason.liveLabel()
-
-    LiveZone2HeartRateUnavailableReason.MissingEquipmentDescriptor ->
-        "EQUIPMENT DESCRIPTOR MISSING"
+    LiveZone2HeartRateUnavailableReason.MissingEquipmentDescriptor,
+    LiveZone2HeartRateUnavailableReason.MissingTelemetry,
+    -> "WAITING FOR TREADMILL DATA"
 
     is LiveZone2HeartRateUnavailableReason.UnsupportedEquipment ->
-        "UNSUPPORTED EQUIPMENT: ${reason.equipmentType.liveLabel()}"
+        "NOT SUPPORTED ON THIS EQUIPMENT: ${reason.equipmentType.liveLabel()}"
 
-    LiveZone2HeartRateUnavailableReason.MissingTelemetry ->
-        "EQUIPMENT TELEMETRY MISSING"
-
-    is LiveZone2HeartRateUnavailableReason.InvalidHeartRateSample ->
-        "INVALID HEART RATE SAMPLE: ${reason.reason.liveLabel()}"
-
-    is LiveZone2HeartRateUnavailableReason.EvaluatorFailure ->
-        "HEART RATE EVALUATION FAILED: ${reason.reason.liveLabel()}"
-}
-
-private fun LiveZone2HeartRateSnapshotField.liveLabel(): String = when (this) {
-    LiveZone2HeartRateSnapshotField.TARGET -> "TARGET"
-    LiveZone2HeartRateSnapshotField.PREVIEW_STATUS -> "PREVIEW STATUS"
-    LiveZone2HeartRateSnapshotField.ADVICE_MODE -> "ADVICE MODE"
-    LiveZone2HeartRateSnapshotField.THRESHOLD_MODE -> "THRESHOLD MODE"
-    LiveZone2HeartRateSnapshotField.HYSTERESIS_STATUS -> "HYSTERESIS STATUS"
-}
-
-private fun LiveZone2HeartRateContextField.liveLabel(): String = when (this) {
-    LiveZone2HeartRateContextField.PROGRAM_ID -> "PROGRAM ID"
-    LiveZone2HeartRateContextField.INTENDED_SOURCE -> "INTENDED SOURCE"
-    LiveZone2HeartRateContextField.PREVIEW_STATUS -> "PREVIEW STATUS"
-    LiveZone2HeartRateContextField.ADVICE_MODE -> "ADVICE MODE"
-    LiveZone2HeartRateContextField.THRESHOLD_MODE -> "THRESHOLD MODE"
-    LiveZone2HeartRateContextField.HYSTERESIS_STATUS -> "HYSTERESIS STATUS"
+    is LiveZone2HeartRateUnavailableReason.EvaluationSnapshotMismatch,
+    is LiveZone2HeartRateUnavailableReason.ContextContractMismatch,
+    is LiveZone2HeartRateUnavailableReason.InvalidHeartRateSample,
+    is LiveZone2HeartRateUnavailableReason.EvaluatorFailure,
+    -> "WAITING FOR A VALID HEART RATE READING"
 }
 
 private fun LiveZone2HeartRateSourceReason.liveLabel(): String = when (this) {
-    LiveZone2HeartRateSourceReason.Connecting -> "FITOS SOURCE CONNECTING"
-    LiveZone2HeartRateSourceReason.Disconnected -> "FITOS SOURCE DISCONNECTED"
-    is LiveZone2HeartRateSourceReason.ServiceUnavailable ->
-        "FITOS SERVICE UNAVAILABLE: ${reason}"
-
-    is LiveZone2HeartRateSourceReason.UnsupportedApi ->
-        "FITOS API UNSUPPORTED: VERSION ${apiVersion}"
-
-    is LiveZone2HeartRateSourceReason.EquipmentDisconnected ->
-        status?.let { "EQUIPMENT DISCONNECTED: $it" } ?: "EQUIPMENT DISCONNECTED"
-
-    LiveZone2HeartRateSourceReason.Ready -> "FITOS SOURCE READY"
-    is LiveZone2HeartRateSourceReason.Stale -> "FITOS SAMPLE STALE: ${ageMillis} MS OLD"
+    LiveZone2HeartRateSourceReason.Connecting -> "CONNECTING TO TREADMILL"
+    LiveZone2HeartRateSourceReason.Disconnected -> "TREADMILL NOT CONNECTED"
+    is LiveZone2HeartRateSourceReason.ServiceUnavailable -> "TREADMILL CONNECTION UNAVAILABLE"
+    is LiveZone2HeartRateSourceReason.UnsupportedApi -> "TREADMILL SOFTWARE UPDATE REQUIRED"
+    is LiveZone2HeartRateSourceReason.EquipmentDisconnected -> "TREADMILL DISCONNECTED"
+    LiveZone2HeartRateSourceReason.Ready -> "TREADMILL CONNECTED"
+    is LiveZone2HeartRateSourceReason.Stale -> "TREADMILL DATA DELAYED"
 }
 
 private fun EquipmentType.liveLabel(): String = when (this) {
@@ -227,44 +195,24 @@ private fun EquipmentType.liveLabel(): String = when (this) {
     EquipmentType.UNKNOWN -> "UNKNOWN"
 }
 
-private fun LiveZone2HeartRateSampleReason.liveLabel(): String = when (this) {
-    LiveZone2HeartRateSampleReason.MissingBpm -> "BPM MISSING"
-    LiveZone2HeartRateSampleReason.MissingTimestamp -> "TIMESTAMP MISSING"
-    is LiveZone2HeartRateSampleReason.NonPositiveBpm -> "BPM NOT POSITIVE: ${value}"
-    is LiveZone2HeartRateSampleReason.NegativeTimestamp -> "TIMESTAMP NEGATIVE: ${value}"
-}
-
-private fun LiveZone2HeartRateEvaluatorReason.liveLabel(): String = when (this) {
-    LiveZone2HeartRateEvaluatorReason.MissingTarget -> "TARGET MISSING"
-    LiveZone2HeartRateEvaluatorReason.MissingHeartRate -> "HEART RATE MISSING"
-    is LiveZone2HeartRateEvaluatorReason.InvalidNowElapsedRealtimeMillis ->
-        "CLOCK VALUE INVALID: ${value} MS"
-
-    is LiveZone2HeartRateEvaluatorReason.InvalidStaleAfterMillis ->
-        "FRESHNESS WINDOW INVALID: ${value} MS"
-
-    is LiveZone2HeartRateEvaluatorReason.FutureSampleTimestamp ->
-        "SAMPLE IS FROM THE FUTURE: ${sampleElapsedRealtimeMillis} MS > ${nowElapsedRealtimeMillis} MS"
-}
-
 private fun Zone2HeartRateIntendedSource.liveLabel(): String = when (this) {
-    Zone2HeartRateIntendedSource.FITOS_EQUIPMENT_SNAPSHOT -> "FITOS EQUIPMENT SNAPSHOT"
+    Zone2HeartRateIntendedSource.FITOS_EQUIPMENT_SNAPSHOT -> "TREADMILL READING"
 }
 
 private fun Zone2HeartRatePreviewStatus.liveLabel(): String = when (this) {
-    Zone2HeartRatePreviewStatus.PREVIEW_ONLY -> "PREVIEW ONLY"
+    Zone2HeartRatePreviewStatus.PREVIEW_ONLY -> "GUIDED WORKOUT"
 }
 
 private fun Zone2HeartRateAdviceMode.liveLabel(): String = when (this) {
-    Zone2HeartRateAdviceMode.ADVISORY_ONLY -> "ADVISORY ONLY"
+    Zone2HeartRateAdviceMode.ADVISORY_ONLY -> "GUIDANCE ONLY"
 }
 
 private fun Zone2HeartRateThresholdMode.liveLabel(): String = when (this) {
-    Zone2HeartRateThresholdMode.DIRECT_THRESHOLD_PREVIEW -> "DIRECT THRESHOLD PREVIEW"
+    Zone2HeartRateThresholdMode.DIRECT_THRESHOLD_PREVIEW -> "COMPARED TO YOUR RANGE"
 }
 
 private fun Zone2HeartRateHysteresisStatus.liveLabel(): String = when (this) {
-    Zone2HeartRateHysteresisStatus.NO_HYSTERESIS_APPROVED -> "NO HYSTERESIS APPROVED"
+    Zone2HeartRateHysteresisStatus.NO_HYSTERESIS_APPROVED -> "IMMEDIATE"
 }
 
 private fun Zone2HeartRateStatus.liveLabel(): String = when (this) {

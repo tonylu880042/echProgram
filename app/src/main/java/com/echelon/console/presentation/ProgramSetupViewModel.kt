@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.echelon.console.application.usecase.GenerateFiveKReadySessionDraft
 import com.echelon.console.application.usecase.GenerateSurpriseWorkoutDraft
 import com.echelon.console.application.usecase.GenerateVerticalWorkoutDraft
+import com.echelon.console.application.usecase.GetCurrentFitnessProfile
 import com.echelon.console.application.usecase.GetProgramDetail
 import com.echelon.console.application.usecase.ProgramDetailResult
 import com.echelon.console.application.usecase.StartCalorieTargetPreview
@@ -17,6 +18,9 @@ import com.echelon.console.application.usecase.StartZone2WorkoutPreview
 import com.echelon.console.domain.CalorieTargetOption
 import com.echelon.console.domain.DeviceCapabilities
 import com.echelon.console.domain.DurationMinutes
+import com.echelon.console.domain.FitnessAssessmentProfile
+import com.echelon.console.domain.FitnessIntensityAdvisor
+import com.echelon.console.domain.FitnessSettingsSuggestion
 import com.echelon.console.domain.PlanSettings
 import com.echelon.console.domain.ProgramDetail
 import com.echelon.console.domain.ProgramId
@@ -45,6 +49,8 @@ class ProgramSetupViewModel(
     private val generateVerticalWorkoutDraft: GenerateVerticalWorkoutDraft,
     private val startZone2WorkoutPreview: StartZone2WorkoutPreview,
     private val startCalorieTargetPreview: StartCalorieTargetPreview,
+    private val getCurrentFitnessProfile: GetCurrentFitnessProfile = GetCurrentFitnessProfile { null },
+    private val nowEpochMillis: () -> Long = System::currentTimeMillis,
 ) : ViewModel() {
     private val _state = MutableStateFlow<ProgramSetupUiState>(ProgramSetupUiState.Library)
     private val calorieTargetSetupFlow = CalorieTargetSetupFlow(
@@ -112,7 +118,10 @@ class ProgramSetupViewModel(
         viewModelScope.launch(dispatcher) {
             try {
                 _state.value = when (val result = getProgramDetail(programId)) {
-                    is ProgramDetailResult.Ready -> ProgramSetupUiState.Ready(result.detail)
+                    is ProgramDetailResult.Ready -> ProgramSetupUiState.Ready(
+                        detail = result.detail,
+                        fitnessSuggestion = fitnessSuggestionFor(result.detail),
+                    )
                     is ProgramDetailResult.NotFound -> ProgramSetupUiState.Unavailable(result.programId)
                 }
             } catch (exception: CancellationException) {
@@ -136,25 +145,46 @@ class ProgramSetupViewModel(
         } else if (isSurprise(ready.detail)) {
             enterSurpriseConfiguring(ready.detail)
         } else {
+            val suggestion = fitnessSuggestionFor(ready.detail)
             _state.value = ProgramSetupUiState.Personalizing(
                 detail = ready.detail,
-                settings = ready.detail.defaultSettings,
+                settings = suggestion?.settings ?: ready.detail.defaultSettings,
+                fitnessSuggestion = suggestion,
             )
         }
     }
 
     private fun goBack() {
         _state.value = when (val current = _state.value) {
-            is ProgramSetupUiState.Personalizing -> ProgramSetupUiState.Ready(current.detail)
-            is ProgramSetupUiState.FiveKReadyConfiguring -> ProgramSetupUiState.Ready(current.detail)
-            is ProgramSetupUiState.Configuring -> ProgramSetupUiState.Ready(current.detail)
-            is ProgramSetupUiState.VerticalConfiguring -> ProgramSetupUiState.Ready(current.detail)
-            is ProgramSetupUiState.Zone2Configuring -> ProgramSetupUiState.Ready(current.detail)
-            is ProgramSetupUiState.CalorieTargetConfiguring -> ProgramSetupUiState.Ready(current.detail)
+            is ProgramSetupUiState.Personalizing -> ProgramSetupUiState.Ready(
+                detail = current.detail,
+                fitnessSuggestion = fitnessSuggestionFor(current.detail),
+            )
+            is ProgramSetupUiState.FiveKReadyConfiguring -> ProgramSetupUiState.Ready(
+                detail = current.detail,
+                fitnessSuggestion = fitnessSuggestionFor(current.detail),
+            )
+            is ProgramSetupUiState.Configuring -> ProgramSetupUiState.Ready(
+                detail = current.detail,
+                fitnessSuggestion = fitnessSuggestionFor(current.detail),
+            )
+            is ProgramSetupUiState.VerticalConfiguring -> ProgramSetupUiState.Ready(
+                detail = current.detail,
+                fitnessSuggestion = fitnessSuggestionFor(current.detail),
+            )
+            is ProgramSetupUiState.Zone2Configuring -> ProgramSetupUiState.Ready(
+                detail = current.detail,
+                fitnessSuggestion = fitnessSuggestionFor(current.detail),
+            )
+            is ProgramSetupUiState.CalorieTargetConfiguring -> ProgramSetupUiState.Ready(
+                detail = current.detail,
+                fitnessSuggestion = fitnessSuggestionFor(current.detail),
+            )
             is ProgramSetupUiState.FiveKReadyDraftPreview -> ProgramSetupUiState.FiveKReadyConfiguring(
                 detail = current.detail,
                 duration = DurationMinutes(current.draft.metadata.durationMinutes),
                 baselinePaceText = current.baselinePaceText,
+                baselineSource = current.baselineSource,
                 userMaxSpeed = current.userMaxSpeed,
                 machineMaxSpeed = current.machineMaxSpeed,
                 userMaxIncline = current.userMaxIncline,
@@ -209,9 +239,10 @@ class ProgramSetupViewModel(
         } else if (isSurprise(ready.detail)) {
             enterSurpriseConfiguring(ready.detail)?.let(::generateSurprisePreview)
         } else {
+            val suggestion = fitnessSuggestionFor(ready.detail)
             start(
                 detail = ready.detail,
-                settings = ready.detail.defaultSettings,
+                settings = suggestion?.settings ?: ready.detail.defaultSettings,
                 invalidState = null,
             )
         }
@@ -231,7 +262,11 @@ class ProgramSetupViewModel(
     }
 
     private fun enterZone2Configuring(detail: ProgramDetail) {
-        _state.value = zone2SetupFlow.enter(detail)
+        _state.value = zone2SetupFlow.enter(
+            detail = detail,
+            fitnessProfile = currentFitnessProfile(),
+            nowEpochMillis = nowEpochMillis(),
+        )
     }
 
     private fun setZone2Duration(duration: DurationMinutes) {
@@ -255,7 +290,11 @@ class ProgramSetupViewModel(
     }
 
     private fun enterCalorieTargetConfiguring(detail: ProgramDetail) {
-        _state.value = calorieTargetSetupFlow.enter(detail)
+        _state.value = calorieTargetSetupFlow.enter(
+            detail = detail,
+            fitnessProfile = currentFitnessProfile(),
+            nowEpochMillis = nowEpochMillis(),
+        )
     }
 
     private fun selectCalorieTarget(target: CalorieTargetOption) {
@@ -269,11 +308,19 @@ class ProgramSetupViewModel(
     }
 
     private fun enterFiveKReadyConfiguring(detail: ProgramDetail) {
-        _state.value = fiveKReadySetupFlow.enter(detail)
+        _state.value = fiveKReadySetupFlow.enter(
+            detail = detail,
+            fitnessProfile = currentFitnessProfile(),
+            nowEpochMillis = nowEpochMillis(),
+        )
     }
 
     private fun enterVerticalConfiguring(detail: ProgramDetail) {
-        _state.value = verticalSetupFlow.enter(detail)
+        _state.value = verticalSetupFlow.enter(
+            detail = detail,
+            fitnessProfile = currentFitnessProfile(),
+            nowEpochMillis = nowEpochMillis(),
+        )
     }
 
     private fun setVerticalTarget(target: VerticalTarget) {
@@ -312,7 +359,11 @@ class ProgramSetupViewModel(
     }
 
     private fun enterSurpriseConfiguring(detail: ProgramDetail): ProgramSetupUiState.Configuring? {
-        val state = surpriseSetupFlow.enter(detail)
+        val state = surpriseSetupFlow.enter(
+            detail = detail,
+            fitnessProfile = currentFitnessProfile(),
+            nowEpochMillis = nowEpochMillis(),
+        )
         _state.value = state
         return state as? ProgramSetupUiState.Configuring
     }
@@ -393,6 +444,20 @@ class ProgramSetupViewModel(
                 _state.value = ProgramSetupUiState.Error("Unable to start workout")
             }
         }
+    }
+
+    private fun currentFitnessProfile(): FitnessAssessmentProfile? =
+        runCatching { getCurrentFitnessProfile() }.getOrNull()
+
+    private fun fitnessSuggestionFor(detail: ProgramDetail): FitnessSettingsSuggestion? {
+        val deviceCapabilities = capabilities ?: return null
+        val profile = currentFitnessProfile() ?: return null
+        return FitnessIntensityAdvisor.suggestPlanSettings(
+            detail = detail,
+            profile = profile,
+            capabilities = deviceCapabilities,
+            nowEpochMillis = nowEpochMillis(),
+        )
     }
 
     private companion object {

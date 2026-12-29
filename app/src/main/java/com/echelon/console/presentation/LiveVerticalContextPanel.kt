@@ -34,7 +34,7 @@ internal fun LiveVerticalContextPanel(
         verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         Text(
-            text = "VERTICAL PREVIEW CONTEXT",
+            text = "VERTICAL TARGET DETAILS",
             color = Cyan,
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
@@ -47,24 +47,24 @@ internal fun LiveVerticalContextPanel(
             modifier = Modifier.heightIn(min = 24.dp),
         )
         Text(
-            text = "PROPOSED LIMIT ${context.proposedTimeLimit.minutes} MIN · NOT SESSION DURATION",
+            text = "SUGGESTED MAX TIME ${context.proposedTimeLimit.minutes} MIN · SEPARATE FROM WORKOUT LENGTH",
             color = PrimaryText,
             fontFamily = FontFamily.Monospace,
             fontSize = 11.sp,
             modifier = Modifier.heightIn(min = 24.dp),
         )
         Text(
-            text = "ELEVATION SOURCE ${context.elevationSource.liveLabel()}",
+            text = "FEET CLIMBED ${context.elevationSource.liveLabel()}",
             color = MutedText,
             fontSize = 11.sp,
         )
         Text(
-            text = "PROGRESS ${context.progressStatus.liveLabel()}",
+            text = "CLIMB PROGRESS ${context.progressStatus.liveLabel()}",
             color = MutedText,
             fontSize = 11.sp,
         )
         Text(
-            text = "${context.controlStatus.liveLabel()} · NO DEVICE COMMANDS",
+            text = "${context.controlStatus.liveLabel()} · AUTO ADJUSTS WHEN CONNECTED",
             color = LiveWorkoutAmber,
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
@@ -80,13 +80,13 @@ private fun VerticalTarget.liveLabel(): String =
     }
 
 private fun VerticalElevationSource.liveLabel(): String = when (this) {
-    VerticalElevationSource.UNAVAILABLE -> "UNAVAILABLE"
+    VerticalElevationSource.UNAVAILABLE -> "NOT AVAILABLE"
 }
 
 private fun VerticalProgressStatus.liveLabel(): String = when (this) {
-    VerticalProgressStatus.NOT_CALCULATED -> "NOT CALCULATED"
+    VerticalProgressStatus.NOT_CALCULATED -> "NOT TRACKED"
 }
 
 private fun VerticalWorkoutDraftControlStatus.liveLabel(): String = when (this) {
-    VerticalWorkoutDraftControlStatus.PREVIEW_ONLY -> "PREVIEW ONLY"
+    VerticalWorkoutDraftControlStatus.PREVIEW_ONLY -> "GUIDED WORKOUT"
 }

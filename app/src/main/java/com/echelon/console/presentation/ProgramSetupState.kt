@@ -3,6 +3,8 @@ package com.echelon.console.presentation
 import com.echelon.console.domain.CalorieTargetOption
 import com.echelon.console.domain.CalorieTargetSelection
 import com.echelon.console.domain.DurationMinutes
+import com.echelon.console.domain.FitnessSettingsSuggestion
+import com.echelon.console.domain.FiveKReadyBaselineSource
 import com.echelon.console.domain.FiveKReadySessionDraft
 import com.echelon.console.domain.InclineTenths
 import com.echelon.console.domain.PlanSettings
@@ -52,7 +54,10 @@ sealed interface ProgramSetupUiState {
 
     data class Loading(val programId: ProgramId) : ProgramSetupUiState
 
-    data class Ready(val detail: ProgramDetail) : ProgramSetupUiState
+    data class Ready(
+        val detail: ProgramDetail,
+        val fitnessSuggestion: FitnessSettingsSuggestion? = null,
+    ) : ProgramSetupUiState
 
     data class Unavailable(val programId: ProgramId) : ProgramSetupUiState
 
@@ -62,6 +67,7 @@ sealed interface ProgramSetupUiState {
         val detail: ProgramDetail,
         val settings: PlanSettings,
         val fieldErrors: List<PlanValidationError> = emptyList(),
+        val fitnessSuggestion: FitnessSettingsSuggestion? = null,
     ) : ProgramSetupUiState
 
     data class Configuring(
@@ -90,6 +96,7 @@ sealed interface ProgramSetupUiState {
         val detail: ProgramDetail,
         val duration: DurationMinutes,
         val baselinePaceText: String,
+        val baselineSource: FiveKReadyBaselineSource = FiveKReadyBaselineSource.USER_ENTERED,
         val userMaxSpeed: SpeedTenths,
         val machineMaxSpeed: SpeedTenths,
         val userMaxIncline: InclineTenths,
@@ -101,6 +108,7 @@ sealed interface ProgramSetupUiState {
         val detail: ProgramDetail,
         val draft: FiveKReadySessionDraft,
         val baselinePaceText: String,
+        val baselineSource: FiveKReadyBaselineSource = FiveKReadyBaselineSource.USER_ENTERED,
         val userMaxSpeed: SpeedTenths,
         val machineMaxSpeed: SpeedTenths,
         val userMaxIncline: InclineTenths,

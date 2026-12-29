@@ -71,7 +71,7 @@ fun ProgramSetupScreen(
     when (state) {
         ProgramSetupUiState.Library -> ProgramSetupStatus(
             title = "PROGRAM LIBRARY",
-            message = "Select a telemetry profile to configure your workout.",
+            message = "Select a program to set up your workout.",
             onBack = null,
             actionLabel = "BACK TO LIBRARY",
             onAction = onShowLibrary,
@@ -80,7 +80,7 @@ fun ProgramSetupScreen(
 
         is ProgramSetupUiState.Loading -> ProgramSetupStatus(
             title = "LOADING PROGRAM DETAIL",
-            message = "Reading the selected telemetry profile.",
+            message = "Loading your program.",
             onBack = null,
             modifier = modifier,
         )
@@ -90,6 +90,7 @@ fun ProgramSetupScreen(
             onBack = { onAction(ProgramSetupAction.Back) },
             onMakeItYours = { onAction(ProgramSetupAction.MakeItYours) },
             onStartDefault = { onAction(ProgramSetupAction.StartDefault) },
+            fitnessSuggestion = state.fitnessSuggestion,
         )
 
         is ProgramSetupUiState.Personalizing -> ProgramPersonalizationScreen(
@@ -157,8 +158,8 @@ fun ProgramSetupScreen(
         )
 
         ProgramSetupUiState.DeviceUnavailable -> ProgramSetupStatus(
-            title = "DEVICE UNAVAILABLE",
-            message = "Connect the treadmill capabilities before starting a workout.",
+            title = "TREADMILL UNAVAILABLE",
+            message = "Connect the treadmill before starting a workout.",
             onBack = { onAction(ProgramSetupAction.Back) },
             modifier = modifier,
         )
@@ -243,7 +244,7 @@ private fun StartedWorkoutScreen(
         ) {
             Text(text = "WORKOUT READY", color = PrimaryText, fontSize = 28.sp, fontWeight = FontWeight.Bold)
             Text(
-                text = "The selected plan is validated and ready for the live-session boundary.",
+                text = "Your plan is ready to start.",
                 color = MutedText,
                 fontSize = 16.sp,
             )

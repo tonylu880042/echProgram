@@ -37,33 +37,33 @@ fun EquipmentTelemetryPanel(
     ) {
         when (val connection = state.connection) {
             EquipmentConnection.Connecting -> StatusBody(
-                title = "CONNECTING TO FITOS",
-                message = "Waiting for the equipment service.",
+                title = "CONNECTING TO TREADMILL",
+                message = "Waiting for the treadmill to respond.",
             )
 
             is EquipmentConnection.ServiceUnavailable -> StatusBody(
                 title = "EQUIPMENT UNAVAILABLE",
-                message = "FitOS equipment service is not available.",
+                message = "The treadmill connection is not available.",
             )
 
             is EquipmentConnection.UnsupportedApi -> StatusBody(
-                title = "FITOS API UNSUPPORTED",
-                message = "This console requires FitOS equipment API v1 or newer.",
+                title = "TREADMILL UPDATE REQUIRED",
+                message = "Update the treadmill software to use this console.",
             )
 
             EquipmentConnection.Disconnected -> StatusBody(
                 title = "EQUIPMENT NOT CONNECTED",
-                message = "Connect the treadmill to read live telemetry.",
+                message = "Connect the treadmill to see live readings.",
             )
 
             is EquipmentConnection.EquipmentDisconnected -> StatusBody(
                 title = "EQUIPMENT DISCONNECTED",
-                message = "FitOS is available, but no equipment is bound.",
+                message = "No treadmill is connected to this console.",
             )
 
             is EquipmentConnection.Stale -> StatusBody(
-                title = "TELEMETRY STALE",
-                message = "Waiting for a fresh FitOS reading.",
+                title = "TREADMILL DATA DELAYED",
+                message = "Waiting for a new treadmill reading.",
             )
 
             EquipmentConnection.Ready -> ReadyBody(state.telemetry)
@@ -91,9 +91,9 @@ private fun ReadyBody(telemetry: EquipmentTelemetry?) {
         modifier = Modifier.padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text(text = "LIVE TELEMETRY", color = Cyan, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        Text(text = "LIVE READINGS", color = Cyan, fontSize = 14.sp, fontWeight = FontWeight.Bold)
         if (telemetry == null) {
-            Text(text = "Waiting for a first FitOS reading.", color = MutedText, fontSize = 13.sp)
+            Text(text = "Waiting for the first treadmill reading.", color = MutedText, fontSize = 13.sp)
             return
         }
         TelemetryRow("TIME", telemetry.elapsedTime ?: "--")

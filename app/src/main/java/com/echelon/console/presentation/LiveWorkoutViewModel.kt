@@ -9,6 +9,7 @@ import com.echelon.console.application.usecase.EvaluateCalorieTargetEquipmentSna
 import com.echelon.console.application.usecase.EvaluateCalorieTargetEquipmentSnapshotRequest
 import com.echelon.console.application.usecase.EvaluateZone2EquipmentHeartRate
 import com.echelon.console.application.usecase.EvaluateZone2EquipmentHeartRateRequest
+import com.echelon.console.application.usecase.GetCurrentFitnessProfile
 import com.echelon.console.application.usecase.GetProgramDetail
 import com.echelon.console.application.usecase.ProgramDetailResult
 import com.echelon.console.application.usecase.WorkoutSessionCommandFailure
@@ -19,9 +20,11 @@ import com.echelon.console.domain.EquipmentConnection
 import com.echelon.console.domain.EquipmentControlState
 import com.echelon.console.domain.EquipmentReadState
 import com.echelon.console.domain.InclineTenths
+import com.echelon.console.domain.PostWorkoutFeeling
 import com.echelon.console.domain.ProgramId
 import com.echelon.console.domain.ProgramPreviewMode
 import com.echelon.console.domain.SpeedTenths
+import com.echelon.console.domain.WorkoutCoachingAdvisor
 import com.echelon.console.domain.WorkoutReport
 import com.echelon.console.domain.WorkoutSessionAction
 import com.echelon.console.domain.WorkoutSessionProgress
@@ -58,6 +61,8 @@ class LiveWorkoutViewModel(
     private val nowElapsedRealtimeMillis: () -> Long = { SystemClock.elapsedRealtime() },
     private val announceVoiceCues: AnnounceVoiceCues? = null,
     private val equipmentController: EquipmentController? = null,
+    private val getCurrentFitnessProfile: GetCurrentFitnessProfile = GetCurrentFitnessProfile { null },
+    private val nowEpochMillis: () -> Long = System::currentTimeMillis,
 ) : ViewModel() {
     private val _state = MutableStateFlow<LiveWorkoutUiState>(LiveWorkoutUiState.NoSession)
     private var tickJob: Job? = null
@@ -73,6 +78,7 @@ class LiveWorkoutViewModel(
     private var lastControlCommandMillis: Long = 0L
     private var lastObservedControlState: EquipmentControlState? = null
     private var recordingSessionActive: Boolean = false
+    private var selectedPostWorkoutFeeling: PostWorkoutFeeling? = null
 
     val state: StateFlow<LiveWorkoutUiState> = _state.asStateFlow()
 
@@ -124,6 +130,25 @@ class LiveWorkoutViewModel(
                 val next = InclineTenths((running.progress.target.incline.value + action.deltaTenths).coerceAtLeast(0))
                 applyManualIncline(next)
             }
+            is LiveWorkoutAction.SelectPostWorkoutFeeling -> selectPostWorkoutFeeling(action.feeling)
+        }
+    }
+
+    private fun selectPostWorkoutFeeling(feeling: PostWorkoutFeeling) {
+        selectedPostWorkoutFeeling = feeling
+        val updated = stateFor(controller.currentState())
+        _state.value = updated
+        val insight = when (updated) {
+            is LiveWorkoutUiState.Completed -> updated.summary.coachingInsight
+            is LiveWorkoutUiState.Stopped -> updated.summary.coachingInsight
+            else -> null
+        }
+        if (insight != null) {
+            announceVoiceCues?.speakFeedback(
+                clipId = insight.voiceFeedback.clipId,
+                fallbackText = insight.voiceFeedback.spokenLine,
+                interrupt = true,
+            )
         }
     }
 
@@ -236,6 +261,10 @@ class LiveWorkoutViewModel(
     private fun observeSessionTransition(current: WorkoutSessionState?, action: WorkoutSessionAction?) {
         val previous = lastSession
         lastSession = current
+        val wasActive = previous is WorkoutSessionState.Running || previous is WorkoutSessionState.Paused
+        if (!wasActive && current is WorkoutSessionState.Running) {
+            selectedPostWorkoutFeeling = null
+        }
         speak(previous, current, action)
         syncEquipment(previous, current)
     }
@@ -541,6 +570,13 @@ class LiveWorkoutViewModel(
         report: WorkoutReport,
     ): LiveWorkoutSummary {
         val presentation = presentationFor(timeline.programId)
+        val fitnessProfile = runCatching { getCurrentFitnessProfile() }.getOrNull()
+        val insight = WorkoutCoachingAdvisor.evaluate(
+            report = report,
+            feeling = selectedPostWorkoutFeeling,
+            fitnessProfile = fitnessProfile,
+            nowEpochMillis = nowEpochMillis(),
+        )
         return LiveWorkoutSummary(
             programId = timeline.programId,
             elapsedSeconds = report.activeSeconds,
@@ -552,6 +588,8 @@ class LiveWorkoutViewModel(
             zone2Context = zone2ContextFor(timeline),
             calorieTargetContext = calorieTargetContextFor(timeline),
             report = report,
+            selectedFeeling = selectedPostWorkoutFeeling,
+            coachingInsight = insight,
         )
     }
 

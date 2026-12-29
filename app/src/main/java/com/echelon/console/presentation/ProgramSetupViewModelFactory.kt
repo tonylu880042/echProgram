@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import com.echelon.console.application.usecase.GenerateFiveKReadySessionDraft
 import com.echelon.console.application.usecase.GenerateSurpriseWorkoutDraft
 import com.echelon.console.application.usecase.GenerateVerticalWorkoutDraft
+import com.echelon.console.application.usecase.GetCurrentFitnessProfile
 import com.echelon.console.application.usecase.GetProgramDetail
 import com.echelon.console.application.usecase.StartCalorieTargetPreview
 import com.echelon.console.application.usecase.StartFiveKReadySessionDraft
@@ -29,6 +30,8 @@ class ProgramSetupViewModelFactory(
     private val generateVerticalWorkoutDraft: GenerateVerticalWorkoutDraft,
     private val startZone2WorkoutPreview: StartZone2WorkoutPreview,
     private val startCalorieTargetPreview: StartCalorieTargetPreview,
+    private val getCurrentFitnessProfile: GetCurrentFitnessProfile = GetCurrentFitnessProfile { null },
+    private val nowEpochMillis: () -> Long = System::currentTimeMillis,
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -46,6 +49,8 @@ class ProgramSetupViewModelFactory(
                 generateVerticalWorkoutDraft = generateVerticalWorkoutDraft,
                 startZone2WorkoutPreview = startZone2WorkoutPreview,
                 startCalorieTargetPreview = startCalorieTargetPreview,
+                getCurrentFitnessProfile = getCurrentFitnessProfile,
+                nowEpochMillis = nowEpochMillis,
             ) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")

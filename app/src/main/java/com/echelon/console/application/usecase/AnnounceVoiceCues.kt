@@ -51,6 +51,23 @@ class AnnounceVoiceCues(
         }
     }
 
+    fun speakFeedback(
+        clipId: String,
+        fallbackText: String,
+        interrupt: Boolean = true,
+    ) {
+        if (isMuted) return
+        if (clips != null) {
+            player.speakClips(
+                clipIds = listOf(clipId),
+                fallbackText = fallbackText,
+                interrupt = interrupt,
+            )
+        } else {
+            player.speak(fallbackText, interrupt = interrupt)
+        }
+    }
+
     fun setMuted(muted: Boolean) {
         isMuted = muted
         if (muted) player.stop()

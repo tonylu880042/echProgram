@@ -42,7 +42,7 @@ class ProgramPreviewNoticeTest {
             }
         }
 
-        composeTestRule.onAllNodesWithText("PREVIEW ONLY").assertCountEquals(specialModes.size)
+        composeTestRule.onAllNodesWithText("GUIDED WORKOUT").assertCountEquals(specialModes.size)
         composeTestRule
             .onNodeWithText(ProgramPreviewMode.FIXED_PROFILE_PREVIEW.disclosureMessage())
             .assertDoesNotExist()
@@ -55,19 +55,19 @@ class ProgramPreviewNoticeTest {
     fun `each preview mode exposes one explicit disclosure`() {
         val expected = mapOf(
             ProgramPreviewMode.FIXED_PROFILE_PREVIEW to
-                "Follow the displayed targets manually; FitOS control is not enabled.",
+                "Speed and incline follow the plan when the treadmill is connected.",
             ProgramPreviewMode.BASELINE_PREVIEW to
-                "Baseline progression is not connected to approved workout history yet.",
+                "Built from the run pace you enter. It does not use your workout history.",
             ProgramPreviewMode.ELEVATION_TARGET_PREVIEW to
-                "Elevation target and completion rules require approved elevation data.",
+                "Your climb target is a goal. Feet climbed are not tracked yet.",
             ProgramPreviewMode.HISTORY_ADAPTIVE_PREVIEW to
-                "History-based adaptation requires approved workout history.",
+                "This workout does not use your past results yet.",
             ProgramPreviewMode.HEART_RATE_PREVIEW to
-                "Heart-rate zone control requires an approved HR source.",
+                "Heart rate is for guidance. It does not change speed or incline.",
             ProgramPreviewMode.GENERATED_PREVIEW to
-                "Generated plans require an approved deterministic generator.",
+                "A new plan built from the duration and effort you choose.",
             ProgramPreviewMode.CALORIE_TARGET_PREVIEW to
-                "FitOS calories are display-only estimates; unit, session reset, and completion semantics are not approved.",
+                "Calories are estimates. The workout ends on time, not on calories.",
         )
 
         expected.forEach { (mode, message) ->

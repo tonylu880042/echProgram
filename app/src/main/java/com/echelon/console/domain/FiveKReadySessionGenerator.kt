@@ -168,7 +168,9 @@ class FiveKReadySessionGenerator {
             ?: return FiveKReadySessionGenerationResult.Rejected(
                 FiveKReadySessionGenerationFailure.BaselineRequired,
             )
-        if (baseline.source != FiveKReadyBaselineSource.USER_ENTERED) {
+        if (baseline.source != FiveKReadyBaselineSource.USER_ENTERED &&
+            baseline.source != FiveKReadyBaselineSource.TEST_FLOW
+        ) {
             return FiveKReadySessionGenerationResult.Rejected(
                 FiveKReadySessionGenerationFailure.BaselineSourceNotUserEntered(baseline.source),
             )

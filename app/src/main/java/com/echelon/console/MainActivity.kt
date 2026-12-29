@@ -15,6 +15,7 @@ import com.echelon.console.application.usecase.EvaluateZone2EquipmentHeartRate
 import com.echelon.console.application.usecase.GenerateFiveKReadySessionDraft
 import com.echelon.console.application.usecase.GenerateSurpriseWorkoutDraft
 import com.echelon.console.application.usecase.GenerateVerticalWorkoutDraft
+import com.echelon.console.application.usecase.GetCurrentFitnessProfile
 import com.echelon.console.application.usecase.GetProgramDetail
 import com.echelon.console.application.usecase.InMemoryWorkoutSessionCoordinator
 import com.echelon.console.application.usecase.ListProgramLibrary
@@ -60,7 +61,10 @@ class MainActivity : ComponentActivity() {
     private val programCatalog: StaticProgramCatalog by lazy { StaticProgramCatalog() }
 
     internal val workoutSessionCoordinator: InMemoryWorkoutSessionCoordinator by lazy {
-        InMemoryWorkoutSessionCoordinator(programCatalog)
+        InMemoryWorkoutSessionCoordinator(
+            catalog = programCatalog,
+            fitnessResultSource = fitOsEquipmentAdapter,
+        )
     }
 
     private val fitOsEquipmentAdapter: FitOsEquipmentAdapter by lazy {
@@ -111,6 +115,7 @@ class MainActivity : ComponentActivity() {
                 speed = SpeedRange(SpeedTenths(20), SpeedTenths(120)),
                 incline = InclineRange(InclineTenths(0), InclineTenths(150)),
             ),
+            getCurrentFitnessProfile = GetCurrentFitnessProfile(fitOsEquipmentAdapter),
         )
     }
 
@@ -132,6 +137,7 @@ class MainActivity : ComponentActivity() {
                 }
             },
             equipmentController = fitOsEquipmentAdapter,
+            getCurrentFitnessProfile = GetCurrentFitnessProfile(fitOsEquipmentAdapter),
         )
     }
 
@@ -166,6 +172,9 @@ class MainActivity : ComponentActivity() {
                             viewModel = liveWorkoutViewModel,
                             onBackToPrograms = {
                                 programSetupViewModel.onAction(ProgramSetupAction.Back)
+                            },
+                            onOpenNextProgram = { nextProgramId ->
+                                programSetupViewModel.onAction(ProgramSetupAction.OpenProgram(nextProgramId))
                             },
                             equipmentState = equipmentState,
                         )

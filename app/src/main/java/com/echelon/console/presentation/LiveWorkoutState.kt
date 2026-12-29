@@ -6,9 +6,11 @@ import com.echelon.console.domain.EquipmentConnection
 import com.echelon.console.domain.EquipmentType
 import com.echelon.console.domain.HeartRateTargetRange
 import com.echelon.console.domain.InclineTenths
+import com.echelon.console.domain.PostWorkoutFeeling
 import com.echelon.console.domain.ProgramId
 import com.echelon.console.domain.ProgramPreviewMode
 import com.echelon.console.domain.SpeedTenths
+import com.echelon.console.domain.WorkoutCoachingInsight
 import com.echelon.console.domain.WorkoutReport
 import com.echelon.console.domain.VerticalElevationSource
 import com.echelon.console.domain.VerticalProgressStatus
@@ -210,4 +212,6 @@ data class LiveWorkoutSummary(
     val zone2Context: LiveZone2HeartRateContext? = null,
     val calorieTargetContext: LiveCalorieTargetContext? = null,
     val report: WorkoutReport? = null,
+    val selectedFeeling: PostWorkoutFeeling? = null,
+    val coachingInsight: WorkoutCoachingInsight? = null,
 )

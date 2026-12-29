@@ -108,7 +108,7 @@ internal fun SurpriseWorkoutDraftPreviewScreen(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             SurpriseHeading(
-                title = "DRAFT PREVIEW",
+                title = "PLAN PREVIEW",
                 promise = state.detail.title,
             )
             PreviewOnlyBanner()
@@ -154,13 +154,13 @@ private fun SurpriseDisclosure() {
     ) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-                text = "NO HISTORY / PERSONAL PROFILE APPLIED",
+                text = "DOES NOT USE YOUR WORKOUT HISTORY",
                 color = SurpriseWarning,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
             )
             Text(
-                text = "This preview uses the anonymous baseline profile and does not claim Echelon Adapt.",
+                text = "This plan uses standard settings and is not personalized to you.",
                 color = MutedText,
                 fontSize = 12.sp,
             )
@@ -251,12 +251,12 @@ private fun SurpriseChoiceButton(
 private fun SurpriseCapsCard(state: ProgramSetupUiState.Configuring) {
     val effectiveSpeed = SpeedTenths(minOf(state.userMaxSpeed.value, state.machineMaxSpeed.value))
     val effectiveIncline = InclineTenths(minOf(state.userMaxIncline.value, state.machineMaxIncline.value))
-    ConsoleSetupCard(label = "CAPS AND PROFILE") {
-        CapRow("BASELINE USER CAP", "${state.userMaxSpeed.asDecimal()} MPH / ${state.userMaxIncline.asDecimal()}%")
-        CapRow("MACHINE CAP", "${state.machineMaxSpeed.asDecimal()} MPH / ${state.machineMaxIncline.asDecimal()}%")
-        CapRow("EFFECTIVE INTERSECTION", "${effectiveSpeed.asDecimal()} MPH / ${effectiveIncline.asDecimal()}%")
+    ConsoleSetupCard(label = "SPEED AND INCLINE LIMITS") {
+        CapRow("YOUR LIMIT", "${state.userMaxSpeed.asDecimal()} MPH / ${state.userMaxIncline.asDecimal()}%")
+        CapRow("TREADMILL LIMIT", "${state.machineMaxSpeed.asDecimal()} MPH / ${state.machineMaxIncline.asDecimal()}%")
+        CapRow("LIMIT USED", "${effectiveSpeed.asDecimal()} MPH / ${effectiveIncline.asDecimal()}%")
         Text(
-            text = "PROFILE REVISION: anonymous-baseline-r1",
+            text = "BASED ON STANDARD SETTINGS",
             color = MutedText,
             fontFamily = FontFamily.Monospace,
             fontSize = 11.sp,
@@ -270,25 +270,25 @@ private fun SurpriseDraftMetadataCard(draft: SurpriseWorkoutDraft) {
     val profileMaxSpeed = draft.profile.maxOf { it.speed.value }
     val profileMinIncline = draft.profile.minOf { it.incline.value }
     val profileMaxIncline = draft.profile.maxOf { it.incline.value }
-    ConsoleSetupCard(label = "PREVIEW CONTRACT") {
+    ConsoleSetupCard(label = "PLAN SUMMARY") {
         CapRow("DURATION", "${draft.metadata.durationMinutes} MIN")
         CapRow("EFFORT", draft.metadata.effort.name)
-        CapRow("REGENERATION INDEX", draft.metadata.regenerationIndex.toString())
-        CapRow("GENERATOR", draft.metadata.generatorVersion)
-        CapRow("SEED", draft.metadata.stableSeed.toString())
-        CapRow("PROFILE REVISION", draft.metadata.userProfileRevision)
+        CapRow("TIMES REGENERATED", draft.metadata.regenerationIndex.toString())
+        CapRow("SEGMENTS", draft.profile.size.toString())
+        CapRow("PLAN CODE", draft.metadata.stableSeed.toString())
+        CapRow("BASED ON", "STANDARD SETTINGS")
         CapRow(
-            "EFFECTIVE RANGE",
+            "PLAN RANGE",
             "${SpeedTenths(profileMinSpeed).asDecimal()}–${SpeedTenths(profileMaxSpeed).asDecimal()} MPH / " +
                 "${InclineTenths(profileMinIncline).asDecimal()}–${InclineTenths(profileMaxIncline).asDecimal()}%",
         )
         CapRow(
-            "EFFECTIVE CAP",
+            "LIMIT USED",
             "${draft.effectiveSpeedCap.asDecimal()} MPH / ${draft.effectiveInclineCap.asDecimal()}% MAX",
         )
-        Text(text = "BASELINE RAMP PROPOSAL", color = SurpriseWarning, fontSize = 12.sp)
+        Text(text = "GRADUAL SPEED AND INCLINE CHANGES", color = SurpriseWarning, fontSize = 12.sp)
         Text(
-            text = "Preview only; no device command is sent.",
+            text = "Speed and incline adjust automatically when the treadmill is connected.",
             color = MutedText,
             fontSize = 12.sp,
         )
@@ -297,7 +297,7 @@ private fun SurpriseDraftMetadataCard(draft: SurpriseWorkoutDraft) {
 
 @Composable
 private fun SurpriseProfileCard(draft: SurpriseWorkoutDraft) {
-    ConsoleSetupCard(label = "GENERATED PROFILE · ${draft.profile.size} SEGMENTS") {
+    ConsoleSetupCard(label = "YOUR PLAN · ${draft.profile.size} SEGMENTS") {
         draft.profile.forEach { segment ->
             Row(
                 modifier = Modifier
@@ -343,9 +343,9 @@ private fun PreviewOnlyBanner() {
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text = "PREVIEW ONLY", color = SurpriseWarning, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Text(text = "GUIDED WORKOUT", color = SurpriseWarning, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         Spacer(modifier = Modifier.weight(1f))
-        Text(text = "NO DEVICE COMMANDS", color = MutedText, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
+        Text(text = "AUTO ADJUSTS WHEN CONNECTED", color = MutedText, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
     }
 }
 

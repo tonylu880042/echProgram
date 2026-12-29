@@ -4,6 +4,7 @@ import com.echelon.console.domain.FiveKReadySessionDraft
 import com.echelon.console.domain.AnnotatedWorkoutProfile
 import com.echelon.console.domain.AnnotatedWorkoutProfileSegment
 import com.echelon.console.domain.DurationMinutes
+import com.echelon.console.domain.FitnessIntensityAdvisor
 import com.echelon.console.domain.InclineTenths
 import com.echelon.console.domain.ProgramId
 import com.echelon.console.domain.ProgramSegmentSummary
@@ -146,6 +147,8 @@ sealed interface WorkoutSessionCommandFailure {
 
 class InMemoryWorkoutSessionCoordinator(
     private val catalog: ProgramDetailCatalog,
+    private val fitnessResultSource: FitnessResultSource = FitnessResultSource { null },
+    private val nowEpochMillis: () -> Long = System::currentTimeMillis,
 ) : WorkoutSessionStarter,
     SurpriseWorkoutDraftSessionStarter,
     FiveKReadySessionDraftSessionStarter,
@@ -173,7 +176,24 @@ class InMemoryWorkoutSessionCoordinator(
                 ),
             )
         }
-        return startTimeline(WorkoutTimelineCompiler.compile(detail, plan.plan.settings))
+        val fitnessProfile = if (plan.plan.settings.adaptToYou) {
+            fitnessResultSource.currentFitnessProfile()
+        } else {
+            null
+        }
+        val effectiveProfile = FitnessIntensityAdvisor.scaleProfileSegments(
+            segments = detail.profile,
+            settings = plan.plan.settings,
+            profile = fitnessProfile,
+            nowEpochMillis = nowEpochMillis(),
+        )
+        return startTimeline(
+            WorkoutTimelineCompiler.compile(
+                programId = detail.programId,
+                profile = effectiveProfile,
+                settings = plan.plan.settings,
+            ),
+        )
     }
 
     override fun start(

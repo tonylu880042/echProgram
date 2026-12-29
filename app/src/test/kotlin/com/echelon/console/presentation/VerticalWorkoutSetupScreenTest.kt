@@ -51,13 +51,13 @@ class VerticalWorkoutSetupScreenTest {
             actions::add,
         )
 
-        composeTestRule.onNodeWithText("REPRESENTATIVE 50-MIN SESSION").assertIsDisplayed()
-        composeTestRule.onNodeWithText("PROPOSED LIMIT 60 MIN · NOT SESSION DURATION").performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithText("ELEVATION SOURCE UNAVAILABLE").performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithText("PROGRESS NOT CALCULATED").performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithText("PREVIEW ONLY").performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithText("NO DEVICE COMMANDS").performScrollTo().assertIsDisplayed()
-        assertTrue(composeTestRule.onAllNodesWithText("NO ELEVATION FORMULA").fetchSemanticsNodes().isNotEmpty())
+        composeTestRule.onNodeWithText("50-MIN WORKOUT").assertIsDisplayed()
+        composeTestRule.onNodeWithText("SUGGESTED MAX TIME 60 MIN · SEPARATE FROM WORKOUT LENGTH").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("FEET CLIMBED NOT AVAILABLE").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("CLIMB PROGRESS NOT TRACKED").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("GUIDED WORKOUT").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("AUTO ADJUSTS WHEN CONNECTED").performScrollTo().assertIsDisplayed()
+        assertTrue(composeTestRule.onAllNodesWithText("TARGET IS A GOAL, NOT A MEASUREMENT").fetchSemanticsNodes().isNotEmpty())
         VerticalTarget.values().forEach { target ->
             composeTestRule.onNodeWithContentDescription(target.description()).performScrollTo().assertIsDisplayed()
         }
@@ -100,14 +100,14 @@ class VerticalWorkoutSetupScreenTest {
             actions::add,
         )
 
-        composeTestRule.onNodeWithText("VERTICAL DRAFT PREVIEW").assertIsDisplayed()
+        composeTestRule.onNodeWithText("VERTICAL PLAN PREVIEW").assertIsDisplayed()
         composeTestRule.onNodeWithText("TARGET 1,000 FT").performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithText("PROPOSED LIMIT 60 MIN · NOT SESSION DURATION").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("SUGGESTED MAX TIME 60 MIN · SEPARATE FROM WORKOUT LENGTH").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithText("PROFILE · 6 SEGMENTS").performScrollTo().assertIsDisplayed()
         listOf("WARM UP", "BASE CLIMB", "BUILD", "STEEP BLOCK", "FINISH PUSH", "COOL DOWN").forEach { name ->
             assertTrue(composeTestRule.onAllNodesWithText(name).fetchSemanticsNodes().isNotEmpty())
         }
-        assertTrue(composeTestRule.onAllNodesWithText("NO ELEVATION FORMULA").fetchSemanticsNodes().isNotEmpty())
+        assertTrue(composeTestRule.onAllNodesWithText("TARGET IS A GOAL, NOT A MEASUREMENT").fetchSemanticsNodes().isNotEmpty())
         composeTestRule.onNodeWithContentDescription("BACK TO VERTICAL SETTINGS").performScrollTo().performClick()
         composeTestRule.onNodeWithContentDescription("ACCEPT VERTICAL PLAN").performScrollTo().performClick()
 

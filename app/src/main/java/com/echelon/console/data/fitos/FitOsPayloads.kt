@@ -27,6 +27,16 @@ internal data class FitOsLimitsPayload(
     val runSpeedMaxKmh: Double? = null,
 )
 
+internal data class FitOsFitnessResultPayload(
+    val protocol: String? = null,
+    val assessedAtMs: Long = 0L,
+    val fitLevel: Int = 0,
+    val vo2Max: Float = 0f,
+    val hrMax: Int = 0,
+    val thresholdPaceSecPerKm: Int = 0,
+    val maxSafeInclinePct: Float = 0f,
+)
+
 internal interface FitOsClientCallback {
     fun onServiceConnected()
 
@@ -54,6 +64,8 @@ internal interface FitOsClient {
 
     fun getLimits(): FitOsLimitsPayload?
 
+    fun getFitnessResult(): FitOsFitnessResultPayload? = null
+
     fun startRecordedSession()
 
     fun endRecordedSession(upload: Boolean)
@@ -72,6 +84,7 @@ internal fun interface FitOsClientFactory {
 }
 
 internal const val FITOS_API_VERSION = 1
+internal const val FITOS_FITNESS_RESULT_API_VERSION = 5
 internal const val CONTROL_STATE_INIT = -1
 internal const val FITOS_UNAVAILABLE_DISABLED = 1
 internal const val FITOS_UNAVAILABLE_NOT_ALLOWED = 2

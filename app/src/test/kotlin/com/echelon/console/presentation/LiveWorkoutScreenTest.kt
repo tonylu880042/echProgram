@@ -57,7 +57,7 @@ class LiveWorkoutScreenTest {
         )
 
         composeTestRule.onNodeWithText("FAT BURN").assertIsDisplayed()
-        composeTestRule.onNodeWithText("PREVIEW ONLY").assertIsDisplayed()
+        composeTestRule.onNodeWithText("GUIDED WORKOUT").assertIsDisplayed()
         composeTestRule.onNodeWithText("TIME REMAINING").assertIsDisplayed()
         composeTestRule.onNodeWithText("1:00:00").assertIsDisplayed()
         composeTestRule.onNodeWithText("ELAPSED").assertIsDisplayed()
@@ -72,7 +72,7 @@ class LiveWorkoutScreenTest {
         composeTestRule.onNodeWithText("5.5 MPH").assertIsDisplayed()
         composeTestRule.onNodeWithText("TARGET INCLINE").assertIsDisplayed()
         composeTestRule.onNodeWithText("8.0%").assertIsDisplayed()
-        composeTestRule.onNodeWithText("CONNECTING TO FITOS").assertIsDisplayed()
+        composeTestRule.onNodeWithText("CONNECTING TO TREADMILL").assertIsDisplayed()
         composeTestRule.onNodeWithText("PAUSE").assertIsDisplayed()
         composeTestRule.onNodeWithText("END WORKOUT").assertIsDisplayed()
     }
@@ -82,7 +82,7 @@ class LiveWorkoutScreenTest {
         setContent(state = activeState())
 
         composeTestRule
-            .onNodeWithText("Follow the displayed targets manually; FitOS control is not enabled.")
+            .onNodeWithText("Speed and incline follow the plan when the treadmill is connected.")
             .assertIsDisplayed()
     }
 
@@ -229,7 +229,7 @@ class LiveWorkoutScreenTest {
     }
 
     @Test
-    fun `non fixed completion is presented as preview with its mode caveat`() {
+    fun `non fixed completion shows its mode caveat`() {
         val mode = ProgramPreviewMode.ELEVATION_TARGET_PREVIEW
         setContent(
             state = LiveWorkoutUiState.Completed(
@@ -243,8 +243,7 @@ class LiveWorkoutScreenTest {
             ),
         )
 
-        composeTestRule.onNodeWithText("PREVIEW COMPLETE").assertIsDisplayed()
-        composeTestRule.onNodeWithText("WORKOUT COMPLETE").assertDoesNotExist()
+        composeTestRule.onNodeWithText("WORKOUT COMPLETE").assertIsDisplayed()
         composeTestRule.onNodeWithText(mode.disclosureMessage()).assertIsDisplayed()
     }
 
@@ -395,10 +394,10 @@ class LiveWorkoutScreenTest {
 
     private fun assertVerticalContextIsDisplayed() {
         composeTestRule.onNodeWithText("TARGET 5,280 FT · VERTICAL MILE").assertIsDisplayed()
-        composeTestRule.onNodeWithText("PROPOSED LIMIT 240 MIN · NOT SESSION DURATION").assertIsDisplayed()
-        composeTestRule.onNodeWithText("ELEVATION SOURCE UNAVAILABLE").assertIsDisplayed()
-        composeTestRule.onNodeWithText("PROGRESS NOT CALCULATED").assertIsDisplayed()
-        composeTestRule.onNodeWithText("PREVIEW ONLY · NO DEVICE COMMANDS").assertIsDisplayed()
+        composeTestRule.onNodeWithText("SUGGESTED MAX TIME 240 MIN · SEPARATE FROM WORKOUT LENGTH").assertIsDisplayed()
+        composeTestRule.onNodeWithText("FEET CLIMBED NOT AVAILABLE").assertIsDisplayed()
+        composeTestRule.onNodeWithText("CLIMB PROGRESS NOT TRACKED").assertIsDisplayed()
+        composeTestRule.onNodeWithText("GUIDED WORKOUT · AUTO ADJUSTS WHEN CONNECTED").assertIsDisplayed()
     }
 
     private fun activeState(): LiveWorkoutUiState.Active = LiveWorkoutUiState.Active(

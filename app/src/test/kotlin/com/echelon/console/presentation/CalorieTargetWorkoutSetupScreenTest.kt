@@ -50,15 +50,15 @@ class CalorieTargetWorkoutSetupScreenTest {
         }
         listOf(
             "CALORIES ARE ESTIMATES",
-            "40 MIN REPRESENTATIVE PROFILE",
-            "FITOS SNAPSHOT CALORIES",
-            "UNIT SEMANTICS UNCONFIRMED",
-            "SESSION RESET UNCONFIRMED",
-            "COMPLETION AUTHORITY NOT APPROVED",
-            "DISPLAY ONLY",
-            "NO TARGET PROGRESS",
-            "PREVIEW ONLY",
-            "NO DEVICE COMMANDS",
+            "40 MIN WORKOUT",
+            "CALORIES COME FROM THE TREADMILL",
+            "SHOWN AS REPORTED BY TREADMILL",
+            "MAY INCLUDE EARLIER CALORIES",
+            "WORKOUT ENDS ON TIME, NOT CALORIES",
+            "CALORIES SHOWN FOR REFERENCE",
+            "TARGET PROGRESS NOT TRACKED",
+            "GUIDED WORKOUT",
+            "AUTO ADJUSTS WHEN CONNECTED",
         ).forEach { label ->
             composeTestRule.onNodeWithText(label).performScrollTo().assertIsDisplayed()
         }
@@ -95,7 +95,7 @@ class CalorieTargetWorkoutSetupScreenTest {
             .performClick()
         composeTestRule.onNodeWithContentDescription("Select calorie target 100 calories")
             .assertIsSelected()
-        composeTestRule.onNodeWithContentDescription("START CALORIE TARGET PREVIEW")
+        composeTestRule.onNodeWithContentDescription("START CALORIE TARGET")
             .performScrollTo()
             .performClick()
         composeTestRule.onNodeWithContentDescription("Back").performClick()
@@ -121,9 +121,9 @@ class CalorieTargetWorkoutSetupScreenTest {
         }
 
         composeTestRule.onNodeWithText("500 CAL TARGET").performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithText("PROPOSED MAX TIME: 90 MIN").performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithText("NOT SESSION DURATION").performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithText("NOT CLIENT APPROVED").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("SUGGESTED MAX TIME: 90 MIN").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("SEPARATE FROM WORKOUT LENGTH").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("SUGGESTED ONLY").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithText("60 MIN").assertDoesNotExist()
     }
 
@@ -138,11 +138,11 @@ class CalorieTargetWorkoutSetupScreenTest {
                 )
             }
 
-            composeTestRule.onNodeWithText("PROPOSED MAX TIME: 60 MIN")
+            composeTestRule.onNodeWithText("SUGGESTED MAX TIME: 60 MIN")
                 .performScrollTo()
                 .assertIsDisplayed()
-            composeTestRule.onNodeWithText("NOT SESSION DURATION").performScrollTo().assertIsDisplayed()
-            composeTestRule.onNodeWithText("NOT CLIENT APPROVED").performScrollTo().assertIsDisplayed()
+            composeTestRule.onNodeWithText("SEPARATE FROM WORKOUT LENGTH").performScrollTo().assertIsDisplayed()
+            composeTestRule.onNodeWithText("SUGGESTED ONLY").performScrollTo().assertIsDisplayed()
         }
     }
 
@@ -160,7 +160,7 @@ class CalorieTargetWorkoutSetupScreenTest {
         composeTestRule.onNodeWithText("SELECT A CALORIE TARGET BEFORE STARTING")
             .performScrollTo()
             .assertIsDisplayed()
-        composeTestRule.onNodeWithContentDescription("START CALORIE TARGET PREVIEW")
+        composeTestRule.onNodeWithContentDescription("START CALORIE TARGET")
             .performScrollTo()
             .assertIsDisplayed()
             .performClick()

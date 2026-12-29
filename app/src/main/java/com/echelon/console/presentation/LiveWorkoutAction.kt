@@ -1,6 +1,7 @@
 package com.echelon.console.presentation
 
 import com.echelon.console.domain.InclineTenths
+import com.echelon.console.domain.PostWorkoutFeeling
 import com.echelon.console.domain.SpeedTenths
 
 sealed interface LiveWorkoutAction {
@@ -19,4 +20,6 @@ sealed interface LiveWorkoutAction {
     data class AdjustSpeed(val deltaTenths: Int) : LiveWorkoutAction
 
     data class AdjustIncline(val deltaTenths: Int) : LiveWorkoutAction
+
+    data class SelectPostWorkoutFeeling(val feeling: PostWorkoutFeeling) : LiveWorkoutAction
 }

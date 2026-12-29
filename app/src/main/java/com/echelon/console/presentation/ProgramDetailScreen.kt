@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -38,6 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.echelon.console.domain.DurationMinutes
+import com.echelon.console.domain.FitnessSettingsSuggestion
 import com.echelon.console.domain.ProgramDetail
 import com.echelon.console.domain.ProgramSegmentSummary
 import com.echelon.console.domain.SpeedTenths
@@ -50,6 +52,7 @@ fun ProgramDetailScreen(
     onBack: () -> Unit,
     onMakeItYours: () -> Unit,
     onStartDefault: () -> Unit,
+    fitnessSuggestion: FitnessSettingsSuggestion? = null,
 ) {
     ConsoleScaffold(
         onBack = onBack,
@@ -57,37 +60,90 @@ fun ProgramDetailScreen(
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(24.dp),
+                .padding(horizontal = 24.dp, vertical = 14.dp),
         ) {
-            val isWideLandscape = maxWidth >= 920.dp
-            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                ProgramDetailHeading(detail = detail)
-                ProgramDetailBody(
-                    detail = detail,
-                    isWideLandscape = isWideLandscape,
-                    onMakeItYours = onMakeItYours,
-                    onStartDefault = onStartDefault,
-                )
+            val viewportHeight = maxHeight
+            val isWideLandscape = maxWidth >= 920.dp && viewportHeight >= 560.dp
+            if (isWideLandscape) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState()),
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(viewportHeight),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        ProgramDetailHeading(detail = detail, fitnessSuggestion = fitnessSuggestion)
+                        ProgramDetailBody(
+                            detail = detail,
+                            isWideLandscape = true,
+                            onMakeItYours = onMakeItYours,
+                            onStartDefault = onStartDefault,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    ProgramDetailHeading(detail = detail, fitnessSuggestion = fitnessSuggestion)
+                    ProgramDetailBody(
+                        detail = detail,
+                        isWideLandscape = false,
+                        onMakeItYours = onMakeItYours,
+                        onStartDefault = onStartDefault,
+                    )
+                }
             }
         }
     }
 }
 
 @Composable
-private fun ProgramDetailHeading(detail: ProgramDetail) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            text = detail.title,
-            color = PrimaryText,
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Bold,
-        )
-        Text(
-            text = detail.promise,
-            color = MutedText,
-            fontSize = 16.sp,
-        )
+private fun ProgramDetailHeading(
+    detail: ProgramDetail,
+    fitnessSuggestion: FitnessSettingsSuggestion?,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.Bottom,
+        ) {
+            Text(
+                text = detail.title,
+                color = PrimaryText,
+                fontSize = 26.sp,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                text = detail.promise,
+                color = MutedText,
+                fontSize = 14.sp,
+                modifier = Modifier.padding(bottom = 2.dp),
+            )
+        }
+        if (fitnessSuggestion != null) {
+            Text(
+                text = "FITNESS ASSESSMENT: ${fitnessSuggestion.summaryLabel} — ${fitnessSuggestion.guidanceMessage}",
+                color = Cyan,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Medium,
+            )
+        } else {
+            Text(
+                text = "Tip: Complete a 6–10 min Fitness Assessment to auto-tailor speed and incline to your level.",
+                color = MutedText,
+                fontSize = 14.sp,
+            )
+        }
         ProgramPreviewNotice(previewMode = detail.previewMode)
     }
 }
@@ -98,25 +154,38 @@ private fun ProgramDetailBody(
     isWideLandscape: Boolean,
     onMakeItYours: () -> Unit,
     onStartDefault: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     if (isWideLandscape) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.Top,
         ) {
             Column(
-                modifier = Modifier.weight(2f),
+                modifier = Modifier
+                    .weight(1.85f)
+                    .fillMaxHeight(),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 DetailMetrics(detail = detail)
-                IntensityProfile(detail = detail, modifier = Modifier.heightIn(min = 300.dp))
+                IntensityProfile(
+                    detail = detail,
+                    modifier = Modifier.weight(1f),
+                    fillHeight = true,
+                )
             }
             Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier
+                    .weight(1.15f)
+                    .fillMaxHeight(),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                SegmentBreakdown(detail.profile)
+                SegmentBreakdown(
+                    segments = detail.profile,
+                    modifier = Modifier.weight(1f),
+                    scrollable = true,
+                )
                 DetailActions(
                     onMakeItYours = onMakeItYours,
                     onStartDefault = onStartDefault,
@@ -124,7 +193,7 @@ private fun ProgramDetailBody(
             }
         }
     } else {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             DetailMetrics(detail = detail)
             IntensityProfile(detail = detail, modifier = Modifier.heightIn(min = 260.dp))
             SegmentBreakdown(detail.profile)
@@ -167,7 +236,7 @@ private fun DetailMetric(
     modifier: Modifier,
 ) {
     Card(
-        modifier = modifier.heightIn(min = 104.dp),
+        modifier = modifier.heightIn(min = 84.dp),
         shape = RoundedCornerShape(4.dp),
         border = BorderStroke(1.dp, RuleColor),
         colors = CardDefaults.cardColors(containerColor = CarbonLow),
@@ -175,21 +244,21 @@ private fun DetailMetric(
     ) {
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.SpaceBetween,
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(
                 text = label,
                 color = MutedText,
-                fontSize = 12.sp,
+                fontSize = 13.sp,
                 fontWeight = FontWeight.Bold,
             )
             Text(
                 text = value,
                 color = Cyan,
                 fontFamily = FontFamily.Monospace,
-                fontSize = if (label == "TOTAL DURATION") 36.sp else 24.sp,
+                fontSize = if (label == "TOTAL DURATION") 30.sp else 24.sp,
                 fontWeight = FontWeight.SemiBold,
             )
         }
@@ -200,6 +269,7 @@ private fun DetailMetric(
 private fun IntensityProfile(
     detail: ProgramDetail,
     modifier: Modifier = Modifier,
+    fillHeight: Boolean = false,
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -214,17 +284,25 @@ private fun IntensityProfile(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(ConsoleCanvas)
-                    .padding(16.dp),
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
                 color = MutedText,
-                fontSize = 12.sp,
+                fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
             )
             Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(252.dp)
-                    .padding(horizontal = 16.dp, vertical = 12.dp)
-                    .semantics { contentDescription = "Intensity profile chart" },
+                modifier = if (fillHeight) {
+                    Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                        .semantics { contentDescription = "Intensity profile chart" }
+                } else {
+                    Modifier
+                        .fillMaxWidth()
+                        .height(252.dp)
+                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                        .semantics { contentDescription = "Intensity profile chart" }
+                },
             ) {
                 IntensityProfileCanvas(detail = detail)
             }
@@ -235,18 +313,18 @@ private fun IntensityProfile(
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Text(text = "0:00", color = MutedText, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
+                Text(text = "0:00", color = MutedText, fontFamily = FontFamily.Monospace, fontSize = 13.sp)
                 Text(
                     text = detail.defaultDuration.asHalfClock(),
                     color = MutedText,
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 11.sp,
+                    fontSize = 13.sp,
                 )
                 Text(
                     text = detail.defaultDuration.asClock(),
                     color = MutedText,
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 11.sp,
+                    fontSize = 13.sp,
                 )
             }
         }
@@ -276,11 +354,13 @@ private fun IntensityProfileCanvas(detail: ProgramDetail) {
 }
 
 @Composable
-private fun SegmentBreakdown(segments: List<ProgramSegmentSummary>) {
+private fun SegmentBreakdown(
+    segments: List<ProgramSegmentSummary>,
+    modifier: Modifier = Modifier,
+    scrollable: Boolean = false,
+) {
     Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 300.dp),
+        modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(4.dp),
         border = BorderStroke(1.dp, RuleColor),
         colors = CardDefaults.cardColors(containerColor = CarbonLow),
@@ -292,23 +372,33 @@ private fun SegmentBreakdown(segments: List<ProgramSegmentSummary>) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(ConsoleCanvas)
-                    .padding(16.dp),
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
                 color = MutedText,
-                fontSize = 12.sp,
+                fontSize = 13.sp,
                 fontWeight = FontWeight.Bold,
             )
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                    .padding(horizontal = 14.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Text(text = "PHASE", color = MutedText, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                Text(text = "TIME", color = MutedText, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                Text(text = "TARGET", color = MutedText, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Text(text = "PHASE", color = MutedText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text(text = "TIME", color = MutedText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text(text = "TARGET", color = MutedText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
-            segments.forEach { segment ->
-                SegmentRow(segment)
+            Column(
+                modifier = if (scrollable) {
+                    Modifier
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState())
+                } else {
+                    Modifier.fillMaxWidth()
+                },
+            ) {
+                segments.forEach { segment ->
+                    SegmentRow(segment)
+                }
             }
         }
     }
@@ -319,31 +409,31 @@ private fun SegmentRow(segment: ProgramSegmentSummary) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 44.dp)
+            .heightIn(min = 34.dp)
             .border(width = 1.dp, color = RuleColor)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = 14.dp, vertical = 5.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = segment.name,
-            modifier = Modifier.weight(1.5f),
+            modifier = Modifier.weight(1.4f),
             color = PrimaryText,
-            fontSize = 14.sp,
+            fontSize = 15.sp,
         )
         Text(
             text = segment.duration.asClock(),
-            modifier = Modifier.weight(0.7f),
+            modifier = Modifier.weight(0.6f),
             color = MutedText,
             fontFamily = FontFamily.Monospace,
-            fontSize = 13.sp,
+            fontSize = 14.sp,
         )
         Text(
             text = "${segment.speed.asDecimal()} MPH / ${segment.incline.asDecimal()}%",
             modifier = Modifier.weight(1.2f),
             color = Cyan,
             fontFamily = FontFamily.Monospace,
-            fontSize = 12.sp,
+            fontSize = 14.sp,
         )
     }
 }
@@ -358,8 +448,8 @@ private fun DetailActions(
             .fillMaxWidth()
             .background(CarbonHigh, RoundedCornerShape(4.dp))
             .border(width = 1.dp, color = RuleColor, shape = RoundedCornerShape(4.dp))
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         ConsoleActionButton(
             label = "START WORKOUT",
@@ -399,7 +489,7 @@ private fun ConsoleActionButton(
         Text(
             text = label,
             color = if (primary) ConsoleCanvas else PrimaryText,
-            fontSize = 12.sp,
+            fontSize = 15.sp,
             fontWeight = FontWeight.Bold,
         )
     }

@@ -66,20 +66,20 @@ class Zone2LiveWorkoutScreenTest {
         composeTestRule.onNodeWithText("ZONE 2 HEART RATE").assertIsDisplayed()
         listOf(
             "120–140 BPM",
-            "FITOS EQUIPMENT SNAPSHOT",
-            "USER-CONFIRMED TARGET",
-            "PREVIEW ONLY",
-            "ADVISORY ONLY",
-            "DIRECT THRESHOLD PREVIEW",
-            "NO HYSTERESIS APPROVED",
-            "NO DEVICE COMMANDS",
+            "TREADMILL READING",
+            "YOUR CONFIRMED TARGET",
+            "GUIDED WORKOUT",
+            "GUIDANCE ONLY",
+            "COMPARED TO YOUR RANGE",
+            "IMMEDIATE",
+            "AUTO ADJUSTS WHEN CONNECTED",
             "130 BPM",
-            "500 MS",
+            "0.5 SEC AGO",
             "IN ZONE",
             "HOLD CURRENT EFFORT MANUALLY",
-        ).filter { text -> text != "PREVIEW ONLY" }
+        ).filter { text -> text != "GUIDED WORKOUT" }
             .forEach { text -> composeTestRule.onNodeWithText(text).assertIsDisplayed() }
-        composeTestRule.onAllNodesWithText("PREVIEW ONLY").assertCountEquals(2)
+        composeTestRule.onAllNodesWithText("GUIDED WORKOUT").assertCountEquals(2)
     }
 
     @Test
@@ -215,7 +215,7 @@ class Zone2LiveWorkoutScreenTest {
             ),
         )
         composeTestRule.onNodeWithText("ZONE 2 HEART RATE").assertDoesNotExist()
-        composeTestRule.onNodeWithText("VERTICAL PREVIEW CONTEXT").assertIsDisplayed()
+        composeTestRule.onNodeWithText("VERTICAL TARGET DETAILS").assertIsDisplayed()
     }
 
     @Test
@@ -231,8 +231,8 @@ class Zone2LiveWorkoutScreenTest {
 
     @Test
     fun `sample age formatter preserves millisecond precision`() {
-        assertEquals("0 MS", formatZone2SampleAge(0L))
-        assertEquals("3,000 MS", formatZone2SampleAge(3_000L))
+        assertEquals("0.0 SEC AGO", formatZone2SampleAge(0L))
+        assertEquals("3.0 SEC AGO", formatZone2SampleAge(3_000L))
     }
 
     private fun setContent(state: LiveWorkoutUiState) {

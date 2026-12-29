@@ -191,7 +191,7 @@ class VerticalWorkoutSetupViewModelTest {
             invalidViewModel.onAction(ProgramSetupAction.GenerateVerticalPreview)
 
             val configuring = invalidViewModel.state.value as ProgramSetupUiState.VerticalConfiguring
-            assertTrue(configuring.errorMessage?.contains("CAPABILITIES") == true)
+            assertTrue(configuring.errorMessage?.contains("LIMITS") == true)
             assertNull(invalidCoordinator.currentState())
         } finally {
             Dispatchers.resetMain()

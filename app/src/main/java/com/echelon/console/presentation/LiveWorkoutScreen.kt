@@ -31,13 +31,14 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.echelon.console.domain.EquipmentReadState
-import com.echelon.console.domain.ProgramPreviewMode
+import com.echelon.console.domain.ProgramId
 import java.util.Locale
 
 @Composable
 fun LiveWorkoutRoute(
     viewModel: LiveWorkoutViewModel,
     onBackToPrograms: () -> Unit,
+    onOpenNextProgram: ((ProgramId) -> Unit)? = null,
     equipmentState: EquipmentReadState = EquipmentReadState(),
     modifier: Modifier = Modifier,
 ) {
@@ -74,6 +75,7 @@ fun LiveWorkoutRoute(
         equipmentState = equipmentState,
         onAction = viewModel::onAction,
         onBackToPrograms = onBackToPrograms,
+        onOpenNextProgram = onOpenNextProgram,
         modifier = modifier,
     )
 }
@@ -84,6 +86,7 @@ fun LiveWorkoutScreen(
     equipmentState: EquipmentReadState,
     onAction: (LiveWorkoutAction) -> Unit,
     onBackToPrograms: () -> Unit,
+    onOpenNextProgram: ((ProgramId) -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     if (state is LiveWorkoutUiState.Active && state.workout.usesIntensityPlanLayout()) {
@@ -123,15 +126,23 @@ fun LiveWorkoutScreen(
             )
 
             is LiveWorkoutUiState.Completed -> WorkoutReportContent(
-                title = completionTitle(state.summary.previewMode),
+                title = "WORKOUT COMPLETE",
                 summary = state.summary,
                 onDone = onBackToPrograms,
+                onSelectFeeling = { feeling ->
+                    onAction(LiveWorkoutAction.SelectPostWorkoutFeeling(feeling))
+                },
+                onOpenNextProgram = onOpenNextProgram,
             )
 
             is LiveWorkoutUiState.Stopped -> WorkoutReportContent(
                 title = "WORKOUT STOPPED",
                 summary = state.summary,
                 onDone = onBackToPrograms,
+                onSelectFeeling = { feeling ->
+                    onAction(LiveWorkoutAction.SelectPostWorkoutFeeling(feeling))
+                },
+                onOpenNextProgram = onOpenNextProgram,
             )
         }
     }
@@ -181,15 +192,4 @@ private fun LiveWorkoutStatusContent(
                 .widthIn(min = 180.dp),
         )
     }
-}
-
-private fun completionTitle(previewMode: ProgramPreviewMode): String = when (previewMode) {
-    ProgramPreviewMode.FIXED_PROFILE_PREVIEW -> "WORKOUT COMPLETE"
-    ProgramPreviewMode.BASELINE_PREVIEW,
-    ProgramPreviewMode.ELEVATION_TARGET_PREVIEW,
-    ProgramPreviewMode.HISTORY_ADAPTIVE_PREVIEW,
-    ProgramPreviewMode.HEART_RATE_PREVIEW,
-    ProgramPreviewMode.GENERATED_PREVIEW,
-    ProgramPreviewMode.CALORIE_TARGET_PREVIEW,
-    -> "PREVIEW COMPLETE"
 }

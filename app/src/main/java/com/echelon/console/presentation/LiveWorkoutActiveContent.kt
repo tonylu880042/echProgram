@@ -82,13 +82,13 @@ internal fun LiveWorkoutActiveContent(
 }
 
 internal fun equipmentConnectionTitle(connection: EquipmentConnection): String = when (connection) {
-    EquipmentConnection.Connecting -> "CONNECTING TO FITOS"
+    EquipmentConnection.Connecting -> "CONNECTING TO TREADMILL"
     EquipmentConnection.Disconnected -> "EQUIPMENT NOT CONNECTED"
-    EquipmentConnection.Ready -> "FITOS TELEMETRY READY"
+    EquipmentConnection.Ready -> "TREADMILL CONNECTED"
     is EquipmentConnection.EquipmentDisconnected -> "EQUIPMENT DISCONNECTED"
     is EquipmentConnection.ServiceUnavailable -> "EQUIPMENT UNAVAILABLE"
-    is EquipmentConnection.UnsupportedApi -> "FITOS API UNSUPPORTED"
-    is EquipmentConnection.Stale -> "TELEMETRY STALE"
+    is EquipmentConnection.UnsupportedApi -> "TREADMILL UPDATE REQUIRED"
+    is EquipmentConnection.Stale -> "TREADMILL DATA DELAYED"
 }
 
 @Composable
@@ -112,7 +112,7 @@ private fun LiveWorkoutTitleBlock(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 workout.isVoiceOn?.let { voiceOn -> LiveVoiceToggle(voiceOn, onAction) }
                 Text(
-                    text = if (workout.isPaused) "PAUSED" else "LIVE PREVIEW",
+                    text = if (workout.isPaused) "PAUSED" else "LIVE WORKOUT",
                     color = if (workout.isPaused) LiveWorkoutAmber else Cyan,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
@@ -149,7 +149,7 @@ private fun LiveWorkoutPreviewNotice(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = "PREVIEW ONLY",
+            text = "GUIDED WORKOUT",
             color = LiveWorkoutAmber,
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,

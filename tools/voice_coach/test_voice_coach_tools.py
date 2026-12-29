@@ -254,7 +254,16 @@ class ClipCatalogTests(unittest.TestCase):
             self.assertIn(f"spd_{tenths}", id_set)
         for tenths in range(0, 151, 5):
             self.assertIn(f"inc_{tenths}", id_set)
-        self.assertEqual(len(clips), 325)
+        for coach_id in (
+            "coach_strong_complete",
+            "coach_peak_conquered",
+            "coach_suggest_level_up",
+            "coach_suggest_sweet_spot",
+            "coach_suggest_consolidate",
+            "coach_suggest_rebuild",
+        ):
+            self.assertIn(coach_id, id_set)
+        self.assertEqual(len(clips), 331)
 
         # Segment names include static + generated programs (Surprise Me, 5K Ready, Vertical)
         for expected_seg in ("seg_warm_up", "seg_big_climb", "seg_12_3_20_core", "seg_build_9", "seg_recovery_9"):

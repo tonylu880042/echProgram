@@ -93,7 +93,7 @@ internal fun VerticalWorkoutDraftPreviewScreen(
                 .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            VerticalHeading("VERTICAL DRAFT PREVIEW", state.detail.title)
+            VerticalHeading("VERTICAL PLAN PREVIEW", state.detail.title)
             VerticalDisclosure()
             VerticalPreviewMetadata(state.draft)
             VerticalProfileCard(state.draft)
@@ -137,16 +137,16 @@ private fun VerticalDisclosure() {
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(
-                text = "REPRESENTATIVE 50-MIN SESSION",
+                text = "50-MIN WORKOUT",
                 color = VerticalWarning,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
             )
-            Text(text = "PREVIEW ONLY", color = PrimaryText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            Text(text = "NO DEVICE COMMANDS", color = MutedText, fontSize = 12.sp)
-            Text(text = "ELEVATION SOURCE UNAVAILABLE", color = MutedText, fontSize = 12.sp)
-            Text(text = "PROGRESS NOT CALCULATED", color = MutedText, fontSize = 12.sp)
-            Text(text = "NO ELEVATION FORMULA", color = MutedText, fontSize = 12.sp)
+            Text(text = "GUIDED WORKOUT", color = PrimaryText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(text = "AUTO ADJUSTS WHEN CONNECTED", color = MutedText, fontSize = 12.sp)
+            Text(text = "FEET CLIMBED NOT AVAILABLE", color = MutedText, fontSize = 12.sp)
+            Text(text = "CLIMB PROGRESS NOT TRACKED", color = MutedText, fontSize = 12.sp)
+            Text(text = "TARGET IS A GOAL, NOT A MEASUREMENT", color = MutedText, fontSize = 12.sp)
         }
     }
 }
@@ -165,7 +165,7 @@ private fun VerticalTargetCard(
             fontWeight = FontWeight.Bold,
         )
         Text(
-            text = "PROPOSED LIMIT ${state.target.proposedTimeLimit.minutes} MIN · NOT SESSION DURATION",
+            text = "SUGGESTED MAX TIME ${state.target.proposedTimeLimit.minutes} MIN · SEPARATE FROM WORKOUT LENGTH",
             color = VerticalWarning,
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
@@ -224,16 +224,16 @@ private fun VerticalCapsCard(
 ) {
     val effectiveSpeed = SpeedTenths(minOf(userMaxSpeed.value, machineMaxSpeed.value))
     val effectiveIncline = InclineTenths(minOf(userMaxIncline.value, machineMaxIncline.value))
-    ConsoleSetupCard(label = "CAPABILITIES") {
-        ConsoleSetupReadoutRow("USER CAP", "${userMaxSpeed.verticalSpeed()} MPH / ${userMaxIncline.verticalIncline()}%")
-        ConsoleSetupReadoutRow("MACHINE CAP", "${machineMaxSpeed.verticalSpeed()} MPH / ${machineMaxIncline.verticalIncline()}%")
-        ConsoleSetupReadoutRow("EFFECTIVE CAP", "${effectiveSpeed.verticalSpeed()} MPH / ${effectiveIncline.verticalIncline()}%")
+    ConsoleSetupCard(label = "SPEED AND INCLINE LIMITS") {
+        ConsoleSetupReadoutRow("YOUR LIMIT", "${userMaxSpeed.verticalSpeed()} MPH / ${userMaxIncline.verticalIncline()}%")
+        ConsoleSetupReadoutRow("TREADMILL LIMIT", "${machineMaxSpeed.verticalSpeed()} MPH / ${machineMaxIncline.verticalIncline()}%")
+        ConsoleSetupReadoutRow("LIMIT USED", "${effectiveSpeed.verticalSpeed()} MPH / ${effectiveIncline.verticalIncline()}%")
     }
 }
 
 @Composable
 private fun VerticalPreviewMetadata(draft: VerticalWorkoutDraft) {
-    ConsoleSetupCard(label = "PREVIEW CONTRACT") {
+    ConsoleSetupCard(label = "PLAN SUMMARY") {
         Text(
             text = "TARGET ${draft.metadata.target.verticalLabel()}",
             color = PrimaryText,
@@ -242,23 +242,23 @@ private fun VerticalPreviewMetadata(draft: VerticalWorkoutDraft) {
             fontWeight = FontWeight.Bold,
         )
         Text(
-            text = "PROPOSED LIMIT ${draft.metadata.proposedTimeLimit.minutes} MIN · NOT SESSION DURATION",
+            text = "SUGGESTED MAX TIME ${draft.metadata.proposedTimeLimit.minutes} MIN · SEPARATE FROM WORKOUT LENGTH",
             color = VerticalWarning,
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
         )
-        ConsoleSetupReadoutRow("MODE", "REPRESENTATIVE PROFILE")
-        ConsoleSetupReadoutRow("CONTROL", "PREVIEW ONLY")
-        ConsoleSetupReadoutRow("ELEVATION SOURCE", "UNAVAILABLE")
-        ConsoleSetupReadoutRow("PROGRESS", "NOT CALCULATED")
+        ConsoleSetupReadoutRow("WORKOUT TYPE", "GUIDED WORKOUT")
+        ConsoleSetupReadoutRow("CONTROL", "AUTO WHEN CONNECTED")
+        ConsoleSetupReadoutRow("FEET CLIMBED", "NOT AVAILABLE")
+        ConsoleSetupReadoutRow("CLIMB PROGRESS", "NOT TRACKED")
         ConsoleSetupReadoutRow(
-            "EFFECTIVE CAP",
+            "LIMIT USED",
             "${draft.metadata.effectiveSpeedCap.verticalSpeed()} MPH / " +
                 "${draft.metadata.effectiveInclineCap.verticalIncline()}%",
         )
         if (draft.metadata.wasClamped) {
             Text(
-                text = "TARGETS CLAMPED TO EFFECTIVE CAPS",
+                text = "TARGETS ADJUSTED TO YOUR LIMITS",
                 color = VerticalWarning,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
@@ -272,16 +272,16 @@ private fun VerticalPreviewMetadata(draft: VerticalWorkoutDraft) {
                 )
             }
         } else {
-            Text(text = "NO TARGET CLAMPS", color = MutedText, fontSize = 12.sp)
+            Text(text = "ALL TARGETS WITHIN YOUR LIMITS", color = MutedText, fontSize = 12.sp)
         }
         Text(
-            text = "NO DEVICE COMMANDS",
+            text = "AUTO ADJUSTS WHEN CONNECTED",
             color = VerticalWarning,
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
         )
         Text(
-            text = "NO ELEVATION FORMULA",
+            text = "TARGET IS A GOAL, NOT A MEASUREMENT",
             color = VerticalWarning,
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,

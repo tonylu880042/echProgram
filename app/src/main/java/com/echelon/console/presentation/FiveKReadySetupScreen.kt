@@ -106,7 +106,7 @@ internal fun FiveKReadyDraftPreviewScreen(
             )
             FiveKPreviewBanner()
             Text(
-                text = "SINGLE SESSION · DOES NOT GUARANTEE 5K COMPLETION",
+                text = "SINGLE WORKOUT · DOES NOT GUARANTEE 5K COMPLETION",
                 color = FiveKWarning,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
@@ -125,7 +125,7 @@ internal fun FiveKReadyDraftPreviewScreen(
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         Text(
-                            text = "TARGETS CLAMPED TO EFFECTIVE CAPS",
+                            text = "TARGETS ADJUSTED TO YOUR LIMITS",
                             color = FiveKWarning,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
@@ -152,7 +152,7 @@ internal fun FiveKReadyDraftPreviewScreen(
                 variant = ConsoleSetupActionButtonVariant.SECONDARY,
             )
             ConsoleSetupActionButton(
-                label = "ACCEPT 5K PREVIEW",
+                label = "ACCEPT 5K PLAN",
                 onClick = { onAction(ProgramSetupAction.AcceptFiveKReadyPlan) },
                 variant = ConsoleSetupActionButtonVariant.PRIMARY,
             )
@@ -180,12 +180,12 @@ private fun FiveKDisclosure() {
     ) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-                text = "SINGLE SESSION PREVIEW",
+                text = "SINGLE WORKOUT",
                 color = FiveKWarning,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
             )
-            Text(text = "NO HISTORY OR PROGRESSION", color = MutedText, fontSize = 12.sp)
+            Text(text = "DOES NOT USE YOUR WORKOUT HISTORY", color = MutedText, fontSize = 12.sp)
             Text(text = "DOES NOT GUARANTEE 5K COMPLETION", color = MutedText, fontSize = 12.sp)
         }
     }
@@ -196,7 +196,7 @@ private fun FiveKBaselineInput(
     text: String,
     onTextChange: (String) -> Unit,
 ) {
-    ConsoleSetupCard(label = "BASELINE PACE") {
+    ConsoleSetupCard(label = "YOUR PACE") {
         Text(
             text = "SET YOUR RUN PACE",
             color = FiveKWarning,
@@ -204,7 +204,7 @@ private fun FiveKBaselineInput(
             fontWeight = FontWeight.Bold,
         )
         Text(
-            text = "Enter your own baseline in MPH. The console will not infer 4.0 MPH.",
+            text = "Enter your usual run pace in MPH.",
             color = MutedText,
             fontSize = 12.sp,
         )
@@ -270,11 +270,11 @@ private fun FiveKCapCard(
 ) {
     val effectiveSpeed = SpeedTenths(minOf(userMaxSpeed.value, machineMaxSpeed.value))
     val effectiveIncline = InclineTenths(minOf(userMaxIncline.value, machineMaxIncline.value))
-    ConsoleSetupCard(label = "CAPABILITIES") {
-        ConsoleSetupReadoutRow("USER CAP", "${userMaxSpeed.fiveKSpeed()} MPH / ${userMaxIncline.fiveKIncline()}%")
-        ConsoleSetupReadoutRow("MACHINE CAP", "${machineMaxSpeed.fiveKSpeed()} MPH / ${machineMaxIncline.fiveKIncline()}%")
+    ConsoleSetupCard(label = "SPEED AND INCLINE LIMITS") {
+        ConsoleSetupReadoutRow("YOUR LIMIT", "${userMaxSpeed.fiveKSpeed()} MPH / ${userMaxIncline.fiveKIncline()}%")
+        ConsoleSetupReadoutRow("TREADMILL LIMIT", "${machineMaxSpeed.fiveKSpeed()} MPH / ${machineMaxIncline.fiveKIncline()}%")
         ConsoleSetupReadoutRow(
-            "EFFECTIVE CAP",
+            "LIMIT USED",
             "${effectiveSpeed.fiveKSpeed()} MPH / ${effectiveIncline.fiveKIncline()}%",
         )
     }
@@ -282,24 +282,24 @@ private fun FiveKCapCard(
 
 @Composable
 private fun FiveKPreviewMetadataCard(draft: FiveKReadySessionDraft) {
-    ConsoleSetupCard(label = "PREVIEW CONTRACT") {
+    ConsoleSetupCard(label = "PLAN SUMMARY") {
         ConsoleSetupReadoutRow("MODE", "SINGLE SESSION")
-        ConsoleSetupReadoutRow("CONTROL", "PREVIEW ONLY")
+        ConsoleSetupReadoutRow("CONTROL", "AUTO WHEN CONNECTED")
         Text(
-            text = "USER-ENTERED BASELINE: ${draft.metadata.baselinePace.speed.fiveKSpeed()} MPH",
+            text = "YOUR RUN PACE: ${draft.metadata.baselinePace.speed.fiveKSpeed()} MPH",
             color = PrimaryText,
             fontFamily = FontFamily.Monospace,
             fontSize = 12.sp,
         )
         ConsoleSetupReadoutRow("DURATION", "${draft.metadata.durationMinutes} MIN")
         ConsoleSetupReadoutRow(
-            "EFFECTIVE CAP",
+            "LIMIT USED",
             "${draft.effectiveSpeedCap.fiveKSpeed()} MPH / ${draft.effectiveInclineCap.fiveKIncline()}%",
         )
         ConsoleSetupReadoutRow("RUN MINUTES", "${draft.runWalkSummary.runMinutes} MIN")
         ConsoleSetupReadoutRow("WALK MINUTES", "${draft.runWalkSummary.walkMinutes} MIN")
         Text(
-            text = "NO DEVICE COMMANDS",
+            text = "AUTO ADJUSTS WHEN CONNECTED",
             color = FiveKWarning,
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
@@ -399,9 +399,9 @@ private fun FiveKPreviewBanner() {
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text = "PREVIEW ONLY", color = FiveKWarning, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Text(text = "GUIDED WORKOUT", color = FiveKWarning, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         Spacer(modifier = Modifier.weight(1f))
-        Text(text = "NO DEVICE COMMANDS", color = MutedText, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
+        Text(text = "AUTO ADJUSTS WHEN CONNECTED", color = MutedText, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
     }
 }
 

@@ -3,6 +3,54 @@
   "description": "Immutable Gemini (gemini-3.8-flash-tts, voice=Fenrir) WAV sources preserved before offline loudness calibration.",
   "files": [
     {
+      "file": "coach_peak_conquered.wav",
+      "sha256": "66a3373d323f6c4627f725abe613ad61a00f5df15a8dfe2853f98ca1b5f80154",
+      "frames": 93362,
+      "sample_rate": 24000,
+      "channels": 1,
+      "bytes_per_sample": 2
+    },
+    {
+      "file": "coach_strong_complete.wav",
+      "sha256": "950e9ff6869c32065ff0c7d6ceb9c07828e8a87a63c625e47f849bfade96d0bb",
+      "frames": 108722,
+      "sample_rate": 24000,
+      "channels": 1,
+      "bytes_per_sample": 2
+    },
+    {
+      "file": "coach_suggest_consolidate.wav",
+      "sha256": "197c20cf784fc7e4458b42cf653e9f83d4c3a7b41432d2c9c7e67eac1e25073b",
+      "frames": 172322,
+      "sample_rate": 24000,
+      "channels": 1,
+      "bytes_per_sample": 2
+    },
+    {
+      "file": "coach_suggest_level_up.wav",
+      "sha256": "2e41042e0a210b51045e90594821161eef77f664b1a9f9286a79c920209b80c1",
+      "frames": 170882,
+      "sample_rate": 24000,
+      "channels": 1,
+      "bytes_per_sample": 2
+    },
+    {
+      "file": "coach_suggest_rebuild.wav",
+      "sha256": "1dbc3628001405d23045e9cd579094d6d16ec4a9213f8fcfeb6a3920985e536e",
+      "frames": 159362,
+      "sample_rate": 24000,
+      "channels": 1,
+      "bytes_per_sample": 2
+    },
+    {
+      "file": "coach_suggest_sweet_spot.wav",
+      "sha256": "ac5d24af443b2dd31fb00b61a367f5423a2cd4b87e824d0d96415727a669511c",
+      "frames": 117602,
+      "sample_rate": 24000,
+      "channels": 1,
+      "bytes_per_sample": 2
+    },
+    {
       "file": "common_complete_0.wav",
       "sha256": "bdda1254730ecb5af37b14d2c055b8a51de96e6d8fa45d135b17a0c08de0613d",
       "frames": 51122,

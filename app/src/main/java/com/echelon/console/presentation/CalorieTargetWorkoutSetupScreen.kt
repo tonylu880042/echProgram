@@ -72,7 +72,7 @@ internal fun CalorieTargetWorkoutSetupScreen(
                 )
             }
             ConsoleSetupActionButton(
-                label = "START CALORIE TARGET PREVIEW",
+                label = "START CALORIE TARGET",
                 onClick = { onAction(ProgramSetupAction.StartCalorieTargetPreview) },
                 variant = ConsoleSetupActionButtonVariant.PRIMARY,
             )
@@ -96,7 +96,7 @@ private fun CalorieTargetHeading(promise: String) {
 
 @Composable
 private fun CalorieTargetDisclosure(representativeProfileDurationMinutes: Int) {
-    CalorieTargetCard(label = "PREVIEW CONTRACT", borderColor = CalorieTargetWarning) {
+    CalorieTargetCard(label = "HOW IT WORKS", borderColor = CalorieTargetWarning) {
         Text(
             text = "CALORIES ARE ESTIMATES",
             color = CalorieTargetWarning,
@@ -104,18 +104,18 @@ private fun CalorieTargetDisclosure(representativeProfileDurationMinutes: Int) {
             fontWeight = FontWeight.Bold,
         )
         Text(
-            text = "$representativeProfileDurationMinutes MIN REPRESENTATIVE PROFILE",
+            text = "$representativeProfileDurationMinutes MIN WORKOUT",
             color = PrimaryText,
             fontSize = 12.sp,
         )
-        Text(text = "FITOS SNAPSHOT CALORIES", color = PrimaryText, fontSize = 12.sp)
-        Text(text = "UNIT SEMANTICS UNCONFIRMED", color = MutedText, fontSize = 12.sp)
-        Text(text = "SESSION RESET UNCONFIRMED", color = MutedText, fontSize = 12.sp)
-        Text(text = "COMPLETION AUTHORITY NOT APPROVED", color = MutedText, fontSize = 12.sp)
-        Text(text = "DISPLAY ONLY", color = MutedText, fontSize = 12.sp)
-        Text(text = "NO TARGET PROGRESS", color = MutedText, fontSize = 12.sp)
-        Text(text = "PREVIEW ONLY", color = MutedText, fontSize = 12.sp)
-        Text(text = "NO DEVICE COMMANDS", color = MutedText, fontSize = 12.sp)
+        Text(text = "CALORIES COME FROM THE TREADMILL", color = PrimaryText, fontSize = 12.sp)
+        Text(text = "SHOWN AS REPORTED BY TREADMILL", color = MutedText, fontSize = 12.sp)
+        Text(text = "MAY INCLUDE EARLIER CALORIES", color = MutedText, fontSize = 12.sp)
+        Text(text = "WORKOUT ENDS ON TIME, NOT CALORIES", color = MutedText, fontSize = 12.sp)
+        Text(text = "CALORIES SHOWN FOR REFERENCE", color = MutedText, fontSize = 12.sp)
+        Text(text = "TARGET PROGRESS NOT TRACKED", color = MutedText, fontSize = 12.sp)
+        Text(text = "GUIDED WORKOUT", color = MutedText, fontSize = 12.sp)
+        Text(text = "AUTO ADJUSTS WHEN CONNECTED", color = MutedText, fontSize = 12.sp)
     }
 }
 
@@ -172,11 +172,11 @@ private fun CalorieTargetOptionButton(
 
 @Composable
 private fun CalorieTargetProposal(state: ProgramSetupUiState.CalorieTargetConfiguring) {
-    CalorieTargetCard(label = "TARGET PROPOSAL") {
+    CalorieTargetCard(label = "YOUR TARGET") {
         val selection = state.selectedTarget
         if (selection == null) {
             Text(
-                text = "SELECT ONE TARGET TO VIEW ITS PROPOSED MAX TIME",
+                text = "SELECT A TARGET TO SEE ITS SUGGESTED MAX TIME",
                 color = MutedText,
                 fontSize = 12.sp,
             )
@@ -189,12 +189,12 @@ private fun CalorieTargetProposal(state: ProgramSetupUiState.CalorieTargetConfig
                 fontWeight = FontWeight.Bold,
             )
             Text(
-                text = "PROPOSED MAX TIME: ${selection.proposedMaxTime.minutes} MIN",
+                text = "SUGGESTED MAX TIME: ${selection.proposedMaxTime.minutes} MIN",
                 color = PrimaryText,
                 fontSize = 12.sp,
             )
-            Text(text = "NOT SESSION DURATION", color = MutedText, fontSize = 12.sp)
-            Text(text = "NOT CLIENT APPROVED", color = MutedText, fontSize = 12.sp)
+            Text(text = "SEPARATE FROM WORKOUT LENGTH", color = MutedText, fontSize = 12.sp)
+            Text(text = "SUGGESTED ONLY", color = MutedText, fontSize = 12.sp)
         }
     }
 }
@@ -203,18 +203,18 @@ private fun CalorieTargetProposal(state: ProgramSetupUiState.CalorieTargetConfig
 private fun CalorieTargetCapabilities(state: ProgramSetupUiState.CalorieTargetConfiguring) {
     val effectiveSpeed = SpeedTenths(minOf(state.userMaxSpeed.value, state.machineMaxSpeed.value))
     val effectiveIncline = InclineTenths(minOf(state.userMaxIncline.value, state.machineMaxIncline.value))
-    CalorieTargetCard(label = "CAPABILITIES") {
+    CalorieTargetCard(label = "SPEED AND INCLINE LIMITS") {
         CalorieTargetReadoutRow(
-            label = "USER CAP",
+            label = "YOUR LIMIT",
             value = "${state.userMaxSpeed.displaySpeed()} MPH / ${state.userMaxIncline.displayIncline()}%",
         )
         CalorieTargetReadoutRow(
-            label = "MACHINE CAP",
+            label = "TREADMILL LIMIT",
             value = "${state.machineMaxSpeed.displaySpeed()} MPH / " +
                 "${state.machineMaxIncline.displayIncline()}%",
         )
         CalorieTargetReadoutRow(
-            label = "EFFECTIVE CAP",
+            label = "LIMIT USED",
             value = "${effectiveSpeed.displaySpeed()} MPH / ${effectiveIncline.displayIncline()}%",
         )
     }

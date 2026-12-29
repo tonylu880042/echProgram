@@ -248,12 +248,12 @@ class CalorieTargetWorkoutSetupViewModelTest {
             assertStartError(
                 dispatcher = dispatcher,
                 catalog = stagedCatalog(secondDetail = null),
-                expected = "CALORIE TARGET PREVIEW IS UNAVAILABLE",
+                expected = "CALORIE TARGET IS UNAVAILABLE",
             )
             assertStartError(
                 dispatcher = dispatcher,
                 catalog = stagedCatalog(secondDetail = staticDetail().copy(programId = ProgramId("OTHER"))),
-                expected = "CALORIE TARGET PREVIEW DETAIL IS INVALID",
+                expected = "CALORIE TARGET DETAILS ARE UNAVAILABLE",
             )
             assertStartError(
                 dispatcher = dispatcher,
@@ -265,12 +265,12 @@ class CalorieTargetWorkoutSetupViewModelTest {
                         supportedDurations = listOf(DurationMinutes(30)),
                     ),
                 ),
-                expected = "CALORIE TARGET REQUIRES A 40-MINUTE REPRESENTATIVE PROFILE",
+                expected = "CALORIE TARGET REQUIRES A 40-MINUTE WORKOUT",
             )
             assertStartError(
                 dispatcher = dispatcher,
                 catalog = stagedCatalog(secondDetail = staticDetail().copy(profile = staticDetail().profile.dropLast(1))),
-                expected = "CALORIE TARGET PROFILE IS INVALID",
+                expected = "CALORIE TARGET PLAN IS UNAVAILABLE",
             )
 
             val constrainedCapabilities = capabilities.copy(
@@ -281,7 +281,7 @@ class CalorieTargetWorkoutSetupViewModelTest {
                 dispatcher = dispatcher,
                 catalog = staticCatalogAsDetailCatalog(),
                 capabilitiesOverride = constrainedCapabilities,
-                expected = "CAPABILITIES CANNOT SUPPORT CALORIE TARGET PREVIEW",
+                expected = "THIS PLAN DOES NOT FIT YOUR SPEED AND INCLINE LIMITS",
             )
 
             val failedStarter = CalorieTargetPreviewSessionStarter { _, _ ->
@@ -298,7 +298,7 @@ class CalorieTargetWorkoutSetupViewModelTest {
                     staticCatalogAsDetailCatalog(),
                     failedStarter,
                 ),
-                expected = "UNABLE TO START CALORIE TARGET PREVIEW",
+                expected = "UNABLE TO START CALORIE TARGET",
             )
         } finally {
             Dispatchers.resetMain()
@@ -319,7 +319,7 @@ class CalorieTargetWorkoutSetupViewModelTest {
                         throw IllegalStateException("private failure")
                     },
                 ),
-                expected = "UNABLE TO START CALORIE TARGET PREVIEW",
+                expected = "UNABLE TO START CALORIE TARGET",
             )
 
             val cancellationViewModel = viewModel(

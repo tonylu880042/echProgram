@@ -47,39 +47,39 @@ internal fun LiveCalorieTargetPanel(
         verticalArrangement = Arrangement.spacedBy(1.dp),
     ) {
         Text(
-            text = "CALORIE TARGET PREVIEW",
+            text = "CALORIE TARGET DETAILS",
             color = Cyan,
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
         )
         CaloriePanelPair(
             first = "TARGET" to context.target.target.liveLabel(),
-            second = "TARGET ORIGIN" to context.target.source.liveLabel(),
+            second = "TARGET TYPE" to context.target.source.liveLabel(),
         )
         CaloriePanelPair(
-            first = "REPRESENTATIVE PROFILE" to "${context.representativeProfileDuration.value} MIN",
-            second = "PROPOSED MAX TIME" to context.target.proposedMaxTime.minutes.toString() + " MIN",
+            first = "WORKOUT LENGTH" to "${context.representativeProfileDuration.value} MIN",
+            second = "SUGGESTED MAX TIME" to context.target.proposedMaxTime.minutes.toString() + " MIN",
         )
         CaloriePanelPair(
-            first = "PROPOSAL MEANING" to "NOT SESSION DURATION",
-            second = "PROPOSAL STATUS" to context.target.proposedMaxTime.status.liveLabel(),
+            first = "MAX TIME NOTE" to "SEPARATE FROM WORKOUT LENGTH",
+            second = "MAX TIME TYPE" to context.target.proposedMaxTime.status.liveLabel(),
             secondValueColor = LiveWorkoutAmber,
         )
         CaloriePanelPair(
-            first = "ESTIMATE" to context.estimateStatus.liveLabel(),
+            first = "CALORIES" to context.estimateStatus.liveLabel(),
             second = "SOURCE" to context.source.liveLabel(),
         )
         CaloriePanelPair(
-            first = "UNIT" to context.unitSemantics.liveLabel(),
-            second = "SESSION RESET" to context.sessionResetSemantics.liveLabel(),
+            first = "VALUE" to context.unitSemantics.liveLabel(),
+            second = "STARTING COUNT" to context.sessionResetSemantics.liveLabel(),
         )
         CaloriePanelPair(
-            first = "COMPLETION" to context.completionAuthority.liveLabel(),
+            first = "FINISH" to context.completionAuthority.liveLabel(),
             second = "PROGRESS" to context.progressSemantics.liveLabel(),
         )
         CaloriePanelPair(
-            first = "PREVIEW" to context.previewStatus.liveLabel(),
-            second = "COMMANDS" to context.deviceCommandStatus.liveLabel(),
+            first = "WORKOUT TYPE" to context.previewStatus.liveLabel(),
+            second = "TREADMILL" to context.deviceCommandStatus.liveLabel(),
         )
         when (val reading = context.reading) {
             is LiveCalorieTargetReading.Evaluated -> CalorieEvaluatedReading(reading)
@@ -93,12 +93,12 @@ private fun CalorieEvaluatedReading(
     reading: LiveCalorieTargetReading.Evaluated,
 ) {
     val readingLabel = when (reading.freshness) {
-        CalorieSampleFreshness.FRESH -> "FITOS SNAPSHOT DISPLAY"
-        CalorieSampleFreshness.STALE -> "LAST FITOS SNAPSHOT DISPLAY"
+        CalorieSampleFreshness.FRESH -> "CURRENT CALORIES"
+        CalorieSampleFreshness.STALE -> "LAST CALORIES"
     }
     CaloriePanelPair(
         first = readingLabel to formatCalorieTargetDisplay(reading.displayValue),
-        second = "SAMPLE AGE" to formatCalorieTargetSampleAge(reading.sampleAgeMillis),
+        second = "LAST UPDATED" to formatCalorieTargetSampleAge(reading.sampleAgeMillis),
         firstValueColor = if (reading.freshness == CalorieSampleFreshness.STALE) {
             LiveWorkoutAmber
         } else {
@@ -106,8 +106,8 @@ private fun CalorieEvaluatedReading(
         },
     )
     CaloriePanelPair(
-        first = "FRESHNESS" to reading.freshness.liveLabel(),
-        second = "READING" to "FITOS SNAPSHOT",
+        first = "DATA STATUS" to reading.freshness.liveLabel(),
+        second = "READING" to "TREADMILL",
         firstValueColor = if (reading.freshness == CalorieSampleFreshness.STALE) {
             LiveWorkoutAmber
         } else {
@@ -121,7 +121,7 @@ private fun CalorieUnavailableReading(
     reading: LiveCalorieTargetReading.Unavailable,
 ) {
     Text(
-        text = "CALORIES DISPLAY UNAVAILABLE",
+        text = "CALORIES UNAVAILABLE",
         color = LiveWorkoutAmber,
         fontSize = 11.sp,
         fontWeight = FontWeight.Bold,
@@ -187,35 +187,35 @@ internal fun formatCalorieTargetDisplay(displayValue: Double): String =
     }.format(displayValue)
 
 internal fun formatCalorieTargetSampleAge(sampleAgeMillis: Long): String =
-    NumberFormat.getIntegerInstance(Locale.US).format(sampleAgeMillis) + " MS"
+    String.format(Locale.US, "%.1f SEC AGO", sampleAgeMillis / 1000.0)
 
 internal fun formatLiveCalorieTargetUnavailableReason(
     reason: LiveCalorieTargetUnavailableReason,
 ): String = when (reason) {
-    is LiveCalorieTargetUnavailableReason.EvaluationSnapshotMismatch ->
-        "EVALUATION SNAPSHOT MISMATCH: ${reason.field.liveLabel()}"
-    is LiveCalorieTargetUnavailableReason.ContextContractMismatch ->
-        "CONTEXT CONTRACT MISMATCH: ${reason.field.liveLabel()}"
     is LiveCalorieTargetUnavailableReason.SourceUnavailable -> reason.reason.liveLabel()
-    LiveCalorieTargetUnavailableReason.MissingEquipmentDescriptor ->
-        "EQUIPMENT DESCRIPTOR MISSING"
+
+    LiveCalorieTargetUnavailableReason.MissingEquipmentDescriptor,
+    LiveCalorieTargetUnavailableReason.MissingTelemetry,
+    -> "WAITING FOR TREADMILL DATA"
+
     is LiveCalorieTargetUnavailableReason.UnsupportedEquipment ->
-        "UNSUPPORTED EQUIPMENT: ${reason.equipmentType.liveLabel()}"
-    LiveCalorieTargetUnavailableReason.MissingTelemetry -> "EQUIPMENT TELEMETRY MISSING"
-    is LiveCalorieTargetUnavailableReason.InvalidCalorieSample ->
-        "INVALID CALORIE SAMPLE: ${reason.reason.liveLabel()}"
-    is LiveCalorieTargetUnavailableReason.EvaluatorFailure ->
-        "CALORIE EVALUATION FAILED: ${reason.reason.liveLabel()}"
+        "NOT SUPPORTED ON THIS EQUIPMENT: ${reason.equipmentType.liveLabel()}"
+
+    is LiveCalorieTargetUnavailableReason.EvaluationSnapshotMismatch,
+    is LiveCalorieTargetUnavailableReason.ContextContractMismatch,
+    is LiveCalorieTargetUnavailableReason.InvalidCalorieSample,
+    is LiveCalorieTargetUnavailableReason.EvaluatorFailure,
+    -> "WAITING FOR A VALID CALORIE READING"
 }
 
 private fun CalorieTargetOption.liveLabel(): String = "$estimatedKcal CAL EST"
 
 private fun CalorieTargetSource.liveLabel(): String = when (this) {
-    CalorieTargetSource.USER_SELECTED -> "USER SELECTED"
+    CalorieTargetSource.USER_SELECTED -> "SELECTED BY YOU"
 }
 
 private fun CalorieTargetMaxTimeStatus.liveLabel(): String = when (this) {
-    CalorieTargetMaxTimeStatus.PROPOSED_NOT_CLIENT_APPROVED -> "NOT CLIENT APPROVED"
+    CalorieTargetMaxTimeStatus.PROPOSED_NOT_CLIENT_APPROVED -> "SUGGESTED ONLY"
 }
 
 private fun CalorieEstimateStatus.liveLabel(): String = when (this) {
@@ -224,78 +224,49 @@ private fun CalorieEstimateStatus.liveLabel(): String = when (this) {
 
 private fun CalorieTelemetrySource.liveLabel(): String = when (this) {
     CalorieTelemetrySource.FITOS_EQUIPMENT_SNAPSHOT_CALORIES ->
-        "FITOS EQUIPMENT SNAPSHOT CALORIES"
+        "TREADMILL CALORIE READING"
 }
 
 private fun CalorieUnitSemantics.liveLabel(): String = when (this) {
-    CalorieUnitSemantics.UNIT_SEMANTICS_UNCONFIRMED -> "UNIT SEMANTICS UNCONFIRMED"
+    CalorieUnitSemantics.UNIT_SEMANTICS_UNCONFIRMED -> "SHOWN AS REPORTED BY TREADMILL"
 }
 
 private fun CalorieSessionResetSemantics.liveLabel(): String = when (this) {
     CalorieSessionResetSemantics.SESSION_RESET_SEMANTICS_UNCONFIRMED ->
-        "SESSION RESET UNCONFIRMED"
+        "MAY INCLUDE EARLIER CALORIES"
 }
 
 private fun CalorieCompletionAuthority.liveLabel(): String = when (this) {
     CalorieCompletionAuthority.COMPLETION_AUTHORITY_NOT_APPROVED ->
-        "COMPLETION AUTHORITY NOT APPROVED"
+        "WORKOUT ENDS ON TIME, NOT CALORIES"
 }
 
 private fun CalorieProgressSemantics.liveLabel(): String = when (this) {
     CalorieProgressSemantics.DISPLAY_ONLY_NO_TARGET_PROGRESS ->
-        "DISPLAY ONLY / NO TARGET PROGRESS"
+        "TARGET PROGRESS NOT TRACKED"
 }
 
 private fun CaloriePreviewStatus.liveLabel(): String = when (this) {
-    CaloriePreviewStatus.PREVIEW_ONLY -> "PREVIEW ONLY"
+    CaloriePreviewStatus.PREVIEW_ONLY -> "GUIDED WORKOUT"
 }
 
 private fun CalorieDeviceCommandStatus.liveLabel(): String = when (this) {
-    CalorieDeviceCommandStatus.NO_DEVICE_COMMANDS -> "NO DEVICE COMMANDS"
+    CalorieDeviceCommandStatus.NO_DEVICE_COMMANDS -> "AUTO ADJUSTS WHEN CONNECTED"
 }
 
 private fun CalorieSampleFreshness.liveLabel(): String = when (this) {
-    CalorieSampleFreshness.FRESH -> "FRESH"
-    CalorieSampleFreshness.STALE -> "STALE"
-}
-
-private fun LiveCalorieTargetSnapshotField.liveLabel(): String = when (this) {
-    LiveCalorieTargetSnapshotField.TARGET -> "TARGET"
-    LiveCalorieTargetSnapshotField.ESTIMATE_STATUS -> "ESTIMATE STATUS"
-    LiveCalorieTargetSnapshotField.TELEMETRY_SOURCE -> "TELEMETRY SOURCE"
-    LiveCalorieTargetSnapshotField.UNIT_SEMANTICS -> "UNIT SEMANTICS"
-    LiveCalorieTargetSnapshotField.SESSION_RESET_SEMANTICS -> "SESSION RESET SEMANTICS"
-    LiveCalorieTargetSnapshotField.COMPLETION_AUTHORITY -> "COMPLETION AUTHORITY"
-    LiveCalorieTargetSnapshotField.PROGRESS_SEMANTICS -> "PROGRESS SEMANTICS"
-    LiveCalorieTargetSnapshotField.PREVIEW_STATUS -> "PREVIEW STATUS"
-    LiveCalorieTargetSnapshotField.DEVICE_COMMAND_STATUS -> "DEVICE COMMAND STATUS"
-}
-
-private fun LiveCalorieTargetContextField.liveLabel(): String = when (this) {
-    LiveCalorieTargetContextField.PROGRAM_ID -> "PROGRAM ID"
-    LiveCalorieTargetContextField.TARGET_SOURCE -> "TARGET SOURCE"
-    LiveCalorieTargetContextField.ESTIMATE_STATUS -> "ESTIMATE STATUS"
-    LiveCalorieTargetContextField.TELEMETRY_SOURCE -> "TELEMETRY SOURCE"
-    LiveCalorieTargetContextField.UNIT_SEMANTICS -> "UNIT SEMANTICS"
-    LiveCalorieTargetContextField.SESSION_RESET_SEMANTICS -> "SESSION RESET SEMANTICS"
-    LiveCalorieTargetContextField.COMPLETION_AUTHORITY -> "COMPLETION AUTHORITY"
-    LiveCalorieTargetContextField.PROGRESS_SEMANTICS -> "PROGRESS SEMANTICS"
-    LiveCalorieTargetContextField.PREVIEW_STATUS -> "PREVIEW STATUS"
-    LiveCalorieTargetContextField.DEVICE_COMMAND_STATUS -> "DEVICE COMMAND STATUS"
+    CalorieSampleFreshness.FRESH -> "UP TO DATE"
+    CalorieSampleFreshness.STALE -> "DELAYED"
 }
 
 private fun LiveCalorieTargetSourceReason.liveLabel(): String = when (this) {
-    LiveCalorieTargetSourceReason.Connecting -> "FITOS SOURCE CONNECTING"
-    LiveCalorieTargetSourceReason.Disconnected -> "FITOS SOURCE DISCONNECTED"
-    is LiveCalorieTargetSourceReason.ServiceUnavailable ->
-        "FITOS SERVICE UNAVAILABLE: $reason"
-    is LiveCalorieTargetSourceReason.UnsupportedApi ->
-        "FITOS API UNSUPPORTED: VERSION $apiVersion"
-    is LiveCalorieTargetSourceReason.EquipmentDisconnected ->
-        status?.let { "EQUIPMENT DISCONNECTED: $it" } ?: "EQUIPMENT DISCONNECTED"
-    LiveCalorieTargetSourceReason.Ready -> "FITOS SOURCE READY"
-    is LiveCalorieTargetSourceReason.Stale ->
-        "FITOS CONNECTION STALE: ${formatCalorieTargetSampleAge(ageMillis)}"
+    LiveCalorieTargetSourceReason.Connecting -> "CONNECTING TO TREADMILL"
+    LiveCalorieTargetSourceReason.Disconnected -> "TREADMILL NOT CONNECTED"
+    is LiveCalorieTargetSourceReason.ServiceUnavailable -> "TREADMILL CONNECTION UNAVAILABLE"
+    is LiveCalorieTargetSourceReason.UnsupportedApi -> "TREADMILL SOFTWARE UPDATE REQUIRED"
+    is LiveCalorieTargetSourceReason.EquipmentDisconnected -> "TREADMILL DISCONNECTED"
+    LiveCalorieTargetSourceReason.Ready -> "TREADMILL CONNECTED"
+    is LiveCalorieTargetSourceReason.Stale -> "TREADMILL DATA DELAYED"
 }
 
 private fun EquipmentType.liveLabel(): String = when (this) {
@@ -306,24 +277,3 @@ private fun EquipmentType.liveLabel(): String = when (this) {
     EquipmentType.UNKNOWN -> "UNKNOWN"
 }
 
-private fun LiveCalorieTargetSampleReason.liveLabel(): String = when (this) {
-    LiveCalorieTargetSampleReason.MissingDisplayValue -> "DISPLAY VALUE MISSING"
-    is LiveCalorieTargetSampleReason.NonFiniteDisplayValue ->
-        "DISPLAY VALUE NON-FINITE: ${value}"
-    is LiveCalorieTargetSampleReason.NegativeDisplayValue ->
-        "DISPLAY VALUE NEGATIVE: ${value}"
-    LiveCalorieTargetSampleReason.MissingTimestamp -> "TIMESTAMP MISSING"
-    is LiveCalorieTargetSampleReason.NegativeTimestamp -> "TIMESTAMP NEGATIVE: ${value}"
-}
-
-private fun LiveCalorieTargetEvaluatorReason.liveLabel(): String = when (this) {
-    LiveCalorieTargetEvaluatorReason.MissingTarget -> "TARGET MISSING"
-    LiveCalorieTargetEvaluatorReason.MissingSample -> "CALORIE SAMPLE MISSING"
-    is LiveCalorieTargetEvaluatorReason.InvalidNowElapsedRealtimeMillis ->
-        "CLOCK VALUE INVALID: ${value} MS"
-    is LiveCalorieTargetEvaluatorReason.InvalidStaleAfterMillis ->
-        "FRESHNESS WINDOW INVALID: ${value} MS"
-    is LiveCalorieTargetEvaluatorReason.FutureSampleTimestamp ->
-        "SAMPLE IS FROM THE FUTURE: ${sampleElapsedRealtimeMillis} MS > " +
-            "${nowElapsedRealtimeMillis} MS"
-}

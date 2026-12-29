@@ -236,7 +236,7 @@ class Zone2WorkoutSetupViewModelTest {
                             sessionStarter = InMemoryWorkoutSessionCoordinator(staticCatalog),
                         ),
                     ),
-                    expectedMessage = "ZONE 2 PREVIEW IS UNAVAILABLE",
+                    expectedMessage = "ZONE 2 IS UNAVAILABLE",
                     coordinator = notFoundCoordinator,
                 ),
                 Zone2FailureCase(
@@ -270,7 +270,7 @@ class Zone2WorkoutSetupViewModelTest {
                             speed = SpeedRange(SpeedTenths(60), SpeedTenths(120)),
                         ),
                     ),
-                    expectedMessage = "CAPABILITIES CANNOT SUPPORT ZONE 2 PREVIEW",
+                    expectedMessage = "THIS PLAN DOES NOT FIT YOUR SPEED AND INCLINE LIMITS",
                     coordinator = capabilityCoordinator,
                 ),
                 Zone2FailureCase(
@@ -287,7 +287,7 @@ class Zone2WorkoutSetupViewModelTest {
                             ),
                         ),
                     ),
-                    expectedMessage = "UNABLE TO START ZONE 2 PREVIEW",
+                    expectedMessage = "UNABLE TO START ZONE 2",
                     coordinator = starterCoordinator,
                 ),
             )

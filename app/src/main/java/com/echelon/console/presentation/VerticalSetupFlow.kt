@@ -5,6 +5,8 @@ import com.echelon.console.application.usecase.GenerateVerticalWorkoutDraftReque
 import com.echelon.console.application.usecase.StartVerticalWorkoutDraft
 import com.echelon.console.application.usecase.StartVerticalWorkoutDraftResult
 import com.echelon.console.domain.DeviceCapabilities
+import com.echelon.console.domain.FitnessAssessmentProfile
+import com.echelon.console.domain.FitnessIntensityAdvisor
 import com.echelon.console.domain.ProgramDetail
 import com.echelon.console.domain.ProgramPreviewMode
 import com.echelon.console.domain.VerticalTarget
@@ -17,14 +19,33 @@ internal class VerticalSetupFlow(
     private val startDraft: StartVerticalWorkoutDraft,
     private val capabilities: DeviceCapabilities?,
 ) {
-    fun enter(detail: ProgramDetail): ProgramSetupUiState {
+    fun enter(
+        detail: ProgramDetail,
+        fitnessProfile: FitnessAssessmentProfile? = null,
+        nowEpochMillis: Long = System.currentTimeMillis(),
+    ): ProgramSetupUiState {
         val deviceCapabilities = capabilities ?: return ProgramSetupUiState.DeviceUnavailable
+        val userMaxSpeed = fitnessProfile?.let {
+            FitnessIntensityAdvisor.suggestUserMaxSpeed(
+                defaultMaxSpeed = detail.defaultSettings.maxSpeed,
+                profile = it,
+                capabilities = deviceCapabilities,
+                nowEpochMillis = nowEpochMillis,
+            )
+        } ?: detail.defaultSettings.maxSpeed
+        val userMaxIncline = fitnessProfile?.let {
+            FitnessIntensityAdvisor.suggestUserMaxIncline(
+                defaultMaxIncline = detail.defaultSettings.maxIncline,
+                profile = it,
+                capabilities = deviceCapabilities,
+            )
+        } ?: detail.defaultSettings.maxIncline
         return ProgramSetupUiState.VerticalConfiguring(
             detail = detail,
             target = VerticalTarget.ONE_THOUSAND_FEET,
-            userMaxSpeed = detail.defaultSettings.maxSpeed,
+            userMaxSpeed = userMaxSpeed,
             machineMaxSpeed = deviceCapabilities.speed.max,
-            userMaxIncline = detail.defaultSettings.maxIncline,
+            userMaxIncline = userMaxIncline,
             machineMaxIncline = deviceCapabilities.incline.max,
         )
     }
@@ -97,5 +118,5 @@ private fun verticalGenerationError(
     -> VERTICAL_CAPABILITIES_ERROR
 }
 
-private const val VERTICAL_CAPABILITIES_ERROR = "CAPABILITIES CANNOT SUPPORT THIS VERTICAL PREVIEW"
-private const val VERTICAL_ACCEPT_ERROR = "Unable to accept VERTICAL preview"
+private const val VERTICAL_CAPABILITIES_ERROR = "THIS PLAN DOES NOT FIT YOUR SPEED AND INCLINE LIMITS"
+private const val VERTICAL_ACCEPT_ERROR = "Unable to start this plan"

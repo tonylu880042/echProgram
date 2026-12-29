@@ -5,6 +5,8 @@ import com.echelon.console.application.usecase.StartZone2WorkoutPreviewRequest
 import com.echelon.console.application.usecase.StartZone2WorkoutPreviewResult
 import com.echelon.console.domain.DeviceCapabilities
 import com.echelon.console.domain.DurationMinutes
+import com.echelon.console.domain.FitnessAssessmentProfile
+import com.echelon.console.domain.FitnessIntensityAdvisor
 import com.echelon.console.domain.HeartRateTargetBound
 import com.echelon.console.domain.HeartRateTargetRange
 import com.echelon.console.domain.HeartRateTargetRangeFailure
@@ -17,18 +19,38 @@ internal class Zone2SetupFlow(
     private val startPreview: StartZone2WorkoutPreview,
     private val capabilities: DeviceCapabilities?,
 ) {
-    fun enter(detail: ProgramDetail): ProgramSetupUiState {
+    fun enter(
+        detail: ProgramDetail,
+        fitnessProfile: FitnessAssessmentProfile? = null,
+        nowEpochMillis: Long = System.currentTimeMillis(),
+    ): ProgramSetupUiState {
         val deviceCapabilities = capabilities ?: return ProgramSetupUiState.DeviceUnavailable
+        val suggestedTarget = fitnessProfile?.let(FitnessIntensityAdvisor::suggestZone2Target)
+        val userMaxSpeed = fitnessProfile?.let {
+            FitnessIntensityAdvisor.suggestUserMaxSpeed(
+                defaultMaxSpeed = detail.defaultSettings.maxSpeed,
+                profile = it,
+                capabilities = deviceCapabilities,
+                nowEpochMillis = nowEpochMillis,
+            )
+        } ?: detail.defaultSettings.maxSpeed
+        val userMaxIncline = fitnessProfile?.let {
+            FitnessIntensityAdvisor.suggestUserMaxIncline(
+                defaultMaxIncline = detail.defaultSettings.maxIncline,
+                profile = it,
+                capabilities = deviceCapabilities,
+            )
+        } ?: detail.defaultSettings.maxIncline
         return ProgramSetupUiState.Zone2Configuring(
             detail = detail,
             duration = detail.defaultSettings.duration.takeIf {
                 it in Zone2DurationOptions
             } ?: zone2DefaultDuration,
-            lowerBpmText = "",
-            upperBpmText = "",
-            userMaxSpeed = detail.defaultSettings.maxSpeed,
+            lowerBpmText = suggestedTarget?.first?.toString().orEmpty(),
+            upperBpmText = suggestedTarget?.second?.toString().orEmpty(),
+            userMaxSpeed = userMaxSpeed,
             machineMaxSpeed = deviceCapabilities.speed.max,
-            userMaxIncline = detail.defaultSettings.maxIncline,
+            userMaxIncline = userMaxIncline,
             machineMaxIncline = deviceCapabilities.incline.max,
         )
     }
@@ -133,9 +155,9 @@ private fun zone2TargetError(
         "LOWER BPM MUST NOT EXCEED UPPER BPM"
 }
 
-private const val ZONE_2_PROGRAM_UNAVAILABLE_ERROR = "ZONE 2 PREVIEW IS UNAVAILABLE"
+private const val ZONE_2_PROGRAM_UNAVAILABLE_ERROR = "ZONE 2 IS UNAVAILABLE"
 private const val ZONE_2_UNSUPPORTED_DURATION_ERROR = "SELECT 20, 30, 45, OR 60 MINUTES"
-private const val ZONE_2_CAPABILITIES_ERROR = "CAPABILITIES CANNOT SUPPORT ZONE 2 PREVIEW"
-private const val ZONE_2_START_ERROR = "UNABLE TO START ZONE 2 PREVIEW"
+private const val ZONE_2_CAPABILITIES_ERROR = "THIS PLAN DOES NOT FIT YOUR SPEED AND INCLINE LIMITS"
+private const val ZONE_2_START_ERROR = "UNABLE TO START ZONE 2"
 
 private val zone2DefaultDuration = DurationMinutes(30)

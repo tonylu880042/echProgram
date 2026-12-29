@@ -51,7 +51,7 @@ class MainActivityProgramSetupTest {
         composeTestRule.onNodeWithContentDescription("Select duration 45 minutes").performScrollTo().performClick()
         composeTestRule.onNodeWithText("START WORKOUT").performScrollTo().performClick()
 
-        waitForText("PREVIEW ONLY")
+        waitForText("NOT CONNECTED")
         composeTestRule.onNodeWithText("WORKOUT READY").assertDoesNotExist()
         composeTestRule.onNodeWithText("FAT BURN").assertIsDisplayed()
         composeTestRule.onNodeWithContentDescription("3.0 miles per hour", substring = true).assertIsDisplayed()
@@ -70,7 +70,7 @@ class MainActivityProgramSetupTest {
         waitForText("START WORKOUT")
         composeTestRule.onNodeWithText("START WORKOUT").performScrollTo().performClick()
 
-        waitForText("PREVIEW ONLY")
+        waitForText("NOT CONNECTED")
         composeTestRule.onNodeWithText("WORKOUT READY").assertDoesNotExist()
         composeTestRule.onNodeWithText("FAT BURN").assertIsDisplayed()
         composeTestRule.onNodeWithContentDescription("3.0 miles per hour", substring = true).assertIsDisplayed()
@@ -108,7 +108,7 @@ class MainActivityProgramSetupTest {
         waitForText("START WORKOUT")
         composeTestRule.onNodeWithText("START WORKOUT").performScrollTo().performClick()
 
-        waitForText("PREVIEW ONLY")
+        waitForText("NOT CONNECTED")
         composeTestRule.onNodeWithText("WORKOUT STOPPED").assertDoesNotExist()
         composeTestRule.onNodeWithText("PAUSE").assertIsDisplayed()
         assertTrue(
@@ -125,7 +125,7 @@ class MainActivityProgramSetupTest {
         waitForText("START WORKOUT")
         composeTestRule.onNodeWithText("START WORKOUT").performScrollTo().performClick()
 
-        waitForText("PREVIEW ONLY")
+        waitForText("NOT CONNECTED")
         composeTestRule.onNodeWithText("WORKOUT READY").assertDoesNotExist()
         composeTestRule.onNodeWithText("GLUTE BLAST").assertIsDisplayed()
         composeTestRule.onNodeWithContentDescription("2.7 miles per hour", substring = true).assertIsDisplayed()
@@ -150,7 +150,7 @@ class MainActivityProgramSetupTest {
             .performClick()
         composeTestRule.onNodeWithText("START WORKOUT").performScrollTo().performClick()
 
-        waitForText("PREVIEW ONLY")
+        waitForText("NOT CONNECTED")
         composeTestRule.onNodeWithText("90 MIN TOTAL").assertIsDisplayed()
         val running = composeTestRule.activity.workoutSessionCoordinator.currentState()
             as WorkoutSessionState.Running
@@ -174,19 +174,19 @@ class MainActivityProgramSetupTest {
 
         waitForText("5K READY PREVIEW")
         composeTestRule.onNodeWithText("SINGLE SESSION").performScrollTo().assertIsDisplayed()
-        assertTrue(composeTestRule.onAllNodesWithText("PREVIEW ONLY").fetchSemanticsNodes().isNotEmpty())
-        assertTrue(composeTestRule.onAllNodesWithText("NO DEVICE COMMANDS").fetchSemanticsNodes().isNotEmpty())
-        composeTestRule.onNodeWithText("USER-ENTERED", substring = true)
+        assertTrue(composeTestRule.onAllNodesWithText("GUIDED WORKOUT").fetchSemanticsNodes().isNotEmpty())
+        assertTrue(composeTestRule.onAllNodesWithText("AUTO ADJUSTS WHEN CONNECTED").fetchSemanticsNodes().isNotEmpty())
+        composeTestRule.onNodeWithText("YOUR RUN PACE:", substring = true)
             .performScrollTo()
             .assertIsDisplayed()
         composeTestRule.onNodeWithText("RUN 1 OF 3").performScrollTo().assertIsDisplayed()
         assertNull(composeTestRule.activity.workoutSessionCoordinator.currentState())
 
-        composeTestRule.onNodeWithContentDescription("ACCEPT 5K PREVIEW")
+        composeTestRule.onNodeWithContentDescription("ACCEPT 5K PLAN")
             .performScrollTo()
             .performClick()
 
-        waitForText("LIVE PREVIEW")
+        waitForText("LIVE WORKOUT")
         composeTestRule.onNodeWithText("WORKOUT READY").assertDoesNotExist()
         composeTestRule.onNodeWithText("5K READY").assertIsDisplayed()
         composeTestRule.onNodeWithText("WARM UP WALK").assertIsDisplayed()
@@ -252,26 +252,26 @@ class MainActivityProgramSetupTest {
             .performScrollTo()
             .performClick()
 
-        waitForText("VERTICAL DRAFT PREVIEW")
-        composeTestRule.onNodeWithText("REPRESENTATIVE 50-MIN SESSION").performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithText("PROPOSED LIMIT 120 MIN · NOT SESSION DURATION")
+        waitForText("VERTICAL PLAN PREVIEW")
+        composeTestRule.onNodeWithText("50-MIN WORKOUT").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("SUGGESTED MAX TIME 120 MIN · SEPARATE FROM WORKOUT LENGTH")
             .performScrollTo()
             .assertIsDisplayed()
-        composeTestRule.onNodeWithText("ELEVATION SOURCE UNAVAILABLE").performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithText("PROGRESS NOT CALCULATED").performScrollTo().assertIsDisplayed()
-        assertTrue(composeTestRule.onAllNodesWithText("NO ELEVATION FORMULA").fetchSemanticsNodes().isNotEmpty())
+        composeTestRule.onNodeWithText("FEET CLIMBED NOT AVAILABLE").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("CLIMB PROGRESS NOT TRACKED").performScrollTo().assertIsDisplayed()
+        assertTrue(composeTestRule.onAllNodesWithText("TARGET IS A GOAL, NOT A MEASUREMENT").fetchSemanticsNodes().isNotEmpty())
         assertNull(composeTestRule.activity.workoutSessionCoordinator.currentState())
 
         composeTestRule.onNodeWithContentDescription("ACCEPT VERTICAL PLAN")
             .performScrollTo()
             .performClick()
 
-        waitForText("LIVE PREVIEW")
+        waitForText("LIVE WORKOUT")
         composeTestRule.onNodeWithText("TARGET 2,000 FT").assertIsDisplayed()
-        composeTestRule.onNodeWithText("PROPOSED LIMIT 120 MIN · NOT SESSION DURATION").assertIsDisplayed()
-        composeTestRule.onNodeWithText("ELEVATION SOURCE UNAVAILABLE").assertIsDisplayed()
-        composeTestRule.onNodeWithText("PROGRESS NOT CALCULATED").assertIsDisplayed()
-        composeTestRule.onNodeWithText("PREVIEW ONLY · NO DEVICE COMMANDS").assertIsDisplayed()
+        composeTestRule.onNodeWithText("SUGGESTED MAX TIME 120 MIN · SEPARATE FROM WORKOUT LENGTH").assertIsDisplayed()
+        composeTestRule.onNodeWithText("FEET CLIMBED NOT AVAILABLE").assertIsDisplayed()
+        composeTestRule.onNodeWithText("CLIMB PROGRESS NOT TRACKED").assertIsDisplayed()
+        composeTestRule.onNodeWithText("GUIDED WORKOUT · AUTO ADJUSTS WHEN CONNECTED").assertIsDisplayed()
         composeTestRule.onNodeWithText("0 FT").assertDoesNotExist()
 
         val expectedDraft = when (
@@ -304,7 +304,7 @@ class MainActivityProgramSetupTest {
         waitForText("START WORKOUT")
         composeTestRule.onNodeWithText("START WORKOUT").performScrollTo().performClick()
 
-        waitForText("DRAFT PREVIEW")
+        waitForText("PLAN PREVIEW")
         assertNull(composeTestRule.activity.workoutSessionCoordinator.currentState())
     }
 
@@ -321,10 +321,10 @@ class MainActivityProgramSetupTest {
         composeTestRule.onNodeWithContentDescription("Select effort HARD").performScrollTo().performClick()
         composeTestRule.onNodeWithContentDescription("GENERATE PREVIEW").performScrollTo().performClick()
 
-        waitForText("DRAFT PREVIEW")
-        composeTestRule.onNodeWithText("PREVIEW ONLY").assertIsDisplayed()
-        composeTestRule.onNodeWithText("PROFILE REVISION").performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithText("BASELINE RAMP PROPOSAL").performScrollTo().assertIsDisplayed()
+        waitForText("PLAN PREVIEW")
+        composeTestRule.onNodeWithText("GUIDED WORKOUT").assertIsDisplayed()
+        composeTestRule.onNodeWithText("BASED ON").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("GRADUAL SPEED AND INCLINE CHANGES").performScrollTo().assertIsDisplayed()
 
         composeTestRule.onNodeWithContentDescription("REGENERATE").performScrollTo().performClick()
         composeTestRule.onNodeWithText("1").performScrollTo().assertIsDisplayed()
@@ -332,7 +332,7 @@ class MainActivityProgramSetupTest {
 
         waitForText("INTENSITY PLAN", substring = true)
         composeTestRule.onNodeWithText("SURPRISE ME").assertIsDisplayed()
-        composeTestRule.onNodeWithText("PREVIEW ONLY").assertIsDisplayed()
+        composeTestRule.onNodeWithText("NOT CONNECTED").assertIsDisplayed()
         composeTestRule.onNodeWithContentDescription("2.8 miles per hour", substring = true).assertIsDisplayed()
         composeTestRule.onNodeWithText("45 MIN TOTAL").assertIsDisplayed()
         assertTrue(

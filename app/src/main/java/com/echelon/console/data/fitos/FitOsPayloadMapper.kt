@@ -13,8 +13,12 @@ import com.echelon.console.domain.EquipmentSpeedRangeKmh
 import com.echelon.console.domain.EquipmentSpeedUnit
 import com.echelon.console.domain.EquipmentTelemetry
 import com.echelon.console.domain.EquipmentType
+import com.echelon.console.domain.FitnessAssessmentProfile
+import com.echelon.console.domain.FitnessAssessmentProtocol
+import com.echelon.console.domain.InclineTenths
 import com.echelon.console.domain.SpeedKmh
 import java.util.Locale
+import kotlin.math.roundToInt
 
 internal object FitOsPayloadMapper {
     private const val MPH_TO_KMH = 1.60934
@@ -89,6 +93,42 @@ internal object FitOsPayloadMapper {
     }
 
     fun mapControlState(controlState: Int): EquipmentControlState = controlState.toControlState()
+
+    fun mapFitnessResult(payload: FitOsFitnessResultPayload): FitnessAssessmentProfile? {
+        val protocol = FitnessAssessmentProtocol.fromWireName(payload.protocol) ?: return null
+        if (payload.assessedAtMs <= 0L) return null
+        if (payload.fitLevel !in FitnessAssessmentProfile.MIN_FIT_LEVEL..FitnessAssessmentProfile.MAX_FIT_LEVEL) {
+            return null
+        }
+        val vo2Max = when {
+            payload.vo2Max == 0f -> null
+            payload.vo2Max.isFinite() &&
+                payload.vo2Max in FitnessAssessmentProfile.MIN_VO2_MAX..FitnessAssessmentProfile.MAX_VO2_MAX ->
+                payload.vo2Max
+            else -> return null
+        }
+        if (payload.hrMax !in FitnessAssessmentProfile.MIN_HR_MAX_BPM..FitnessAssessmentProfile.MAX_HR_MAX_BPM) {
+            return null
+        }
+        if (payload.thresholdPaceSecPerKm !in
+            FitnessAssessmentProfile.MIN_PACE_SEC_PER_KM..FitnessAssessmentProfile.MAX_PACE_SEC_PER_KM
+        ) {
+            return null
+        }
+        if (!payload.maxSafeInclinePct.isFinite() || payload.maxSafeInclinePct < 0f) return null
+        val inclineTenths = (payload.maxSafeInclinePct * 10f).roundToInt()
+        if (inclineTenths !in 0..FitnessAssessmentProfile.MAX_SAFE_INCLINE_TENTHS) return null
+
+        return FitnessAssessmentProfile(
+            protocol = protocol,
+            assessedAtMillis = payload.assessedAtMs,
+            fitLevel = payload.fitLevel,
+            vo2Max = vo2Max,
+            hrMaxBpm = payload.hrMax,
+            thresholdPaceSecPerKm = payload.thresholdPaceSecPerKm,
+            maxSafeInclineTenths = InclineTenths(inclineTenths),
+        )
+    }
 
     private fun validSpeedRange(min: Double?, max: Double?): EquipmentSpeedRangeKmh? {
         if (min == null || max == null || !min.isFinite() || !max.isFinite() || min < 0.0 || min > max) {

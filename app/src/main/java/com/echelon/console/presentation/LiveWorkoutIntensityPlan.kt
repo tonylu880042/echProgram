@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -39,7 +40,7 @@ internal fun LiveIntensityPlan(workout: LiveWorkoutReadModel, countdown: Boolean
     val rated = workout.plan.all { it.effort != null }
     Column(
         modifier = modifier
-            .background(CarbonLow, LiveBlockShape)
+            .liveSurface()
             .padding(14.dp)
             .semantics { contentDescription = planDescription(workout) },
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -59,7 +60,7 @@ internal fun LiveIntensityPlan(workout: LiveWorkoutReadModel, countdown: Boolean
             )
         }
         Row(modifier = Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            if (rated) EffortAxis(Modifier.width(72.dp).fillMaxHeight())
+            if (rated) EffortAxis(Modifier.width(88.dp).fillMaxHeight())
             workout.plan.forEachIndexed { index, segment ->
                 PlanColumn(
                     workout = workout,
@@ -84,8 +85,10 @@ private fun EffortAxis(modifier: Modifier) {
                 val top = PLAN_TAG_SPACE + usable * (1f - level.level / EffortLevel.entries.size.toFloat())
                 Text(
                     text = level.label,
-                    color = LiveDisabledText,
-                    fontSize = 11.sp,
+                    color = MutedText,
+                    fontSize = 12.sp,
+                    lineHeight = 14.sp,
+                    letterSpacing = 1.sp,
                     maxLines = 1,
                     softWrap = false,
                     modifier = Modifier.offset(y = top - 6.dp),
@@ -109,30 +112,37 @@ private fun PlanColumn(
     val isCurrent = index == current
     val isNext = index == workout.nextSegment?.index
     val wash = if (isCurrent && !workout.isPaused) LiveNowWash else Color.Transparent
-    Column(modifier = modifier.background(wash, RoundedCornerShape(4.dp))) {
-        BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
+    Column(modifier = modifier) {
+        BoxWithConstraints(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .padding(horizontal = 2.dp)
+                .background(wash, RoundedCornerShape(4.dp)),
+            contentAlignment = Alignment.BottomCenter,
+        ) {
             val fraction = if (rated) (segment.effort?.level ?: 1) / EffortLevel.entries.size.toFloat() else 0.6f
             val barHeight = (maxHeight - PLAN_TAG_SPACE) * fraction
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                planTag(workout, isCurrent, isNext, countdown)?.let { (label, fill) ->
+                planTag(workout, isCurrent, isNext, countdown)?.let { (label, style) ->
                     Text(
                         text = label,
-                        color = ConsoleCanvas,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
+                        color = style.text,
+                        fontSize = 12.sp,
+                        lineHeight = 14.sp,
+                        fontWeight = FontWeight.Medium,
                         maxLines = 1,
                         softWrap = false,
                         modifier = Modifier
                             .padding(bottom = 4.dp)
-                            .background(fill, RoundedCornerShape(2.dp))
-                            .padding(horizontal = 4.dp, vertical = 1.dp),
+                            .liveSurface(style.fill, style.edge, RoundedCornerShape(4.dp))
+                            .padding(horizontal = 7.dp, vertical = 2.dp),
                     )
                 }
                 BoxWithConstraints(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(barHeight)
-                        .padding(horizontal = 2.dp)
                         .background(barFill(workout, index, isNext, countdown), RoundedCornerShape(4.dp))
                         .testTag(INTENSITY_PLAN_BAR_TAG),
                 ) {
@@ -158,13 +168,14 @@ private fun PlanColumn(
             val nameColor = when {
                 isCurrent -> Sky
                 isNext && countdown -> Amber
-                else -> MutedText
+                else -> SecondaryText
             }
-            Text(segment.name, color = nameColor, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(segment.name, color = nameColor, fontSize = 14.sp, lineHeight = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 text = "${formatSpeed(segment.targetSpeed)} · ${compactIncline(segment.targetIncline.value)}",
-                color = LiveDisabledText,
-                fontSize = 11.sp,
+                color = MutedText,
+                fontSize = 12.sp,
+                lineHeight = 16.sp,
                 maxLines = 1,
                 softWrap = false,
             )
@@ -172,16 +183,19 @@ private fun PlanColumn(
     }
 }
 
+private data class PlanTagStyle(val fill: Color, val edge: Color, val text: Color)
+
 private fun planTag(
     workout: LiveWorkoutReadModel,
     isCurrent: Boolean,
     isNext: Boolean,
     countdown: Boolean,
-): Pair<String, Color>? = when {
-    isCurrent && workout.isPaused -> "PAUSED" to MutedText
-    isCurrent -> "NOW" to Sky
-    isNext && countdown -> "NEXT ${formatCountdown(workout.secondsUntilNextSegment ?: 0)}" to Amber
-    isNext && !workout.isPaused -> "NEXT" to PrimaryText
+): Pair<String, PlanTagStyle>? = when {
+    isCurrent && workout.isPaused -> "PAUSED" to PlanTagStyle(CarbonHigh, ControlRule, SecondaryText)
+    isCurrent -> "NOW" to PlanTagStyle(SelectedFill, ActionBorder, Sky)
+    isNext && countdown ->
+        "NEXT ${formatCountdown(workout.secondsUntilNextSegment ?: 0)}" to PlanTagStyle(AmberWell, AmberBorder, Amber)
+    isNext && !workout.isPaused -> "NEXT" to PlanTagStyle(CarbonHigh, ControlRule, PrimaryText)
     else -> null
 }
 
@@ -191,7 +205,7 @@ private fun barFill(workout: LiveWorkoutReadModel, index: Int, isNext: Boolean, 
         when {
             index < current -> LivePausedDoneFill
             index == current -> LiveDoneFill
-            else -> LivePausedRestFill
+            else -> LiveSecondaryFill
         }
     } else {
         when {
@@ -208,19 +222,19 @@ private fun planTitle(workout: LiveWorkoutReadModel, countdown: Boolean, rated: 
     withStyle(SpanStyle(color = PrimaryText, fontWeight = FontWeight.Bold)) { append("INTENSITY PLAN") }
     val effort = workout.currentSegment.effort
     when {
-        workout.isPaused -> withStyle(SpanStyle(color = MutedText)) { append(" · ON HOLD") }
+        workout.isPaused -> withStyle(SpanStyle(color = MutedText)) { append("  ON HOLD") }
         !rated || effort == null -> Unit
         countdown -> {
-            withStyle(SpanStyle(color = Sky, fontWeight = FontWeight.Bold)) { append(" · ${effortText(effort)}") }
+            withStyle(SpanStyle(color = Sky, fontWeight = FontWeight.Bold)) { append("  ${effortText(effort)}") }
             workout.nextSegment?.effort?.let { next ->
                 withStyle(SpanStyle(color = Amber, fontWeight = FontWeight.Bold)) {
-                    append(" → NEXT ${next.level}/5 ${next.label}")
+                    append("  → NEXT ${next.level}/5 ${next.label}")
                 }
             }
         }
         else -> {
-            withStyle(SpanStyle(color = Sky, fontWeight = FontWeight.Bold)) { append(" · ${effortText(effort)}") }
-            withStyle(SpanStyle(color = MutedText)) { append(" — ${effort.talkTest}") }
+            withStyle(SpanStyle(color = Sky, fontWeight = FontWeight.Bold)) { append("  ${effortText(effort)}") }
+            withStyle(SpanStyle(color = MutedText)) { append("  ${effort.talkTest}") }
         }
     }
 }
@@ -243,6 +257,6 @@ private fun compactIncline(tenths: Int): String =
 
 internal const val INTENSITY_PLAN_BAR_TAG = "IntensityPlanBar"
 
-private val PLAN_LABEL_HEIGHT = 36.dp
-private val PLAN_TAG_SPACE = 22.dp
+private val PLAN_LABEL_HEIGHT = 40.dp
+private val PLAN_TAG_SPACE = 24.dp
 internal val LiveNowWash = Color(0xFF1A2D40)

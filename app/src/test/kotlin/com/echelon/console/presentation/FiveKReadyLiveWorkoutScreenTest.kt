@@ -59,8 +59,8 @@ class FiveKReadyLiveWorkoutScreenTest {
             onAction = actions::add,
         )
 
-        composeTestRule.onNodeWithText("WARM UP WALK").assertIsDisplayed()
-        composeTestRule.onNodeWithText("RUN 1 OF 3").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Warm Up Walk").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Run 1 of 3").assertIsDisplayed()
         composeTestRule.onNodeWithText("COUNTDOWN").assertIsDisplayed()
         composeTestRule.onNodeWithText("05:00").assertIsDisplayed()
         composeTestRule.onNodeWithText("PLANNED RUN").assertIsDisplayed()

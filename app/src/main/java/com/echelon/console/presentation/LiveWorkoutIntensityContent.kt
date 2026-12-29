@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalTextStyle
@@ -27,12 +28,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -71,15 +68,15 @@ internal fun LiveWorkoutIntensityContent(
                 modifier = Modifier
                     .fillMaxSize()
                     .safeDrawingPadding()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                    .padding(start = 20.dp, top = 16.dp, end = 20.dp, bottom = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 LiveHeader(workout, equipmentState, countdown, onAction)
                 BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                    val wide = maxWidth >= 1024.dp
+                    val wide = maxWidth >= LIVE_WIDE_MIN
                     Row(
                         modifier = Modifier.fillMaxSize(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
                     ) {
                         if (wide) {
                             LiveInclineLadder(
@@ -87,7 +84,7 @@ internal fun LiveWorkoutIntensityContent(
                                 countdown,
                                 equipmentState.telemetry,
                                 onAction,
-                                Modifier.width(200.dp).fillMaxHeight(),
+                                Modifier.width(LIVE_SIDE_WIDTH).fillMaxHeight(),
                             )
                         }
                         Column(
@@ -95,9 +92,9 @@ internal fun LiveWorkoutIntensityContent(
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             if (!wide) LiveCompactTargets(workout, onAction)
-                            LiveIntensityPlan(workout, countdown, Modifier.weight(1f).fillMaxWidth())
-                            LiveSegmentCard(workout, countdown, Modifier.fillMaxWidth().height(164.dp))
-                            LiveStatsRow(workout, equipmentState.telemetry, Modifier.fillMaxWidth().height(76.dp))
+                            LiveIntensityPlan(workout, countdown, Modifier.weight(1.2f).fillMaxWidth())
+                            LiveSegmentCard(workout, countdown, Modifier.weight(1f).fillMaxWidth())
+                            LiveStatsRow(workout, equipmentState.telemetry, Modifier.fillMaxWidth().height(if (this@BoxWithConstraints.maxHeight < 540.dp) 76.dp else 92.dp))
                         }
                         if (wide) {
                             LiveSpeedLadder(
@@ -105,12 +102,18 @@ internal fun LiveWorkoutIntensityContent(
                                 countdown,
                                 equipmentState.telemetry,
                                 onAction,
-                                Modifier.width(200.dp).fillMaxHeight(),
+                                Modifier.width(LIVE_SIDE_WIDTH).fillMaxHeight(),
                             )
                         }
                     }
                 }
-                LiveActionBar(workout, onAction)
+                LiveActionBar(isPaused = workout.isPaused, endLabel = "End", onAction = onAction) {
+                    LiveHoldToSkipButton(
+                        enabled = workout.canSkipSegment,
+                        onSkip = { onAction(LiveWorkoutAction.SkipSegment) },
+                        modifier = Modifier.weight(0.22f),
+                    )
+                }
             }
         }
     }
@@ -126,54 +129,42 @@ private fun LiveHeader(
     val fitOsLiveControl = workout.deviceControlEnabled &&
         equipmentState.connection is EquipmentConnection.Ready
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(48.dp)
-            .background(CarbonLow, LiveBlockShape)
-            .padding(horizontal = 16.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = if (fitOsLiveControl) {
-                "Tap speed or incline controls to adjust live."
-            } else {
-                workout.previewMode.disclosureMessage()
-            },
-            color = LiveDisabledText,
-            fontSize = 13.sp,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        Row(
-            modifier = Modifier.padding(horizontal = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(8.dp)
-                    .background(
-                        if (workout.isPaused) MutedText else Blue,
-                        if (workout.isPaused) RoundedCornerShape(1.dp) else CircleShape,
-                    ),
+        Box(Modifier.weight(1f)) {
+            Text(
+                text = if (fitOsLiveControl) {
+                    "Tap speed or incline controls to adjust live."
+                } else {
+                    workout.previewMode.disclosureMessage()
+                },
+                color = MutedText,
+                fontSize = 14.sp,
+                lineHeight = 18.sp,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.widthIn(max = 280.dp),
             )
-            HeaderText(workout.programTitle, PrimaryText, FontWeight.Bold)
-            HeaderText("·", LiveDisabledText)
-            HeaderText("SEGMENT ${workout.currentSegment.index + 1} OF ${workout.plan.size}", MutedText)
-            HeaderText("·", LiveDisabledText)
-            if (workout.isPaused) {
-                HeaderText("PAUSED", MutedText, FontWeight.Bold)
-            } else {
-                HeaderText(workout.currentSegment.displayLabel.uppercase(Locale.US), Sky, FontWeight.Bold)
-                if (countdown) {
-                    HeaderText(
-                        "→ ${workout.nextSegment?.displayLabel?.uppercase(Locale.US).orEmpty()}",
-                        Amber,
-                        FontWeight.Bold,
-                    )
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.size(10.dp).background(if (workout.isPaused) MutedText else Blue, CircleShape))
+                HeaderText(workout.programTitle, PrimaryText)
+                if (workout.isPaused) {
+                    HeaderText("PAUSED", SecondaryText)
+                } else {
+                    HeaderText(workout.currentSegment.displayLabel.uppercase(Locale.US), Sky)
+                    if (countdown) {
+                        HeaderText("→ ${workout.nextSegment?.displayLabel?.uppercase(Locale.US).orEmpty()}", Amber)
+                    }
                 }
             }
+            ConsoleLabel("SEGMENT ${workout.currentSegment.index + 1} OF ${workout.plan.size}")
         }
         Row(
             modifier = Modifier.weight(1f),
@@ -182,23 +173,22 @@ private fun LiveHeader(
         ) {
             Text(
                 text = equipmentConnectionTitle(equipmentState.connection),
-                color = LiveDisabledText,
+                color = MutedText,
                 fontSize = 13.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false),
             )
-            Text(
+            ConsoleLabel(
                 text = if (fitOsLiveControl) "AUTO CONTROL" else "NOT CONNECTED",
                 color = if (fitOsLiveControl) Sky else Amber,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold,
                 modifier = Modifier
-                    .background(
-                        if (fitOsLiveControl) LiveSecondaryFill else AmberWell,
-                        ControlShape,
+                    .liveSurface(
+                        fill = if (fitOsLiveControl) SelectedFill else AmberWell,
+                        edge = if (fitOsLiveControl) ActionBorder else AmberBorder,
+                        shape = ControlShape,
                     )
-                    .padding(horizontal = 10.dp, vertical = 5.dp),
+                    .padding(horizontal = 12.dp, vertical = 9.dp),
             )
             workout.isVoiceOn?.let { voiceOn -> LiveVoiceToggle(voiceOn, onAction) }
         }
@@ -206,32 +196,13 @@ private fun LiveHeader(
 }
 
 @Composable
-internal fun LiveVoiceToggle(voiceOn: Boolean, onAction: (LiveWorkoutAction) -> Unit) {
-    val description = if (voiceOn) "Voice coaching on" else "Voice coaching off"
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier
-            .heightIn(min = 48.dp)
-            .consoleClickable(role = Role.Button) { onAction(LiveWorkoutAction.ToggleVoice) }
-            .semantics { contentDescription = description }
-            .padding(horizontal = 8.dp),
-    ) {
-        Text(
-            text = if (voiceOn) "VOICE ON" else "VOICE OFF",
-            color = if (voiceOn) Sky else LiveDisabledText,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Bold,
-        )
-    }
-}
-
-@Composable
-private fun HeaderText(text: String, color: Color, weight: FontWeight = FontWeight.Medium) {
+private fun HeaderText(text: String, color: Color) {
     Text(
         text = text,
         color = color,
-        fontSize = 14.sp,
-        fontWeight = weight,
+        fontSize = 18.sp,
+        fontWeight = FontWeight.SemiBold,
+        letterSpacing = 1.sp,
         maxLines = 1,
     )
 }
@@ -243,120 +214,94 @@ private fun LiveSegmentCard(workout: LiveWorkoutReadModel, countdown: Boolean, m
     val segmentLeft = workout.secondsUntilNextSegment ?: workout.remainingSeconds
     val segmentElapsed = segment?.let { workout.elapsedSeconds - it.startSecond } ?: 0
     val segmentName = workout.currentSegment.displayLabel.uppercase(Locale.US)
-    Row(
+    Column(
         modifier = modifier
-            .background(if (countdown) AmberWell else CarbonHigh, LiveBlockShape)
-            .padding(horizontal = 20.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .liveSurface(if (countdown) AmberWell else CarbonLow, if (countdown) AmberBorder else RuleColor)
+            .padding(horizontal = 18.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.SpaceBetween,
     ) {
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            when {
-                countdown -> {
-                    val nextName = workout.nextSegment?.displayLabel?.uppercase(Locale.US).orEmpty()
-                    CardLabel(
-                        "GET READY · $nextName IN",
-                        Amber,
-                        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                    )
-                    BigClock(formatCountdown(segmentLeft), Amber)
-                    LiveProgressTrack(
-                        fraction = segmentLeft / SEGMENT_CHANGE_WARNING_SECONDS.toFloat(),
-                        fill = Amber,
-                        track = LiveAmberTrack,
-                    )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                when {
+                    countdown -> {
+                        val nextName = workout.nextSegment?.displayLabel?.uppercase(Locale.US).orEmpty()
+                        ConsoleLabel(
+                            "GET READY · $nextName IN",
+                            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                            Amber,
+                        )
+                        BigClock(formatCountdown(segmentLeft), Amber)
+                    }
+                    else -> {
+                        ConsoleLabel(if (workout.isPaused) "PAUSED · BELT STOPPED" else "TIME LEFT IN $segmentName")
+                        BigClock(formatWorkoutClock(segmentLeft), PrimaryText)
+                    }
                 }
-                workout.isPaused -> {
-                    CardLabel("PAUSED · BELT STOPPED", MutedText)
-                    BigClock(formatWorkoutClock(segmentLeft), PrimaryText)
-                    Text(
-                        text = "TIME LEFT IN $segmentName",
-                        color = MutedText,
-                        fontSize = 13.sp,
-                    )
-                }
-                else -> {
-                    CardLabel("TIME LEFT IN $segmentName", MutedText)
-                    BigClock(formatWorkoutClock(segmentLeft), PrimaryText)
-                    val duration = segment?.durationSeconds ?: 1
-                    LiveProgressTrack(
-                        fraction = segmentElapsed / duration.toFloat(),
-                        fill = Blue,
-                        track = LiveSecondaryFill,
-                    )
-                    Text(
-                        text = "${formatWorkoutClock(segmentElapsed)} ELAPSED · " +
-                            "${formatWorkoutClock(segmentLeft)} LEFT",
-                        color = MutedText,
-                        fontSize = 13.sp,
-                    )
+            }
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                when {
+                    countdown && segment != null && next != null -> {
+                        ChangeLine(
+                            "SPEED ${formatSpeed(segment.targetSpeed)} → ${formatSpeed(next.targetSpeed)} MPH",
+                            next.targetSpeed.value - segment.targetSpeed.value,
+                        )
+                        ChangeLine(
+                            "INCLINE ${formatIncline(segment.targetIncline)} → ${formatIncline(next.targetIncline)} %",
+                            next.targetIncline.value - segment.targetIncline.value,
+                        )
+                        workout.nextSegment?.effort?.let { effort ->
+                            Text(effort.talkTest, color = NoticeText, fontSize = 15.sp)
+                        }
+                    }
+                    workout.isPaused -> {
+                        ConsoleLabel("WHEN YOU RESUME")
+                        Text(
+                            text = "$segmentName ${formatSpeed(workout.targetSpeed)} MPH / " +
+                                "${formatIncline(workout.targetIncline)} %",
+                            color = PrimaryText,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
+                    next != null && segment != null -> {
+                        ConsoleLabel("NEXT · ${workout.nextSegment?.displayLabel?.uppercase(Locale.US).orEmpty()}")
+                        Text(
+                            text = "${formatSpeed(next.targetSpeed)} MPH ${arrow(next.targetSpeed.value - segment.targetSpeed.value)}" +
+                                " / ${formatIncline(next.targetIncline)} % " +
+                                arrow(next.targetIncline.value - segment.targetIncline.value),
+                            color = PrimaryText,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Text(
+                            text = "IN ${formatWorkoutClock(segmentLeft)}",
+                            color = MutedText,
+                            fontSize = 14.sp,
+                        )
+                    }
+                    else -> {
+                        ConsoleLabel("FINAL SEGMENT")
+                        Text(
+                            text = "FINISH IN ${formatWorkoutClock(workout.remainingSeconds)}",
+                            color = PrimaryText,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
                 }
             }
         }
-        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            when {
-                countdown && segment != null && next != null -> {
-                    ChangeLine(
-                        "SPEED ${formatSpeed(segment.targetSpeed)} → ${formatSpeed(next.targetSpeed)} MPH",
-                        next.targetSpeed.value - segment.targetSpeed.value,
-                    )
-                    ChangeLine(
-                        "INCLINE ${formatIncline(segment.targetIncline)} → ${formatIncline(next.targetIncline)} %",
-                        next.targetIncline.value - segment.targetIncline.value,
-                    )
-                    workout.nextSegment?.effort?.let { effort ->
-                        Text(effort.talkTest, color = PrimaryText, fontSize = 15.sp)
-                    }
-                }
-                workout.isPaused -> {
-                    CardLabel("WHEN YOU RESUME", MutedText)
-                    Text(
-                        text = "$segmentName ${formatSpeed(workout.targetSpeed)} MPH / " +
-                            "${formatIncline(workout.targetIncline)} %",
-                        color = PrimaryText,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
-                next != null && segment != null -> {
-                    CardLabel("NEXT · ${workout.nextSegment?.displayLabel?.uppercase(Locale.US).orEmpty()}", MutedText)
-                    Text(
-                        text = "${formatSpeed(next.targetSpeed)} MPH ${arrow(next.targetSpeed.value - segment.targetSpeed.value)}" +
-                            " / ${formatIncline(next.targetIncline)} % " +
-                            arrow(next.targetIncline.value - segment.targetIncline.value),
-                        color = PrimaryText,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    Text(
-                        text = "IN ${formatWorkoutClock(segmentLeft)}",
-                        color = MutedText,
-                        fontSize = 14.sp,
-                    )
-                }
-                else -> {
-                    CardLabel("FINAL SEGMENT", MutedText)
-                    Text(
-                        text = "FINISH IN ${formatWorkoutClock(workout.remainingSeconds)}",
-                        color = PrimaryText,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
+        when {
+            countdown -> LiveProgressTrack(segmentLeft / SEGMENT_CHANGE_WARNING_SECONDS.toFloat(), Amber)
+            workout.isPaused -> ConsoleLabel("TIME LEFT IN $segmentName")
+            else -> {
+                LiveProgressTrack(segmentElapsed / (segment?.durationSeconds ?: 1).toFloat(), Blue)
+                ConsoleLabel(
+                    "${formatWorkoutClock(segmentElapsed)} ELAPSED · ${formatWorkoutClock(segmentLeft)} LEFT",
+                )
             }
         }
     }
-}
-
-@Composable
-private fun CardLabel(text: String, color: Color, modifier: Modifier = Modifier) {
-    Text(
-        text = text,
-        color = color,
-        fontSize = 14.sp,
-        fontWeight = FontWeight.Bold,
-        maxLines = 1,
-        modifier = modifier,
-    )
 }
 
 @Composable
@@ -364,8 +309,8 @@ private fun BigClock(text: String, color: Color) {
     Text(
         text = text,
         color = color,
-        fontSize = 64.sp,
-        lineHeight = 64.sp,
+        fontSize = 72.sp,
+        lineHeight = 76.sp,
         fontWeight = FontWeight.Bold,
         maxLines = 1,
     )
@@ -382,12 +327,12 @@ private fun ChangeLine(text: String, delta: Int) {
 }
 
 @Composable
-private fun LiveProgressTrack(fraction: Float, fill: Color, track: Color) {
+private fun LiveProgressTrack(fraction: Float, fill: Color) {
     Row(
         modifier = Modifier
-            .fillMaxWidth(0.7f)
+            .fillMaxWidth()
             .height(8.dp)
-            .background(track, RoundedCornerShape(2.dp)),
+            .background(LiveSecondaryFill, RoundedCornerShape(4.dp)),
     ) {
         val clamped = fraction.coerceIn(0f, 1f)
         if (clamped > 0f) {
@@ -395,7 +340,7 @@ private fun LiveProgressTrack(fraction: Float, fill: Color, track: Color) {
                 modifier = Modifier
                     .weight(clamped)
                     .fillMaxHeight()
-                    .background(fill, RoundedCornerShape(2.dp)),
+                    .background(fill, RoundedCornerShape(4.dp)),
             )
         }
         if (clamped < 1f) Spacer(modifier = Modifier.weight(1f - clamped))
@@ -405,114 +350,23 @@ private fun LiveProgressTrack(fraction: Float, fill: Color, track: Color) {
 @Composable
 private fun LiveStatsRow(workout: LiveWorkoutReadModel, telemetry: EquipmentTelemetry?, modifier: Modifier) {
     Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        StatTile("ELAPSED", formatWorkoutClock(workout.elapsedSeconds), "")
+        LiveStatTile("ELAPSED", formatWorkoutClock(workout.elapsedSeconds), "")
         val distance = telemetry?.distance
-        StatTile(
+        LiveStatTile(
             "DISTANCE",
             distance?.let { String.format(Locale.US, "%.2f", it.displayValue) } ?: "--",
             distance?.let { if (it.unit == EquipmentDistanceUnit.MILES) "mi" else "km" }.orEmpty(),
         )
         val speed = telemetry?.speed?.takeIf { it.displayValue > 0.0 }
-        StatTile(
+        LiveStatTile(
             "PACE",
             speed?.let { formatWorkoutClock((3_600 / it.displayValue).toInt()) } ?: "--",
             speed?.let { if (it.unit == EquipmentSpeedUnit.MILES_PER_HOUR) "/mi" else "/km" }.orEmpty(),
         )
-        StatTile(
+        LiveStatTile(
             "CALORIES",
             telemetry?.calories?.let { String.format(Locale.US, "%.0f", it) } ?: "--",
             "",
-        )
-    }
-}
-
-@Composable
-private fun RowScope.StatTile(label: String, value: String, unit: String) {
-    Column(
-        modifier = Modifier
-            .weight(1f)
-            .fillMaxHeight()
-            .background(CarbonHigh, LiveBlockShape)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Text(label, color = MutedText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(
-                value,
-                color = PrimaryText,
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold,
-            )
-            if (unit.isNotEmpty()) {
-                Text(unit, color = MutedText, fontSize = 14.sp, modifier = Modifier.padding(bottom = 3.dp))
-            }
-        }
-    }
-}
-
-@Composable
-private fun LiveActionBar(workout: LiveWorkoutReadModel, onAction: (LiveWorkoutAction) -> Unit) {
-    val isPaused = workout.isPaused
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(96.dp)
-            .testTag(LIVE_ACTION_BAR_TAG),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        LiveHoldToSkipButton(
-            enabled = workout.canSkipSegment,
-            onSkip = { onAction(LiveWorkoutAction.SkipSegment) },
-            modifier = Modifier.weight(0.22f),
-        )
-        LiveBlockButton(
-            label = if (isPaused) "RESUME" else "PAUSE",
-            description = if (isPaused) "Resume workout" else "Pause workout",
-            fill = if (isPaused) ActionFill else LiveSecondaryFill,
-            textColor = if (isPaused) Sky else PrimaryText,
-            onClick = { onAction(LiveWorkoutAction.PauseResume) },
-            modifier = Modifier.weight(0.40f),
-        )
-        LiveBlockButton(
-            label = "END",
-            description = "End workout",
-            fill = RedFill,
-            textColor = Red,
-            sound = ConsoleSoundKind.END,
-            onClick = { onAction(LiveWorkoutAction.End) },
-            modifier = Modifier.weight(0.38f),
-        )
-    }
-}
-
-@Composable
-private fun LiveBlockButton(
-    label: String,
-    description: String,
-    fill: Color,
-    textColor: Color,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    sound: ConsoleSoundKind = ConsoleSoundKind.TAP,
-    fontSize: TextUnit = 20.sp,
-) {
-    Box(
-        modifier = modifier
-            .fillMaxHeight()
-            .background(fill, LiveBlockShape)
-            .consoleClickable(sound = sound, onClick = onClick)
-            .semantics {
-                role = Role.Button
-                contentDescription = description
-            },
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = label,
-            color = textColor,
-            fontSize = fontSize,
-            fontWeight = FontWeight.Bold,
         )
     }
 }
@@ -556,13 +410,13 @@ private fun RowScope.CompactTargetTile(
         modifier = Modifier
             .weight(1f)
             .fillMaxHeight()
-            .background(CarbonHigh, LiveBlockShape)
+            .liveSurface()
             .padding(horizontal = 10.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         if (interactive) {
-            CompactStepButton("−", "Decrease $label", ConsoleSoundKind.STEP_DOWN, onDecrease)
+            LiveStepButton("−", "Decrease $label", ConsoleSoundKind.STEP_DOWN, onDecrease, Modifier.size(48.dp))
         }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
             Text(label, color = MutedText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
@@ -572,27 +426,8 @@ private fun RowScope.CompactTargetTile(
             }
         }
         if (interactive) {
-            CompactStepButton("+", "Increase $label", ConsoleSoundKind.STEP_UP, onIncrease)
+            LiveStepButton("+", "Increase $label", ConsoleSoundKind.STEP_UP, onIncrease, Modifier.size(48.dp))
         }
-    }
-}
-
-@Composable
-private fun CompactStepButton(
-    symbol: String,
-    description: String,
-    sound: ConsoleSoundKind,
-    onClick: () -> Unit,
-) {
-    Box(
-        modifier = Modifier
-            .size(48.dp)
-            .background(LiveSecondaryFill, LiveBlockShape)
-            .consoleClickable(role = Role.Button, sound = sound, onClick = onClick)
-            .semantics { contentDescription = description },
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(symbol, color = PrimaryText, fontSize = 22.sp, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -607,13 +442,8 @@ internal fun formatCountdown(seconds: Int): String {
     return String.format(Locale.US, "%d:%02d", safe / 60, safe % 60)
 }
 
-internal const val LIVE_ACTION_BAR_TAG = "LiveActionBar"
-
-internal val LiveBlockShape = ControlShape
 internal val LiveSecondaryFill = Color(0xFF2C323C)
 internal val LiveDoneFill = ActionFill
 internal val LiveNextFill = Color(0xFF3B424E)
-internal val LiveAmberTrack = Color(0xFF1F170B)
 internal val LiveDisabledText = Color(0xFF6B727D)
 internal val LivePausedDoneFill = Color(0xFF1A2D40)
-internal val LivePausedRestFill = CarbonHigh

@@ -1,17 +1,21 @@
 package com.echelon.console.presentation
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.echelon.console.domain.EquipmentConnection
@@ -26,13 +30,16 @@ fun EquipmentTelemetryPanel(
     state: EquipmentReadState,
     modifier: Modifier = Modifier,
 ) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = CardShape,
-        border = BorderStroke(1.dp, RuleColor),
-        colors = CardDefaults.cardColors(containerColor = CarbonLow),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 42.dp)
+            .liveSurface()
+            .padding(horizontal = 16.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
+        Icon(ConsoleIcon.PLUG.image, contentDescription = null, Modifier.size(20.dp), tint = Sky)
         when (val connection = state.connection) {
             EquipmentConnection.Connecting -> StatusBody(
                 title = "CONNECTING TO TREADMILL",
@@ -70,62 +77,63 @@ fun EquipmentTelemetryPanel(
 }
 
 @Composable
-private fun StatusBody(
+private fun RowScope.StatusBody(
     title: String,
     message: String,
 ) {
-    Column(
-        modifier = Modifier.padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Text(text = title, color = Sky, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-        Text(text = message, color = MutedText, fontSize = 13.sp)
-    }
+    ConsoleCardLine(title, Sky, FontWeight.Medium)
+    Text(
+        text = message,
+        color = SecondaryText,
+        fontSize = 15.sp,
+        lineHeight = 20.sp,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.weight(1f),
+    )
 }
 
 @Composable
-private fun ReadyBody(telemetry: EquipmentTelemetry?) {
-    Column(
-        modifier = Modifier.padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Text(text = "LIVE READINGS", color = Sky, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-        if (telemetry == null) {
-            Text(text = "Waiting for the first treadmill reading.", color = MutedText, fontSize = 13.sp)
-            return
-        }
-        TelemetryRow("TIME", telemetry.elapsedTime ?: "--")
+private fun RowScope.ReadyBody(telemetry: EquipmentTelemetry?) {
+    if (telemetry == null) {
+        StatusBody("LIVE READINGS", "Waiting for the first treadmill reading.")
+        return
+    }
+    ConsoleCardLine("LIVE READINGS", Sky, FontWeight.Medium)
+    Row(modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.SpaceBetween) {
+        TelemetryReadout("TIME", telemetry.elapsedTime ?: "--")
         telemetry.speed?.let { speed ->
             val unit = when (speed.unit) {
                 EquipmentSpeedUnit.KILOMETERS_PER_HOUR -> "KM/H"
                 EquipmentSpeedUnit.MILES_PER_HOUR -> "MPH"
             }
-            TelemetryRow("SPEED", "${speed.displayValue.formatOneDecimal()} $unit")
+            TelemetryReadout("SPEED", "${speed.displayValue.formatOneDecimal()} $unit")
         }
-        telemetry.incline?.let { TelemetryRow("INCLINE", "${it.value} LEVEL") }
-        telemetry.heartRateBpm?.let { TelemetryRow("HEART RATE", "$it BPM") }
+        telemetry.incline?.let { TelemetryReadout("INCLINE", "${it.value} LEVEL") }
+        telemetry.heartRateBpm?.let { TelemetryReadout("HEART RATE", "$it BPM") }
         telemetry.distance?.let { distance ->
             val unit = when (distance.unit) {
                 EquipmentDistanceUnit.KILOMETERS -> "KM"
                 EquipmentDistanceUnit.MILES -> "MI"
             }
-            TelemetryRow("DISTANCE", "${distance.displayValue.formatOneDecimal()} $unit")
+            TelemetryReadout("DISTANCE", "${distance.displayValue.formatOneDecimal()} $unit")
         }
-        telemetry.calories?.let { TelemetryRow("CALORIES", "${it.formatOneDecimal()} KCAL") }
+        telemetry.calories?.let { TelemetryReadout("CALORIES", "${it.formatOneDecimal()} KCAL") }
     }
 }
 
 @Composable
-private fun TelemetryRow(
-    label: String,
-    value: String,
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Text(text = label, color = MutedText, fontSize = 11.sp)
-        Text(text = value, color = PrimaryText, fontSize = 13.sp)
+private fun TelemetryReadout(label: String, value: String) {
+    Column {
+        Text(text = label, color = MutedText, fontSize = 12.sp, lineHeight = 15.sp, maxLines = 1)
+        Text(
+            text = value,
+            color = PrimaryText,
+            fontSize = 14.sp,
+            lineHeight = 18.sp,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+        )
     }
 }
 

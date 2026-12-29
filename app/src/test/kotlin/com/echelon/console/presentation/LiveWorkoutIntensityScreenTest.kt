@@ -93,7 +93,7 @@ class LiveWorkoutIntensityScreenTest {
 
         composeTestRule.onNodeWithText("PAUSED · BELT STOPPED").assertIsDisplayed()
         composeTestRule.onNodeWithText("WHEN YOU RESUME").assertIsDisplayed()
-        composeTestRule.onAllNodesWithText("RESUME").assertCountEquals(3)
+        composeTestRule.onAllNodesWithText("RESUME").assertCountEquals(2)
         composeTestRule.onNodeWithContentDescription("Resume workout").performClick()
 
         assertEquals(listOf(LiveWorkoutAction.PauseResume), actions)

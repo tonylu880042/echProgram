@@ -1,22 +1,24 @@
 package com.echelon.console.presentation
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -26,6 +28,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.echelon.console.domain.EffortLevel
@@ -43,7 +46,7 @@ internal const val REPORT_ESTIMATE_CAVEAT =
     "* Estimated from the on-screen targets, not measured by the treadmill."
 
 private val BarShape = RoundedCornerShape(topStart = 3.dp, topEnd = 3.dp)
-private val ReportBarArea = 104.dp
+private val ReportBarArea = 124.dp
 
 /** Screen 7: the measured session time first, target-based estimates marked, then the segment record. */
 @Composable
@@ -59,8 +62,8 @@ internal fun WorkoutReportContent(
             modifier = Modifier
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+                .padding(horizontal = 20.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             ReportBody(summary, report, onSelectFeeling, onOpenNextProgram)
         }
@@ -69,8 +72,10 @@ internal fun WorkoutReportContent(
             label = "Done",
             onClick = onDone,
             modifier = Modifier
-                .padding(horizontal = 20.dp, vertical = 10.dp)
-                .widthIn(min = 200.dp),
+                .fillMaxWidth()
+                .padding(start = 20.dp, top = 14.dp, end = 20.dp, bottom = 20.dp),
+            style = ConsoleButtonStyle.PRIMARY,
+            size = ConsoleButtonSize.LARGE,
         )
     }
 }
@@ -85,7 +90,7 @@ private fun ReportBody(
     if (summary.previewMode != ProgramPreviewMode.FIXED_PROFILE_PREVIEW) {
         Text(text = summary.previewMode.disclosureMessage(), color = MutedText, fontSize = 14.sp)
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         ReportTile(
             label = "ACTIVE TIME",
             value = formatWorkoutClock(summary.elapsedSeconds),
@@ -116,7 +121,7 @@ private fun ReportBody(
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            SegmentBars(report, Modifier.weight(1.1f))
+            SegmentBars(report, Modifier.weight(0.9f))
             SegmentTable(report, Modifier.weight(1f))
         }
     }
@@ -140,28 +145,30 @@ private fun RowScope.ReportTile(
 ) {
     Column(
         modifier = Modifier
-            .weight(if (emphasis) 1.3f else 1f)
-            .background(CarbonHigh, CardShape)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .weight(1f)
+            .fillMaxHeight()
+            .liveSurface()
+            .padding(horizontal = 14.dp, vertical = 12.dp),
     ) {
         ConsoleLabel(label)
         Text(
             text = value,
             color = if (emphasis) Sky else PrimaryText,
-            fontSize = if (emphasis) 30.sp else 24.sp,
-            fontWeight = FontWeight.Bold,
+            fontSize = 28.sp,
+            lineHeight = 36.sp,
+            fontWeight = FontWeight.SemiBold,
             maxLines = 1,
         )
-        Text(text = detail.orEmpty(), color = MutedText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        detail?.let { LiveDetailLine(it) }
     }
 }
 
-/** Width follows planned time, height follows effort; only completed time is filled cyan. */
+/** Width follows planned time, height follows effort; only completed time is filled blue. */
 @Composable
 private fun SegmentBars(report: WorkoutReport, modifier: Modifier) {
     Column(
         modifier = modifier
-            .background(CarbonLow, CardShape)
+            .liveSurface()
             .padding(16.dp)
             .semantics { contentDescription = barsDescription(report) },
     ) {
@@ -208,8 +215,8 @@ private fun SegmentBars(report: WorkoutReport, modifier: Modifier) {
 @Composable
 private fun LegendSwatch(color: Color, label: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.padding(end = 6.dp).size(12.dp).background(color))
-        Text(text = label, color = MutedText, fontSize = 12.sp)
+        Box(Modifier.padding(end = 6.dp).size(12.dp).background(color, RoundedCornerShape(3.dp)))
+        ConsoleLabel(label)
     }
 }
 
@@ -217,18 +224,27 @@ private fun LegendSwatch(color: Color, label: String) {
 private fun SegmentTable(report: WorkoutReport, modifier: Modifier) {
     Column(
         modifier = modifier
-            .background(CarbonLow, CardShape)
-            .padding(vertical = 8.dp),
+            .liveSurface()
+            .padding(horizontal = 8.dp, vertical = 8.dp),
     ) {
         TableRow("SEGMENT", "PLANNED", "RAN", "TARGET", "STATUS", header = true)
         report.segments.forEach { segment ->
+            HorizontalDivider(color = RuleColor)
             TableRow(
-                name = segment.segment.name,
+                name = segment.segment.name.toTitleCase(),
                 planned = formatWorkoutClock(segment.segment.durationSeconds),
-                done = formatWorkoutClock(segment.activeSeconds),
+                done = if (segment.outcome == SegmentOutcome.SKIPPED && segment.activeSeconds == 0) {
+                    "--"
+                } else {
+                    formatWorkoutClock(segment.activeSeconds)
+                },
                 target = "${formatSpeed(segment.segment.targetSpeed)} MPH · ${formatIncline(segment.segment.targetIncline)}%",
                 status = outcomeLabel(segment.outcome),
-                statusColor = if (segment.outcome == SegmentOutcome.COMPLETED) Sky else MutedText,
+                statusColor = when (segment.outcome) {
+                    SegmentOutcome.COMPLETED -> Green
+                    SegmentOutcome.SKIPPED, SegmentOutcome.ENDED_HERE -> Amber
+                    SegmentOutcome.NOT_REACHED -> MutedText
+                },
             )
         }
     }
@@ -244,18 +260,36 @@ private fun TableRow(
     header: Boolean = false,
     statusColor: Color = MutedText,
 ) {
-    val size = if (header) 12.sp else 14.sp
-    val color = if (header) MutedText else PrimaryText
+    val end = Modifier.wrapContentWidth(Alignment.End)
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 38.dp).padding(horizontal = 14.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(name, Modifier.weight(1.3f), color, size, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(planned, Modifier.weight(0.8f), color, size)
-        Text(done, Modifier.weight(0.8f), color, size)
-        Text(target, Modifier.weight(1.6f), MutedText, size, maxLines = 1)
-        Text(status, Modifier.weight(1.1f), if (header) MutedText else statusColor, size, fontWeight = FontWeight.Bold)
+        if (header) {
+            ConsoleLabel(name, Modifier.weight(1.3f))
+            ConsoleLabel(planned, Modifier.weight(0.9f).then(end))
+            ConsoleLabel(done, Modifier.weight(0.8f).then(end))
+            ConsoleLabel(target, Modifier.weight(1.5f).then(end))
+            ConsoleLabel(status, Modifier.weight(1.2f).then(end))
+        } else {
+            TableCell(name, Modifier.weight(1.3f), PrimaryText, FontWeight.Medium)
+            TableCell(planned, Modifier.weight(0.9f).then(end))
+            TableCell(done, Modifier.weight(0.8f).then(end))
+            TableCell(target, Modifier.weight(1.5f).then(end))
+            TableCell(status, Modifier.weight(1.2f).then(end), statusColor, FontWeight.Medium, 13.sp)
+        }
     }
+}
+
+@Composable
+private fun TableCell(
+    text: String,
+    modifier: Modifier,
+    color: Color = SecondaryText,
+    weight: FontWeight = FontWeight.Normal,
+    size: TextUnit = 15.sp,
+) {
+    Text(text, modifier, color, size, fontWeight = weight, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
 private fun outcomeLabel(outcome: SegmentOutcome): String = when (outcome) {
@@ -280,8 +314,7 @@ private fun CoachInsightCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(CarbonLow, CardShape)
-            .border(width = 1.dp, color = RuleColor, shape = CardShape)
+            .liveSurface()
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -293,8 +326,9 @@ private fun CoachInsightCard(
             Text(
                 text = insight.headline,
                 color = Sky,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 0.5.sp,
             )
             if (insight.suggestFitnessRetest) {
                 Text(
@@ -319,22 +353,17 @@ private fun CoachInsightCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(
-                modifier = Modifier.weight(1.2f),
+                modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text(
-                    text = "HOW DID THAT FEEL?",
-                    color = MutedText,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold,
-                )
+                ConsoleLabel("HOW DID THAT FEEL?")
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     PostWorkoutFeeling.entries.forEach { feeling ->
                         ConsoleChoiceButton(
-                            label = feeling.label,
+                            label = feeling.optionLabel(),
                             selected = selectedFeeling == feeling,
                             description = "Feeling ${feeling.label}",
                             modifier = Modifier.weight(1f),
@@ -346,35 +375,29 @@ private fun CoachInsightCard(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .background(CarbonHigh, ControlShape)
-                    .border(width = 1.dp, color = ControlRule, shape = ControlShape)
-                    .padding(12.dp),
+                    .liveSurface(CarbonHigh, ControlRule, ControlShape)
+                    .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Text(
-                    text = "RECOMMENDED NEXT",
-                    color = MutedText,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                )
+                ConsoleLabel("RECOMMENDED NEXT")
                 Text(
                     text = insight.nextProgram.title,
                     color = Sky,
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.SemiBold,
                 )
                 Text(
                     text = insight.nextProgram.reason,
-                    color = MutedText,
-                    fontSize = 14.sp,
+                    color = SecondaryText,
+                    fontSize = 15.sp,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (onOpenNextProgram != null) {
                     ConsoleButton(
-                        label = "Try ${insight.nextProgram.title}",
+                        label = "Try ${insight.nextProgram.title.toTitleCase()}",
                         onClick = { onOpenNextProgram(insight.nextProgram.programId) },
-                        modifier = Modifier.padding(top = 4.dp),
+                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
                         style = ConsoleButtonStyle.PRIMARY,
                     )
                 }

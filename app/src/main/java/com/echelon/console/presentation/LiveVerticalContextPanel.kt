@@ -1,17 +1,8 @@
 package com.echelon.console.presentation
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.echelon.console.domain.VerticalElevationSource
 import com.echelon.console.domain.VerticalProgressStatus
@@ -23,47 +14,25 @@ import java.util.Locale
 internal fun LiveVerticalContextPanel(
     context: LiveVerticalWorkoutContext,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(CarbonLow, CardShape)
-            .border(1.dp, RuleColor, CardShape)
-            .padding(horizontal = 10.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(3.dp),
-    ) {
-        Text(
-            text = "VERTICAL TARGET DETAILS",
-            color = Sky,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Bold,
-        )
+    LiveDetailsCard("VERTICAL TARGET DETAILS") {
         Text(
             text = "TARGET ${context.target.liveLabel()}",
             color = PrimaryText,
-            fontSize = 11.sp,
-            modifier = Modifier.heightIn(min = 24.dp),
+            fontSize = 22.sp,
+            lineHeight = 28.sp,
+            fontWeight = FontWeight.SemiBold,
         )
-        Text(
-            text = "SUGGESTED MAX TIME ${context.proposedTimeLimit.minutes} MIN · SEPARATE FROM WORKOUT LENGTH",
-            color = PrimaryText,
-            fontSize = 11.sp,
-            modifier = Modifier.heightIn(min = 24.dp),
+        LiveDetailLine(
+            "SUGGESTED MAX TIME ${context.proposedTimeLimit.minutes} MIN · SEPARATE FROM WORKOUT LENGTH",
+            PrimaryText,
+            FontWeight.Medium,
         )
-        Text(
-            text = "FEET CLIMBED ${context.elevationSource.liveLabel()}",
-            color = MutedText,
-            fontSize = 11.sp,
-        )
-        Text(
-            text = "CLIMB PROGRESS ${context.progressStatus.liveLabel()}",
-            color = MutedText,
-            fontSize = 11.sp,
-        )
-        Text(
-            text = "${context.controlStatus.liveLabel()} · AUTO ADJUSTS WHEN CONNECTED",
-            color = Amber,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Bold,
+        LiveDetailLine("FEET CLIMBED ${context.elevationSource.liveLabel()}")
+        LiveDetailLine("CLIMB PROGRESS ${context.progressStatus.liveLabel()}")
+        LiveDetailLine(
+            "${context.controlStatus.liveLabel()} · AUTO ADJUSTS WHEN CONNECTED",
+            Amber,
+            FontWeight.Medium,
         )
     }
 }

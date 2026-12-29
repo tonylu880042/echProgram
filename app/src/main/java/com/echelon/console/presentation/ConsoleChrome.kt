@@ -40,6 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import java.util.Locale
 
 // Client palette (Zeplin "HIIT", sampled from the exported screens). Roles are described in DESIGN.md.
 internal val ConsoleCanvas = Color(0xFF0F1115)
@@ -74,7 +75,7 @@ internal const val CONSOLE_CLOCK_TAG = "console-clock"
 
 /**
  * Full-screen console frame. The header appears when a screen has a [title] or somewhere to return
- * to; [status] colours the dot beside the title.
+ * to; [status] colours the dot beside the title and [trailing] fills the right corner.
  */
 @Composable
 internal fun ConsoleScaffold(
@@ -83,6 +84,7 @@ internal fun ConsoleScaffold(
     title: String? = null,
     subtitle: String? = null,
     status: Color = Blue,
+    trailing: @Composable () -> Unit = { ConsoleClock() },
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Surface(
@@ -96,7 +98,7 @@ internal fun ConsoleScaffold(
                 .safeDrawingPadding(),
         ) {
             if (title != null || onBack != null) {
-                ConsoleHeader(title, subtitle, status, onBack)
+                ConsoleHeader(title, subtitle, status, onBack, trailing)
             }
             Column(modifier = Modifier.weight(1f).fillMaxSize()) {
                 // Equal-width digits keep changing values from shifting without a monospace face.
@@ -112,6 +114,7 @@ private fun ConsoleHeader(
     subtitle: String?,
     status: Color,
     onBack: (() -> Unit)?,
+    trailing: @Composable () -> Unit,
 ) {
     Box(
         modifier = Modifier
@@ -146,7 +149,7 @@ private fun ConsoleHeader(
                 subtitle?.let { ConsoleLabel(it) }
             }
         }
-        ConsoleClock(Modifier.align(Alignment.CenterEnd))
+        Box(Modifier.align(Alignment.CenterEnd)) { trailing() }
     }
 }
 
@@ -174,11 +177,11 @@ private fun ConsoleBackButton(onBack: () -> Unit, modifier: Modifier) {
 
 /** The platform clock follows time, time-zone and 12/24-hour changes by itself. */
 @Composable
-private fun ConsoleClock(modifier: Modifier) {
+internal fun ConsoleClock() {
     // A View reads the system density, so convert with the console's scaled one.
     val textSizePx = with(LocalDensity.current) { 16.sp.toPx() }
     AndroidView(
-        modifier = modifier.testTag(CONSOLE_CLOCK_TAG),
+        modifier = Modifier.testTag(CONSOLE_CLOCK_TAG),
         factory = { context ->
             TextClock(context).apply {
                 format12Hour = "h:mm"
@@ -206,4 +209,14 @@ internal fun ConsoleLabel(
         fontWeight = FontWeight.Medium,
         letterSpacing = 1.sp,
     )
+}
+
+/** "RUN 1 OF 3" reads "Run 1 of 3"; HIIT and words with digits keep their capitals. */
+internal fun String.toTitleCase(): String = Regex("[A-Za-z0-9]+").replace(this) { match ->
+    val word = match.value
+    when {
+        word == "HIIT" || word.any(Char::isDigit) -> word
+        word == "OF" -> "of"
+        else -> word.lowercase(Locale.US).replaceFirstChar(Char::uppercaseChar)
+    }
 }

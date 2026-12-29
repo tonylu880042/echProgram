@@ -11,9 +11,9 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,8 +48,11 @@ internal fun LiveHoldToSkipButton(
     Box(
         modifier = modifier
             .fillMaxHeight()
-            .clip(LiveBlockShape)
-            .background(if (enabled) LiveSecondaryFill else CarbonHigh)
+            .clip(CardShape)
+            .liveSurface(
+                fill = if (enabled) CarbonHigh else CarbonLow,
+                edge = if (enabled) ControlRule else RuleColor,
+            )
             .semantics {
                 role = Role.Button
                 contentDescription = "Skip segment, hold for one second"
@@ -88,15 +91,17 @@ internal fun LiveHoldToSkipButton(
         )
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                text = "SKIP SEGMENT",
+                text = "Skip Segment",
                 color = if (enabled) PrimaryText else LiveDisabledText,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = 20.sp,
+                lineHeight = 26.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
             )
             Text(
                 text = if (enabled) "HOLD 1S" else "NOT AVAILABLE",
                 color = if (enabled) SecondaryText else LiveDisabledText,
-                fontSize = 10.sp,
+                fontSize = 13.sp,
             )
         }
     }

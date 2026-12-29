@@ -17,8 +17,8 @@ space around the current workout state.
   feedback; it never competes with the workout.
 - Material: thin structural rules, matte charcoal surfaces, compact telemetry
   labels, and rounded cards (12dp) holding smaller-radius controls (8dp). This is
-  hardware software, not a wellness scrapbook. The running workout is the exception: it is built from
-  opaque solid blocks with no outlines (see Buttons and controls).
+  hardware software, not a wellness scrapbook. The running workout uses the same surfaces and
+  thin edges, with larger values and controls (see Buttons and controls).
 
 The customer’s goal is always the first readable noun. Use the four hero
 promises from the concept: **FAT BURN**, **GLUTE BLAST**, **VERTICAL**, and
@@ -122,10 +122,10 @@ for pick-one rows; do not restyle buttons per screen. Primary actions are Action
 Fill with Sky text and a thin edge. Secondary actions are Control surfaces.
 Selected options are Selected Fill with Sky text and also expose their selected
 state to accessibility. During a running
-workout there are no outlines, dashed lines, or gradients: every card, ladder
-row, tile, chart bar, tag, and button is an opaque solid block, and state is
-shown by changing the block's fill plus a text label (`NOW`, `NEXT`, `RESUME`).
-The fill table lives in `docs/LIVE_WORKOUT_V2.md` §3.1. Focus uses a 2dp
+workout every card, ladder row, tag, and button is an opaque fill with a 1dp edge
+(`liveSurface`), without dashed lines or gradients. State changes the fill, the
+edge, and a text label (`NOW`, `NEXT`, `RESUME`). The colours are listed in
+`docs/LIVE_WORKOUT_V2.md` §3.1. Focus uses a 2dp
 blue outline with 2dp offset. Every touch target is at least 44×44dp; during a
 running workout every control is at least 64×64dp and the action bar is 96dp
 tall.
@@ -158,7 +158,9 @@ state is unknown.
   Landscape library is a 12-column-inspired grid; live workout is a
   three-column cockpit — incline ladder, a dominant intensity plan with the
   segment timer, speed ladder — above a full-width action bar
-  (`docs/LIVE_WORKOUT_V2.md`).
+  (`docs/LIVE_WORKOUT_V2.md`). 5K Ready, Vertical, Zone 2, and Calorie Target keep
+  the same columns: incline steps left, clock and program details centre, speed
+  steps right. `LiveActionBar` is shared, so pause and end never move.
 - Every element occupies its own spatial zone. Do not overlap text, charts,
   controls, or decorative images.
 - Use a left-aligned/asymmetric hero with a single dominant goal action. A

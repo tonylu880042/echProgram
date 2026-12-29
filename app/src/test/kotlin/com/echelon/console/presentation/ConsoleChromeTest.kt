@@ -133,4 +133,13 @@ class ConsoleChromeTest {
         val (dark, light) = listOf(a.luminance(), b.luminance()).sorted()
         return (light + 0.05f) / (dark + 0.05f)
     }
+
+    @Test
+    fun `console capitals become title case for buttons and segment tiles`() {
+        assertEquals("Fat Burn", "FAT BURN".toTitleCase())
+        assertEquals("Run 1 of 3", "RUN 1 OF 3".toTitleCase())
+        assertEquals("HIIT 20", "HIIT 20".toTitleCase())
+        assertEquals("5K Ready", "5K READY".toTitleCase())
+        assertEquals("Cool Down", "Cool Down".toTitleCase())
+    }
 }

@@ -1,11 +1,17 @@
 package com.echelon.console.presentation
 
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertWidthIsAtLeast
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.unit.dp
+import org.junit.Assert.assertTrue
 import androidx.activity.compose.setContent
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -44,7 +50,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35])
+@Config(sdk = [35], qualifiers = "w1280dp-h800dp-land")
 class LiveWorkoutScreenTest {
     @get:Rule
     val composeTestRule = createAndroidComposeRule<MainActivity>()
@@ -63,16 +69,16 @@ class LiveWorkoutScreenTest {
         composeTestRule.onNodeWithText("ELAPSED").assertIsDisplayed()
         composeTestRule.onNodeWithText("00:59").assertIsDisplayed()
         composeTestRule.onNodeWithText("CURRENT SEGMENT").assertIsDisplayed()
-        composeTestRule.onNodeWithText("BUILD").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Build").assertIsDisplayed()
         composeTestRule.onNodeWithText("NEXT SEGMENT").assertIsDisplayed()
-        composeTestRule.onNodeWithText("PUSH").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Push").assertIsDisplayed()
         composeTestRule.onNodeWithText("COUNTDOWN").assertIsDisplayed()
         composeTestRule.onNodeWithText("01:00").assertIsDisplayed()
         composeTestRule.onNodeWithText("TARGET SPEED").assertIsDisplayed()
-        composeTestRule.onNodeWithText("5.5 MPH").assertIsDisplayed()
+        composeTestRule.onNodeWithText("5.5").assertIsDisplayed()
         composeTestRule.onNodeWithText("TARGET INCLINE").assertIsDisplayed()
-        composeTestRule.onNodeWithText("8.0%").assertIsDisplayed()
-        composeTestRule.onNodeWithText("CONNECTING TO TREADMILL").assertIsDisplayed()
+        composeTestRule.onNodeWithText("8.0").assertIsDisplayed()
+        composeTestRule.onAllNodesWithText("CONNECTING TO TREADMILL").assertCountEquals(2)
         composeTestRule.onNodeWithText("Pause").assertIsDisplayed()
         composeTestRule.onNodeWithText("End Workout").assertIsDisplayed()
     }
@@ -115,6 +121,57 @@ class LiveWorkoutScreenTest {
         composeTestRule.onNodeWithText("Resume").performClick()
 
         assertEquals(listOf(LiveWorkoutAction.PauseResume), actions)
+    }
+
+    @Test
+    fun `typed live screen puts incline left and speed right with large step controls`() {
+        val actions = mutableListOf<LiveWorkoutAction>()
+        setContent(
+            state = activeState().copy(workout = activeState().workout.copy(deviceControlEnabled = true)),
+            onAction = actions::add,
+        )
+
+        val steps = listOf("Increase incline", "Decrease incline", "Increase speed", "Decrease speed")
+        steps.forEach { step ->
+            composeTestRule.onNodeWithContentDescription(step)
+                .assertHeightIsAtLeast(64.dp)
+                .assertWidthIsAtLeast(64.dp)
+                .performClick()
+        }
+
+        assertEquals(
+            listOf(
+                LiveWorkoutAction.AdjustIncline(10),
+                LiveWorkoutAction.AdjustIncline(-10),
+                LiveWorkoutAction.AdjustSpeed(1),
+                LiveWorkoutAction.AdjustSpeed(-1),
+            ),
+            actions,
+        )
+        val (incline, time, speed) = listOf("TARGET INCLINE", "TIME REMAINING", "TARGET SPEED")
+            .map { composeTestRule.onNodeWithText(it).fetchSemanticsNode().boundsInRoot.left }
+        assertTrue(incline < time && time < speed)
+    }
+
+    @Test
+    fun `typed live step controls are disabled without device control and while paused`() {
+        val workout = activeState().workout
+        listOf(workout, workout.copy(deviceControlEnabled = true, isPaused = true)).forEach {
+            setContent(LiveWorkoutUiState.Active(it))
+            listOf("Increase speed", "Decrease speed", "Increase incline", "Decrease incline").forEach { step ->
+                composeTestRule.onNodeWithContentDescription(step, substring = true)
+                    .assertIsDisplayed()
+                    .assertIsNotEnabled()
+            }
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "w640dp-h360dp-land")
+    fun `typed live screen keeps end visible in a small window`() {
+        setContent(state = activeState())
+
+        composeTestRule.onNodeWithText("End Workout").assertIsDisplayed()
     }
 
     @Test
@@ -335,9 +392,9 @@ class LiveWorkoutScreenTest {
         }
 
         composeTestRule.onNodeWithText("FAT BURN").assertIsDisplayed()
-        composeTestRule.onNodeWithText("PAUSE").performClick()
+        composeTestRule.onNodeWithText("Pause").performClick()
 
-        composeTestRule.onNodeWithText("RESUME").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Resume").assertIsDisplayed()
     }
 
     @Test

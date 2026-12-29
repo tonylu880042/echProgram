@@ -1,20 +1,10 @@
 package com.echelon.console.presentation
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.echelon.console.domain.CalorieCompletionAuthority
 import com.echelon.console.domain.CalorieDeviceCommandStatus
 import com.echelon.console.domain.CalorieEstimateStatus
@@ -34,48 +24,34 @@ import java.util.Locale
 @Composable
 internal fun LiveCalorieTargetPanel(
     context: LiveCalorieTargetContext,
-    modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(CarbonLow, CardShape)
-            .border(1.dp, RuleColor, CardShape)
-            .padding(horizontal = 8.dp, vertical = 6.dp),
-        verticalArrangement = Arrangement.spacedBy(1.dp),
-    ) {
-        Text(
-            text = "CALORIE TARGET DETAILS",
-            color = Sky,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Bold,
-        )
-        CaloriePanelPair(
+    LiveDetailsCard("CALORIE TARGET DETAILS") {
+        LiveDetailPair(
             first = "TARGET" to context.target.target.liveLabel(),
             second = "TARGET TYPE" to context.target.source.liveLabel(),
         )
-        CaloriePanelPair(
+        LiveDetailPair(
             first = "WORKOUT LENGTH" to "${context.representativeProfileDuration.value} MIN",
             second = "SUGGESTED MAX TIME" to context.target.proposedMaxTime.minutes.toString() + " MIN",
         )
-        CaloriePanelPair(
+        LiveDetailPair(
             first = "MAX TIME NOTE" to "SEPARATE FROM WORKOUT LENGTH",
             second = "MAX TIME TYPE" to context.target.proposedMaxTime.status.liveLabel(),
             secondValueColor = Amber,
         )
-        CaloriePanelPair(
+        LiveDetailPair(
             first = "CALORIES" to context.estimateStatus.liveLabel(),
             second = "SOURCE" to context.source.liveLabel(),
         )
-        CaloriePanelPair(
+        LiveDetailPair(
             first = "VALUE" to context.unitSemantics.liveLabel(),
             second = "STARTING COUNT" to context.sessionResetSemantics.liveLabel(),
         )
-        CaloriePanelPair(
+        LiveDetailPair(
             first = "FINISH" to context.completionAuthority.liveLabel(),
             second = "PROGRESS" to context.progressSemantics.liveLabel(),
         )
-        CaloriePanelPair(
+        LiveDetailPair(
             first = "WORKOUT TYPE" to context.previewStatus.liveLabel(),
             second = "TREADMILL" to context.deviceCommandStatus.liveLabel(),
         )
@@ -94,7 +70,7 @@ private fun CalorieEvaluatedReading(
         CalorieSampleFreshness.FRESH -> "CURRENT CALORIES"
         CalorieSampleFreshness.STALE -> "LAST CALORIES"
     }
-    CaloriePanelPair(
+    LiveDetailPair(
         first = readingLabel to formatCalorieTargetDisplay(reading.displayValue),
         second = "LAST UPDATED" to formatCalorieTargetSampleAge(reading.sampleAgeMillis),
         firstValueColor = if (reading.freshness == CalorieSampleFreshness.STALE) {
@@ -103,7 +79,7 @@ private fun CalorieEvaluatedReading(
             PrimaryText
         },
     )
-    CaloriePanelPair(
+    LiveDetailPair(
         first = "DATA STATUS" to reading.freshness.liveLabel(),
         second = "READING" to "TREADMILL",
         firstValueColor = if (reading.freshness == CalorieSampleFreshness.STALE) {
@@ -118,61 +94,9 @@ private fun CalorieEvaluatedReading(
 private fun CalorieUnavailableReading(
     reading: LiveCalorieTargetReading.Unavailable,
 ) {
-    Text(
-        text = "CALORIES UNAVAILABLE",
-        color = Amber,
-        fontSize = 11.sp,
-        fontWeight = FontWeight.Bold,
-    )
-    Text(
-        text = formatLiveCalorieTargetUnavailableReason(reading.reason),
-        color = MutedText,
-        fontSize = 10.sp,
-        modifier = Modifier.heightIn(min = 20.dp),
-    )
-}
-
-@Composable
-private fun CaloriePanelRow(
-    label: String,
-    value: String,
-    modifier: Modifier = Modifier,
-    valueColor: Color = PrimaryText,
-) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = 16.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Text(text = label, color = MutedText, fontSize = 10.sp)
-        Text(text = value, color = valueColor, fontSize = 10.sp)
-    }
-}
-
-@Composable
-private fun CaloriePanelPair(
-    first: Pair<String, String>,
-    second: Pair<String, String>,
-    firstValueColor: Color = PrimaryText,
-    secondValueColor: Color = PrimaryText,
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        CaloriePanelRow(
-            label = first.first,
-            value = first.second,
-            modifier = Modifier.weight(1f),
-            valueColor = firstValueColor,
-        )
-        CaloriePanelRow(
-            label = second.first,
-            value = second.second,
-            modifier = Modifier.weight(1f),
-            valueColor = secondValueColor,
-        )
+    Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        LiveDetailLine("CALORIES UNAVAILABLE", Amber, FontWeight.Medium)
+        LiveDetailLine(formatLiveCalorieTargetUnavailableReason(reading.reason))
     }
 }
 

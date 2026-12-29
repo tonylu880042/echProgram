@@ -1,5 +1,7 @@
 package com.echelon.console.presentation
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.activity.compose.setContent
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -54,7 +56,7 @@ class WorkoutReportScreenTest {
         composeTestRule.onAllNodesWithText("COMPLETED").assertCountEquals(2)
         composeTestRule.onNodeWithText("SKIPPED").assertIsDisplayed()
 
-        composeTestRule.onNodeWithText("Done").assertIsDisplayed().performClick()
+        composeTestRule.onNodeWithText("Done").assertIsDisplayed().assertWidthIsAtLeast(1_200.dp).performClick()
         assertEquals(1, doneCount)
     }
 
@@ -102,10 +104,10 @@ class WorkoutReportScreenTest {
         }
 
         composeTestRule.onNodeWithText("HOW DID THAT FEEL?").assertIsDisplayed()
-        composeTestRule.onNodeWithText("JUST RIGHT").assertIsDisplayed().performClick()
+        composeTestRule.onNodeWithText("Just Right").assertIsDisplayed().performClick()
         assertEquals(PostWorkoutFeeling.JUST_RIGHT, pickedFeeling)
 
-        composeTestRule.onNodeWithText("Try SWEAT 30").assertIsDisplayed().performClick()
+        composeTestRule.onNodeWithText("Try Sweat 30").assertIsDisplayed().performClick()
         assertEquals(ProgramId("SWEAT_30"), nextProgramOpened)
     }
 

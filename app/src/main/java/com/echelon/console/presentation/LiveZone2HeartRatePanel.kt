@@ -1,20 +1,8 @@
 package com.echelon.console.presentation
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.echelon.console.domain.EquipmentType
 import com.echelon.console.domain.Zone2HeartRateAdvice
 import com.echelon.console.domain.Zone2HeartRateAdviceMode
@@ -29,35 +17,22 @@ import java.util.Locale
 internal fun LiveZone2HeartRatePanel(
     context: LiveZone2HeartRateContext,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(CarbonLow, CardShape)
-            .border(1.dp, RuleColor, CardShape)
-            .padding(horizontal = 10.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(3.dp),
-    ) {
-        Text(
-            text = "ZONE 2 HEART RATE",
-            color = Sky,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Bold,
-        )
-        Zone2PanelPair(
+    LiveDetailsCard("ZONE 2 HEART RATE") {
+        LiveDetailPair(
             first = "TARGET" to "${context.target.lowerBpm}–${context.target.upperBpm} BPM",
             second = "SOURCE" to context.intendedSource.liveLabel(),
         )
-        Zone2PanelPair(
+        LiveDetailPair(
             first = "TARGET TYPE" to "YOUR CONFIRMED TARGET",
             second = "WORKOUT TYPE" to context.previewStatus.liveLabel(),
         )
-        Zone2PanelPair(
+        LiveDetailPair(
             first = "COACHING" to context.adviceMode.liveLabel(),
             second = "ZONE CHECK" to context.thresholdMode.liveLabel(),
         )
-        Zone2PanelPair(
+        LiveDetailPair(
             first = "STATUS UPDATES" to context.hysteresisStatus.liveLabel(),
-            second = "" to "AUTO ADJUSTS WHEN CONNECTED",
+            second = "TREADMILL" to "AUTO ADJUSTS WHEN CONNECTED",
             secondValueColor = Amber,
         )
         when (val reading = context.reading) {
@@ -71,7 +46,7 @@ internal fun LiveZone2HeartRatePanel(
 private fun Zone2EvaluatedReading(
     reading: LiveZone2HeartRateReading.Evaluated,
 ) {
-    Zone2PanelPair(
+    LiveDetailPair(
         first = (
             if (reading.status == Zone2HeartRateStatus.HR_SIGNAL_LOST) {
                 "LAST HEART RATE"
@@ -82,7 +57,7 @@ private fun Zone2EvaluatedReading(
         firstValueColor = reading.status.liveColor(),
         second = "LAST UPDATED" to formatZone2SampleAge(reading.sampleAgeMillis),
     )
-    Zone2PanelPair(
+    LiveDetailPair(
         first = "STATUS" to reading.status.liveLabel(),
         firstValueColor = reading.status.liveColor(),
         second = "ADVICE" to reading.advice.liveLabel(),
@@ -94,62 +69,8 @@ private fun Zone2EvaluatedReading(
 private fun Zone2UnavailableReading(
     reading: LiveZone2HeartRateReading.Unavailable,
 ) {
-    Text(
-        text = "HEART RATE UNAVAILABLE",
-        color = Amber,
-        fontSize = 11.sp,
-        fontWeight = FontWeight.Bold,
-    )
-    Text(
-        text = formatZone2UnavailableReason(reading.reason),
-        color = MutedText,
-        fontSize = 10.sp,
-        modifier = Modifier.heightIn(min = 20.dp),
-    )
-}
-
-@Composable
-private fun Zone2PanelRow(
-    label: String,
-    value: String,
-    modifier: Modifier = Modifier,
-    valueColor: Color = PrimaryText,
-) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = 20.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Text(text = label, color = MutedText, fontSize = 10.sp)
-        Text(text = value, color = valueColor, fontSize = 11.sp)
-    }
-}
-
-@Composable
-private fun Zone2PanelPair(
-    first: Pair<String, String>,
-    second: Pair<String, String>,
-    firstValueColor: Color = PrimaryText,
-    secondValueColor: Color = PrimaryText,
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Zone2PanelRow(
-            label = first.first,
-            value = first.second,
-            modifier = Modifier.weight(1f),
-            valueColor = firstValueColor,
-        )
-        Zone2PanelRow(
-            label = second.first,
-            value = second.second,
-            modifier = Modifier.weight(1f),
-            valueColor = secondValueColor,
-        )
-    }
+    LiveDetailLine("HEART RATE UNAVAILABLE", Amber, FontWeight.Medium)
+    LiveDetailLine(formatZone2UnavailableReason(reading.reason))
 }
 
 internal fun formatZone2SampleAge(sampleAgeMillis: Long): String =

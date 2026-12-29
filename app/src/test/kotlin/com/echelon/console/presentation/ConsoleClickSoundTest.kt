@@ -73,8 +73,8 @@ class ConsoleClickSoundTest {
             )
         }
 
-        composeTestRule.onNodeWithText("PAUSE").performClick()
-        composeTestRule.onNodeWithText("END").performClick()
+        composeTestRule.onNodeWithText("Pause").performClick()
+        composeTestRule.onNodeWithText("End").performClick()
         composeTestRule.onNodeWithContentDescription("Voice coaching on").performClick()
         composeTestRule.onNodeWithContentDescription("Skip segment, hold for one second")
             .performSemanticsAction(SemanticsActions.OnLongClick)
@@ -102,8 +102,8 @@ class ConsoleClickSoundTest {
         composeTestRule.onNodeWithContentDescription("Decrease incline").performClick()
         composeTestRule.onNodeWithContentDescription("Set speed to 5.0 MPH").performClick()
         composeTestRule.onNodeWithContentDescription("Set speed to 3.3 MPH").performClick()
-        composeTestRule.onNodeWithText("PAUSE").performClick()
-        composeTestRule.onNodeWithText("END").performClick()
+        composeTestRule.onNodeWithText("Pause").performClick()
+        composeTestRule.onNodeWithText("End").performClick()
 
         assertEquals(
             listOf(

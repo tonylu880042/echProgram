@@ -17,8 +17,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -30,6 +30,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.echelon.console.domain.EquipmentReadState
 import com.echelon.console.domain.ProgramId
+import com.echelon.console.presentation.LiveWorkoutRoute
+import com.echelon.console.presentation.LiveWorkoutViewModel
 import java.util.Locale
 
 @Composable
@@ -102,15 +104,29 @@ fun LiveWorkoutScreen(
         title = when (state) {
             is LiveWorkoutUiState.Completed -> "WORKOUT COMPLETE"
             is LiveWorkoutUiState.Stopped -> "WORKOUT STOPPED"
+            is LiveWorkoutUiState.Active -> state.workout.programTitle
             else -> null
         },
         subtitle = when (state) {
             is LiveWorkoutUiState.Completed -> state.summary.programTitle
             is LiveWorkoutUiState.Stopped -> state.summary.programTitle
+            is LiveWorkoutUiState.Active -> if (state.workout.isPaused) "PAUSED" else "LIVE WORKOUT"
             else -> null
         },
-        status = if (state is LiveWorkoutUiState.Stopped) Red else Green,
+        status = when {
+            state is LiveWorkoutUiState.Stopped -> Red
+            state !is LiveWorkoutUiState.Active -> Green
+            state.workout.isPaused -> MutedText
+            else -> Blue
+        },
         modifier = modifier,
+        trailing = {
+            if (state is LiveWorkoutUiState.Active) {
+                state.workout.isVoiceOn?.let { LiveVoiceToggle(it, onAction) }
+            } else {
+                ConsoleClock()
+            }
+        },
     ) {
         when (state) {
             LiveWorkoutUiState.NoSession -> LiveWorkoutStatusContent(

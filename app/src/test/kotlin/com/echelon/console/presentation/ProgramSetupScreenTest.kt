@@ -9,6 +9,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.echelon.console.MainActivity
 import com.echelon.console.data.StaticProgramCatalog
+import com.echelon.console.domain.EquipmentConnection
+import com.echelon.console.domain.EquipmentReadState
 import com.echelon.console.domain.DeviceCapabilities
 import com.echelon.console.domain.DurationLimits
 import com.echelon.console.domain.DurationMinutes
@@ -221,6 +223,45 @@ class ProgramSetupScreenTest {
         )
     }
 
+    @Test
+    fun `a plan that could not be created offers settings or another try`() {
+        val detail = requireNotNull(StaticProgramCatalog().findProgramDetail(ProgramId("SURPRISE_ME")))
+        val setup = ProgramSetupUiState.Configuring(
+            detail = detail,
+            duration = DurationMinutes(20),
+            effort = SurpriseWorkoutEffort.SWEAT,
+            regenerationIndex = 0,
+            userMaxSpeed = SpeedTenths(80),
+            machineMaxSpeed = SpeedTenths(120),
+            userMaxIncline = InclineTenths(100),
+            machineMaxIncline = InclineTenths(150),
+            generationFailed = true,
+        )
+        val preview = ProgramSetupUiState.DraftPreview(
+            detail = detail,
+            draft = surpriseDraft(),
+            userMaxSpeed = SpeedTenths(80),
+            machineMaxSpeed = SpeedTenths(120),
+            userMaxIncline = InclineTenths(100),
+            machineMaxIncline = InclineTenths(150),
+            generationFailed = true,
+        )
+
+        listOf(
+            setup to ProgramSetupAction.GenerateSurprisePreview,
+            preview to ProgramSetupAction.RegenerateSurprisePreview,
+        ).forEach { (state, retry) ->
+            val actions = mutableListOf<ProgramSetupAction>()
+            setContent(state, actions::add)
+
+            composeTestRule.onNodeWithText("We couldn't create your plan").assertIsDisplayed()
+            composeTestRule.onNodeWithText("Try Again").performClick()
+            composeTestRule.onNodeWithText("Change Settings").performClick()
+
+            assertEquals(listOf(retry, ProgramSetupAction.ChangeSurpriseSettings), actions)
+        }
+    }
+
     private fun setContent(
         state: ProgramSetupUiState,
         onAction: (ProgramSetupAction) -> Unit,
@@ -231,6 +272,7 @@ class ProgramSetupScreenTest {
                 state = state,
                 onAction = onAction,
                 onShowLibrary = onShowLibrary,
+                equipmentState = EquipmentReadState(connection = EquipmentConnection.Ready),
             )
         }
     }

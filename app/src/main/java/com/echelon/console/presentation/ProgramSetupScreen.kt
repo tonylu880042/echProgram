@@ -3,6 +3,7 @@ package com.echelon.console.presentation
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,12 +16,16 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.echelon.console.domain.HeartRateTargetRangeResult
 import com.echelon.console.domain.InclineTenths
 import com.echelon.console.domain.EquipmentReadState
 import com.echelon.console.domain.PlanFocus
@@ -53,6 +58,93 @@ fun ProgramSetupScreen(
     onAction: (ProgramSetupAction) -> Unit,
     onShowLibrary: () -> Unit,
     equipmentState: EquipmentReadState = EquipmentReadState(),
+    modifier: Modifier = Modifier,
+) {
+    var pendingStart by remember(state) { mutableStateOf<ProgramSetupAction?>(null) }
+    val connected = equipmentState.connection.isConnected()
+    Box(modifier = modifier.fillMaxSize()) {
+        ProgramSetupContent(
+            state = state,
+            onAction = { if (!connected && it.startsWorkout(state)) pendingStart = it else onAction(it) },
+            onShowLibrary = onShowLibrary,
+            equipmentState = equipmentState,
+        )
+        ConsoleDialog(
+            visible = pendingStart != null,
+            tone = ConsoleAlertTone.WARNING,
+            icon = ConsoleIcon.UNPLUGGED,
+            eyebrow = "NOT CONNECTED",
+            title = "The treadmill isn't connected",
+            message = "You can still follow the plan on screen, but you will need to set speed and incline yourself.",
+            dismissLabel = "Back",
+            onDismiss = { pendingStart = null },
+            confirmLabel = "Start Guided Workout",
+            onConfirm = {
+                pendingStart?.let(onAction)
+                pendingStart = null
+            },
+        )
+        ConsoleDialog(
+            visible = (state is ProgramSetupUiState.Configuring && state.generationFailed) ||
+                (state is ProgramSetupUiState.DraftPreview && state.generationFailed),
+            tone = ConsoleAlertTone.WARNING,
+            icon = ConsoleIcon.ALERT,
+            eyebrow = "NO PREVIEW",
+            title = "We couldn't create your plan",
+            message = "Nothing was started. Try again, or change your duration or effort.",
+            dismissLabel = "Change Settings",
+            onDismiss = { onAction(ProgramSetupAction.ChangeSurpriseSettings) },
+            confirmLabel = "Try Again",
+            onConfirm = {
+                onAction(
+                    if (state is ProgramSetupUiState.DraftPreview) {
+                        ProgramSetupAction.RegenerateSurprisePreview
+                    } else {
+                        ProgramSetupAction.GenerateSurprisePreview
+                    },
+                )
+            },
+        )
+    }
+}
+
+/** Opening a setup page or sending an incomplete one is not a start. */
+private fun ProgramSetupAction.startsWorkout(state: ProgramSetupUiState): Boolean = when (this) {
+    ProgramSetupAction.StartDefault ->
+        state is ProgramSetupUiState.Ready && when (state.detail.previewMode) {
+            ProgramPreviewMode.FIXED_PROFILE_PREVIEW,
+            ProgramPreviewMode.HISTORY_ADAPTIVE_PREVIEW,
+            -> true
+
+            ProgramPreviewMode.BASELINE_PREVIEW,
+            ProgramPreviewMode.ELEVATION_TARGET_PREVIEW,
+            ProgramPreviewMode.HEART_RATE_PREVIEW,
+            ProgramPreviewMode.GENERATED_PREVIEW,
+            ProgramPreviewMode.CALORIE_TARGET_PREVIEW,
+            -> false
+        }
+
+    ProgramSetupAction.StartCustomized,
+    ProgramSetupAction.AcceptSurprisePlan,
+    ProgramSetupAction.AcceptFiveKReadyPlan,
+    ProgramSetupAction.AcceptVerticalPlan,
+    -> true
+
+    ProgramSetupAction.StartZone2Preview ->
+        state is ProgramSetupUiState.Zone2Configuring && state.targetRange() is HeartRateTargetRangeResult.Accepted
+
+    ProgramSetupAction.StartCalorieTargetPreview ->
+        state is ProgramSetupUiState.CalorieTargetConfiguring && state.selectedTarget != null
+
+    else -> false
+}
+
+@Composable
+private fun ProgramSetupContent(
+    state: ProgramSetupUiState,
+    onAction: (ProgramSetupAction) -> Unit,
+    onShowLibrary: () -> Unit,
+    equipmentState: EquipmentReadState,
     modifier: Modifier = Modifier,
 ) {
     when (state) {

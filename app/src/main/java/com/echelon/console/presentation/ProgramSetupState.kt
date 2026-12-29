@@ -6,6 +6,7 @@ import com.echelon.console.domain.DurationMinutes
 import com.echelon.console.domain.FitnessSettingsSuggestion
 import com.echelon.console.domain.FiveKReadyBaselineSource
 import com.echelon.console.domain.FiveKReadySessionDraft
+import com.echelon.console.domain.HeartRateTargetBound
 import com.echelon.console.domain.InclineTenths
 import com.echelon.console.domain.PlanSettings
 import com.echelon.console.domain.PlanValidationError
@@ -80,6 +81,7 @@ sealed interface ProgramSetupUiState {
         val userMaxIncline: InclineTenths,
         val machineMaxIncline: InclineTenths,
         val errorMessage: String? = null,
+        val generationFailed: Boolean = false,
     ) : ProgramSetupUiState
 
     data class DraftPreview(
@@ -89,7 +91,7 @@ sealed interface ProgramSetupUiState {
         val machineMaxSpeed: SpeedTenths,
         val userMaxIncline: InclineTenths,
         val machineMaxIncline: InclineTenths,
-        val errorMessage: String? = null,
+        val generationFailed: Boolean = false,
     ) : ProgramSetupUiState
 
     data class FiveKReadyConfiguring(
@@ -102,6 +104,7 @@ sealed interface ProgramSetupUiState {
         val userMaxIncline: InclineTenths,
         val machineMaxIncline: InclineTenths,
         val errorMessage: String? = null,
+        val paceRejected: Boolean = false,
     ) : ProgramSetupUiState
 
     data class FiveKReadyDraftPreview(
@@ -146,6 +149,7 @@ sealed interface ProgramSetupUiState {
         val userMaxIncline: InclineTenths,
         val machineMaxIncline: InclineTenths,
         val errorMessage: String? = null,
+        val invalidBounds: Set<HeartRateTargetBound> = emptySet(),
     ) : ProgramSetupUiState
 
     data class CalorieTargetConfiguring(

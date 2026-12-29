@@ -8,6 +8,9 @@ import com.echelon.console.application.usecase.WorkoutSessionStartFailure
 import com.echelon.console.application.usecase.WorkoutSessionStarterResult
 import com.echelon.console.application.usecase.Zone2WorkoutPreviewSessionStarter
 import com.echelon.console.data.StaticProgramCatalog
+import com.echelon.console.domain.HeartRateTargetBound.UPPER
+import com.echelon.console.domain.HeartRateTargetBound.LOWER
+import com.echelon.console.domain.HeartRateTargetBound
 import com.echelon.console.domain.DeviceCapabilities
 import com.echelon.console.domain.DurationLimits
 import com.echelon.console.domain.DurationMinutes
@@ -110,7 +113,7 @@ class Zone2WorkoutSetupViewModelTest {
             assertTrue(
                 (viewModel.state.value as ProgramSetupUiState.Zone2Configuring)
                     .errorMessage
-                    ?.contains("LOWER BPM") == true,
+                    ?.contains("lower number") == true,
             )
 
             viewModel.onAction(ProgramSetupAction.SetZone2Duration(DurationMinutes(45)))
@@ -139,22 +142,24 @@ class Zone2WorkoutSetupViewModelTest {
             viewModel.onAction(ProgramSetupAction.StartDefault)
 
             val cases = listOf(
-                Zone2TargetCase("", "140", "LOWER BPM IS REQUIRED"),
-                Zone2TargetCase("120", "", "UPPER BPM IS REQUIRED"),
-                Zone2TargetCase("-1", "140", "LOWER BPM MUST BE GREATER THAN 0"),
-                Zone2TargetCase("120", "0", "UPPER BPM MUST BE GREATER THAN 0"),
-                Zone2TargetCase("141", "140", "LOWER BPM MUST NOT EXCEED UPPER BPM"),
-                Zone2TargetCase("malformed", "140", "LOWER BPM MUST BE A WHOLE NUMBER"),
+                Zone2TargetCase("", "140", "Enter the lower number.", setOf(LOWER)),
+                Zone2TargetCase("120", "", "Enter the upper number.", setOf(UPPER)),
+                Zone2TargetCase("-1", "140", "The lower number must be above 0.", setOf(LOWER)),
+                Zone2TargetCase("120", "0", "The upper number must be above 0.", setOf(UPPER)),
+                Zone2TargetCase("141", "140", "The lower number must be below the upper number.", setOf(LOWER, UPPER)),
+                Zone2TargetCase("malformed", "140", "Enter a whole number for the lower number.", setOf(LOWER)),
                 Zone2TargetCase(
                     "999999999999999999999999999999",
                     "140",
-                    "LOWER BPM MUST BE A WHOLE NUMBER",
+                    "Enter a whole number for the lower number.",
+                    setOf(LOWER),
                 ),
-                Zone2TargetCase("120", "malformed", "UPPER BPM MUST BE A WHOLE NUMBER"),
+                Zone2TargetCase("120", "malformed", "Enter a whole number for the upper number.", setOf(UPPER)),
                 Zone2TargetCase(
                     "120",
                     "999999999999999999999999999999",
-                    "UPPER BPM MUST BE A WHOLE NUMBER",
+                    "Enter a whole number for the upper number.",
+                    setOf(UPPER),
                 ),
             )
             cases.forEach { case ->
@@ -164,6 +169,7 @@ class Zone2WorkoutSetupViewModelTest {
 
                 val state = viewModel.state.value as ProgramSetupUiState.Zone2Configuring
                 assertEquals(case.expectedMessage, state.errorMessage)
+                assertEquals(case.invalidBounds, state.invalidBounds)
                 assertTrue(viewModel.state.value !is ProgramSetupUiState.Started)
             }
         } finally {
@@ -402,4 +408,5 @@ private data class Zone2TargetCase(
     val lower: String,
     val upper: String,
     val expectedMessage: String,
+    val invalidBounds: Set<HeartRateTargetBound>,
 )

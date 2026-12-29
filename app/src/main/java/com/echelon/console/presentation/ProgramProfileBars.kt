@@ -27,17 +27,19 @@ internal fun ProgramProfileBars(
     modifier: Modifier = Modifier,
 ) {
     if (profile.isEmpty()) return
+    val clock = rememberBarClock()
     Row(
         modifier = modifier.semantics { contentDescription = profileDescription(title, profile) },
         horizontalArrangement = Arrangement.spacedBy(2.dp),
         verticalAlignment = Alignment.Bottom,
     ) {
-        profile.forEach { segment ->
+        profile.forEachIndexed { index, segment ->
             val level = segment.effort?.level ?: EffortLevel.EASY.level
             Box(
                 modifier = Modifier
                     .weight(segment.duration.value.toFloat().coerceAtLeast(1f))
                     .fillMaxHeight(level.toFloat() / EffortLevel.entries.size)
+                    .growBar(clock, index)
                     .background(
                         color = if (level >= HARD_EFFORT_LEVEL) Blue else ActionFill,
                         shape = BarShape,
@@ -68,16 +70,18 @@ internal fun planShape(profile: List<ProgramSegmentSummary>): List<Float> {
 @Composable
 internal fun PlanShapeBars(title: String, profile: List<ProgramSegmentSummary>, modifier: Modifier = Modifier) {
     val shape = planShape(profile)
+    val clock = rememberBarClock()
     Row(
         modifier = modifier.semantics { contentDescription = "$title plan shape, ${profile.size} segments" },
         horizontalArrangement = Arrangement.spacedBy(3.dp),
         verticalAlignment = Alignment.Bottom,
     ) {
-        profile.zip(shape).forEach { (segment, height) ->
+        profile.zip(shape).forEachIndexed { index, (segment, height) ->
             Box(
                 modifier = Modifier
                     .weight(segment.duration.value.toFloat().coerceAtLeast(1f))
                     .fillMaxHeight(height.coerceAtLeast(0.1f))
+                    .growBar(clock, index)
                     .background(if (height > 0.7f) Blue else ActionFill, RoundedCornerShape(3.dp)),
             )
         }

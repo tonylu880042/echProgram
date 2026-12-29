@@ -1,21 +1,12 @@
 package com.echelon.console.presentation
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -40,6 +31,7 @@ internal fun FiveKReadyConfiguringScreen(
             )
             FiveKBaselineInput(
                 text = state.baselinePaceText,
+                error = state.errorMessage.takeIf { state.paceRejected },
                 onTextChange = { onAction(ProgramSetupAction.SetFiveKReadyBaselinePace(it)) },
             )
             FiveKDurationCard(state = state, onAction = onAction)
@@ -49,7 +41,7 @@ internal fun FiveKReadyConfiguringScreen(
                 userMaxIncline = state.userMaxIncline,
                 machineMaxIncline = state.machineMaxIncline,
             )
-            state.errorMessage?.let { message ->
+            state.errorMessage.takeUnless { state.paceRejected }?.let { message ->
                 Text(text = message, color = Red, fontSize = 14.sp)
             }
             ConsoleButton(
@@ -58,6 +50,7 @@ internal fun FiveKReadyConfiguringScreen(
                 modifier = Modifier.fillMaxWidth(),
                 style = ConsoleButtonStyle.PRIMARY,
                 size = ConsoleButtonSize.LARGE,
+                enabled = !state.paceRejected,
             )
         }
     }
@@ -108,6 +101,7 @@ internal fun FiveKReadyDraftPreviewScreen(
 @Composable
 private fun FiveKBaselineInput(
     text: String,
+    error: String?,
     onTextChange: (String) -> Unit,
 ) {
     ConsoleSetupCard(label = "YOUR PACE") {
@@ -122,33 +116,14 @@ private fun FiveKBaselineInput(
             color = SecondaryText,
             fontSize = 15.sp,
         )
-        BasicTextField(
-            value = text,
-            onValueChange = onTextChange,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 52.dp)
-                .background(CarbonHigh, ControlShape)
-                .border(1.dp, ControlRule, ControlShape)
-                .padding(horizontal = 14.dp, vertical = 14.dp)
-                .semantics {
-                    contentDescription = "RUN PACE (MPH)"
-                },
-            textStyle = TextStyle(
-                color = PrimaryText,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.SemiBold,
-                lineHeight = 24.sp,
-            ),
-            singleLine = true,
-            cursorBrush = SolidColor(Sky),
-            decorationBox = { innerTextField ->
-                if (text.isEmpty()) {
-                    Text(text = "MPH, for example 4.0", color = MutedText, fontSize = 18.sp, lineHeight = 24.sp)
-                }
-                innerTextField()
-            },
+        ConsoleEntryField(
+            text = text,
+            onTextChange = onTextChange,
+            placeholder = "MPH, for example 4.0",
+            description = "RUN PACE (MPH)",
+            invalid = error != null,
         )
+        error?.let { ConsoleEntryError(it) }
     }
 }
 

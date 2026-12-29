@@ -113,12 +113,12 @@ internal fun LiveStepButton(
     }
     Box(
         modifier = modifier
+            .then(interactionModifier)
             .liveSurface(
                 fill = if (active) CarbonHigh else CarbonLow,
                 edge = if (active) ControlRule else RuleColor,
                 shape = ControlShape,
-            )
-            .then(interactionModifier),
+            ),
         contentAlignment = Alignment.Center,
     ) {
         Text(symbol, color = if (active) PrimaryText else LiveDisabledText, fontSize = 34.sp, lineHeight = 38.sp)

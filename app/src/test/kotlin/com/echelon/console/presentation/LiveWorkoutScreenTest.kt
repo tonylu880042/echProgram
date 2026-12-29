@@ -180,6 +180,7 @@ class LiveWorkoutScreenTest {
         setContent(state = activeState(), onAction = actions::add)
 
         composeTestRule.onNodeWithText("End Workout").performClick()
+        composeTestRule.onNodeWithContentDescription("End Workout").performClick()
 
         assertEquals(listOf(LiveWorkoutAction.End), actions)
     }

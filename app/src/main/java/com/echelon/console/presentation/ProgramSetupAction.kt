@@ -41,6 +41,8 @@ sealed interface ProgramSetupAction {
 
     data object RegenerateSurprisePreview : ProgramSetupAction
 
+    data object ChangeSurpriseSettings : ProgramSetupAction
+
     data object AcceptSurprisePlan : ProgramSetupAction
 
     data class SetFiveKReadyDuration(val duration: DurationMinutes) : ProgramSetupAction

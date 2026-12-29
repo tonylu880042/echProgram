@@ -95,6 +95,7 @@ class ProgramSetupViewModel(
             is ProgramSetupAction.SetSurpriseEffort -> setSurpriseEffort(action.effort)
             ProgramSetupAction.GenerateSurprisePreview -> generateSurprisePreview()
             ProgramSetupAction.RegenerateSurprisePreview -> regenerateSurprisePreview()
+            ProgramSetupAction.ChangeSurpriseSettings -> changeSurpriseSettings()
             ProgramSetupAction.AcceptSurprisePlan -> acceptSurprisePlan()
             is ProgramSetupAction.SetFiveKReadyDuration -> setFiveKReadyDuration(action.duration)
             is ProgramSetupAction.SetFiveKReadyBaselinePace -> setFiveKReadyBaselinePace(action.text)
@@ -389,6 +390,14 @@ class ProgramSetupViewModel(
     private fun regenerateSurprisePreview() {
         val current = _state.value as? ProgramSetupUiState.DraftPreview ?: return
         _state.value = surpriseSetupFlow.regeneratePreview(current)
+    }
+
+    private fun changeSurpriseSettings() {
+        when (val current = _state.value) {
+            is ProgramSetupUiState.Configuring -> _state.value = current.copy(generationFailed = false)
+            is ProgramSetupUiState.DraftPreview -> goBack()
+            else -> Unit
+        }
     }
 
     private fun acceptSurprisePlan() {

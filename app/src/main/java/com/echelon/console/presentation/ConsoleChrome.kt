@@ -135,7 +135,7 @@ private fun ConsoleHeader(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(Modifier.size(10.dp).background(status, CircleShape))
+                    ConsoleStatusDot(status)
                     Text(
                         text = title,
                         color = PrimaryText,
@@ -153,14 +153,20 @@ private fun ConsoleHeader(
     }
 }
 
+/** Pulses while the screen is live; [MutedText] marks a paused workout and stays still. */
+@Composable
+internal fun ConsoleStatusDot(color: Color) {
+    Box(Modifier.livePulse(active = color != MutedText).size(10.dp).background(color, CircleShape))
+}
+
 @Composable
 private fun ConsoleBackButton(onBack: () -> Unit, modifier: Modifier) {
     Box(
         modifier = modifier
             .size(44.dp)
+            .consoleClickable(onClick = onBack)
             .background(CarbonHigh, ControlShape)
             .border(1.dp, ControlRule, ControlShape)
-            .consoleClickable(onClick = onBack)
             .semantics {
                 role = Role.Button
                 contentDescription = "Back"

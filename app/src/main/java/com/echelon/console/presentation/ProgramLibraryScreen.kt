@@ -99,18 +99,73 @@ private fun ProgramLibraryContent(
             message = "Loading programs.",
         )
 
-        is ProgramLibraryUiState.Error -> ProgramLibraryStatus(
-            title = "PROGRAM LIBRARY ERROR",
-            message = state.message,
-        )
+        is ProgramLibraryUiState.Error -> ProgramLibraryEmptyPage(
+            headerAction = { onExit?.let { ExitButton(it) } },
+        ) {
+            ConsoleEmptyState(
+                icon = ConsoleIcon.CLOUD_OFF,
+                tint = Amber,
+                title = "Programs couldn't load",
+                message = "Check the connection and try again.",
+                actionLabel = "Try Again",
+                actionIcon = ConsoleIcon.REFRESH,
+                onAction = { onAction(ProgramLibraryAction.Retry) },
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
 
-        is ProgramLibraryUiState.Ready -> ProgramLibraryReadyContent(
-            state = state,
-            onAction = onAction,
-            onOpenProgram = onOpenProgram,
-            onExit = onExit,
-        )
+        is ProgramLibraryUiState.Ready -> if (state.visiblePrograms.isEmpty()) {
+            ProgramLibraryEmptyPage(headerAction = { FilterButton(state, onAction) }) {
+                ConsoleEmptyState(
+                    icon = ConsoleIcon.NO_MATCH,
+                    tint = MutedText,
+                    title = "No programs match this filter",
+                    actionLabel = "Show All Programs",
+                    onAction = { onAction(ProgramLibraryAction.FilterPrograms(ProgramCategory.ALL)) },
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+        } else {
+            ProgramLibraryReadyContent(
+                state = state,
+                onAction = onAction,
+                onOpenProgram = onOpenProgram,
+                onExit = onExit,
+            )
+        }
     }
+}
+
+@Composable
+private fun ProgramLibraryEmptyPage(headerAction: @Composable () -> Unit, content: @Composable () -> Unit) {
+    Column(modifier = Modifier.fillMaxSize().padding(20.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            LibraryTitle()
+            headerAction()
+        }
+        content()
+    }
+}
+
+@Composable
+private fun LibraryTitle() {
+    Text(text = "What do you want today?", color = PrimaryText, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+}
+
+@Composable
+private fun ExitButton(onExit: () -> Unit) {
+    ConsoleButton(
+        label = "Exit",
+        onClick = onExit,
+        style = ConsoleButtonStyle.DANGER,
+        sound = ConsoleSoundKind.END,
+        icon = ConsoleIcon.CLOSE,
+        description = "Exit app",
+    )
 }
 
 @Composable
@@ -163,12 +218,7 @@ private fun ProgramLibraryReadyContent(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = "What do you want today?",
-                    color = PrimaryText,
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.Bold,
-                )
+                LibraryTitle()
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -178,16 +228,7 @@ private fun ProgramLibraryReadyContent(
                         color = MutedText,
                         fontSize = 14.sp,
                     )
-                    if (onExit != null) {
-                        ConsoleButton(
-                            label = "Exit",
-                            onClick = onExit,
-                            style = ConsoleButtonStyle.DANGER,
-                            sound = ConsoleSoundKind.END,
-                            icon = ConsoleIcon.CLOSE,
-                            description = "Exit app",
-                        )
-                    }
+                    onExit?.let { ExitButton(it) }
                 }
             }
             HeroGrid(
@@ -200,11 +241,9 @@ private fun ProgramLibraryReadyContent(
                 },
             )
             AllProgramsSection(
-                programs = state.visiblePrograms,
-                heroCount = state.heroPrograms.size,
-                activeCategory = state.activeCategory,
+                state = state,
                 columns = if (isWideLandscape) 6 else 3,
-                onFilter = { onAction(ProgramLibraryAction.FilterPrograms(it)) },
+                onAction = onAction,
                 onOpenProgram = onOpenProgram,
             )
         }
@@ -393,15 +432,12 @@ private fun Metric(label: String, value: String) {
 
 @Composable
 private fun AllProgramsSection(
-    programs: List<Program>,
-    heroCount: Int,
-    activeCategory: ProgramCategory,
+    state: ProgramLibraryUiState.Ready,
     columns: Int,
-    onFilter: (ProgramCategory) -> Unit,
+    onAction: (ProgramLibraryAction) -> Unit,
     onOpenProgram: (ProgramId) -> Unit,
 ) {
-    var filterOpen by remember { mutableStateOf(false) }
-
+    val programs = state.visiblePrograms
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -413,11 +449,11 @@ private fun AllProgramsSection(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(text = "All Programs", color = PrimaryText, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-                val countLabel = if (activeCategory == ProgramCategory.ALL) {
-                    val total = heroCount + programs.size
-                    "$total programs ($heroCount featured + ${programs.size} below)"
+                val countLabel = if (state.activeCategory == ProgramCategory.ALL) {
+                    val heroCount = state.heroPrograms.size
+                    "${heroCount + programs.size} programs ($heroCount featured + ${programs.size} below)"
                 } else {
-                    "${programs.size} ${activeCategory.label.lowercase()}"
+                    "${programs.size} ${state.activeCategory.label.lowercase()}"
                 }
                 Text(
                     text = countLabel,
@@ -425,58 +461,22 @@ private fun AllProgramsSection(
                     fontSize = 15.sp,
                 )
             }
-            Box {
-                val filtering = filterOpen || activeCategory != ProgramCategory.ALL
-                ConsoleButton(
-                    label = "Filter",
-                    onClick = { filterOpen = !filterOpen },
-                    style = if (filtering) ConsoleButtonStyle.SELECTED else ConsoleButtonStyle.SECONDARY,
-                    icon = ConsoleIcon.TUNE,
-                )
-                FilterMenu(
-                    open = filterOpen,
-                    activeCategory = activeCategory,
-                    onDismiss = { filterOpen = false },
-                    onFilter = {
-                        filterOpen = false
-                        onFilter(it)
-                    },
-                )
-            }
+            FilterButton(state, onAction)
         }
-        if (programs.isEmpty()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 120.dp)
-                    .border(width = 1.dp, color = RuleColor),
-                contentAlignment = Alignment.Center,
+        programs.chunked(columns).forEach { rowPrograms ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(text = "NO MATCHING PROGRAMS", color = PrimaryText, fontWeight = FontWeight.Bold)
-                    Text(
-                        text = "No ${activeCategory.label} programs are available.",
-                        color = MutedText,
-                        fontSize = 14.sp,
+                rowPrograms.forEach { program ->
+                    ProgramCard(
+                        program = program,
+                        modifier = Modifier.weight(1f),
+                        onClick = { onOpenProgram(program.id) },
                     )
                 }
-            }
-        } else {
-            programs.chunked(columns).forEach { rowPrograms ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    rowPrograms.forEach { program ->
-                        ProgramCard(
-                            program = program,
-                            modifier = Modifier.weight(1f),
-                            onClick = { onOpenProgram(program.id) },
-                        )
-                    }
-                    repeat(columns - rowPrograms.size) {
-                        Spacer(modifier = Modifier.weight(1f))
-                    }
+                repeat(columns - rowPrograms.size) {
+                    Spacer(modifier = Modifier.weight(1f))
                 }
             }
         }
@@ -484,8 +484,36 @@ private fun AllProgramsSection(
 }
 
 @Composable
+private fun FilterButton(state: ProgramLibraryUiState.Ready, onAction: (ProgramLibraryAction) -> Unit) {
+    var filterOpen by remember { mutableStateOf(false) }
+    Box {
+        val filtering = filterOpen || state.activeCategory != ProgramCategory.ALL
+        ConsoleButton(
+            label = "Filter",
+            onClick = { filterOpen = !filterOpen },
+            style = if (filtering) ConsoleButtonStyle.SELECTED else ConsoleButtonStyle.SECONDARY,
+            icon = ConsoleIcon.TUNE,
+        )
+        FilterMenu(
+            open = filterOpen,
+            // A category whose only program is featured would open an empty page.
+            categories = ProgramCategory.entries.filter { category ->
+                category == ProgramCategory.ALL || state.allPrograms.any { it.category == category }
+            },
+            activeCategory = state.activeCategory,
+            onDismiss = { filterOpen = false },
+            onFilter = {
+                filterOpen = false
+                onAction(ProgramLibraryAction.FilterPrograms(it))
+            },
+        )
+    }
+}
+
+@Composable
 private fun FilterMenu(
     open: Boolean,
+    categories: List<ProgramCategory>,
     activeCategory: ProgramCategory,
     onDismiss: () -> Unit,
     onFilter: (ProgramCategory) -> Unit,
@@ -502,15 +530,15 @@ private fun FilterMenu(
         tonalElevation = 0.dp,
         border = BorderStroke(1.dp, ControlRule),
     ) {
-        ProgramCategory.entries.forEach { category ->
+        categories.forEach { category ->
             val active = category == activeCategory
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 8.dp)
                     .heightIn(min = 48.dp)
-                    .background(if (active) SelectedFill else CarbonHigh, ControlShape)
                     .consoleClickable { onFilter(category) }
+                    .background(if (active) SelectedFill else CarbonHigh, ControlShape)
                     .semantics {
                         role = Role.Button
                         contentDescription = "Filter ${category.label}"

@@ -501,7 +501,12 @@ class ProgramSetupViewModelTest {
             advanceUntilIdle()
             unsafeViewModel.onAction(ProgramSetupAction.StartDefault)
             val configuring = unsafeViewModel.state.value as ProgramSetupUiState.Configuring
-            assertEquals("Unable to create this plan", configuring.errorMessage)
+            assertTrue(configuring.generationFailed)
+
+            unsafeViewModel.onAction(ProgramSetupAction.GenerateSurprisePreview)
+            assertTrue((unsafeViewModel.state.value as ProgramSetupUiState.Configuring).generationFailed)
+            unsafeViewModel.onAction(ProgramSetupAction.ChangeSurpriseSettings)
+            assertEquals(configuring.copy(generationFailed = false), unsafeViewModel.state.value)
             assertNull(unsafeCoordinator.currentState())
         } finally {
             Dispatchers.resetMain()

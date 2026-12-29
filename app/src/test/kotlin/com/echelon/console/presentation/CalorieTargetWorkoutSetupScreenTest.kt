@@ -14,6 +14,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.echelon.console.MainActivity
 import com.echelon.console.data.StaticProgramCatalog
+import com.echelon.console.domain.EquipmentConnection
+import com.echelon.console.domain.EquipmentReadState
 import com.echelon.console.domain.CalorieTargetOption
 import com.echelon.console.domain.CalorieTargetSelection
 import com.echelon.console.domain.CalorieTargetSelectionResult
@@ -41,6 +43,7 @@ class CalorieTargetWorkoutSetupScreenTest {
                 state = state(),
                 onAction = {},
                 onShowLibrary = {},
+                equipmentState = EquipmentReadState(connection = EquipmentConnection.Ready),
             )
         }
 
@@ -84,6 +87,7 @@ class CalorieTargetWorkoutSetupScreenTest {
                     }
                 },
                 onShowLibrary = {},
+                equipmentState = EquipmentReadState(connection = EquipmentConnection.Ready),
             )
         }
 
@@ -117,6 +121,7 @@ class CalorieTargetWorkoutSetupScreenTest {
                 state = state(selectedTarget = target(500)),
                 onAction = {},
                 onShowLibrary = {},
+                equipmentState = EquipmentReadState(connection = EquipmentConnection.Ready),
             )
         }
 
@@ -135,6 +140,7 @@ class CalorieTargetWorkoutSetupScreenTest {
                     state = state(selectedTarget = target(estimatedKcal)),
                     onAction = {},
                     onShowLibrary = {},
+                    equipmentState = EquipmentReadState(connection = EquipmentConnection.Ready),
                 )
             }
 
@@ -154,6 +160,7 @@ class CalorieTargetWorkoutSetupScreenTest {
                 state = state(selectedTarget = null, errorMessage = "SELECT A CALORIE TARGET BEFORE STARTING"),
                 onAction = actions::add,
                 onShowLibrary = {},
+                equipmentState = EquipmentReadState(connection = EquipmentConnection.Ready),
             )
         }
 

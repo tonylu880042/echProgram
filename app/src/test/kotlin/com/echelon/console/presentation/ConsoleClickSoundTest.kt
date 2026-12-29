@@ -75,11 +75,12 @@ class ConsoleClickSoundTest {
 
         composeTestRule.onNodeWithText("Pause").performClick()
         composeTestRule.onNodeWithText("End").performClick()
+        composeTestRule.onNodeWithText("Keep Going").performClick()
         composeTestRule.onNodeWithContentDescription("Voice coaching on").performClick()
         composeTestRule.onNodeWithContentDescription("Skip segment, hold for one second")
             .performSemanticsAction(SemanticsActions.OnLongClick)
 
-        assertEquals(4, clicks)
+        assertEquals(5, clicks)
     }
 
     @Test
@@ -137,31 +138,31 @@ class ConsoleClickSoundTest {
             CompositionLocalProvider(LocalClickSound provides { clicks++ }, content = content)
         }
     }
+}
 
-    /** FAT BURN in its first Push block: a skippable middle segment. */
-    private fun fatBurnPush(): LiveWorkoutReadModel {
-        val detail = checkNotNull(StaticProgramCatalog().findProgramDetail(ProgramId("FAT_BURN")))
-        val timeline = (WorkoutTimelineCompiler.compile(detail, detail.defaultSettings) as WorkoutTimelineCompileResult.Valid)
-            .timeline
-        val index = 3
-        val segment = timeline.segments[index]
-        val next = timeline.segments[index + 1]
-        val elapsed = segment.startSecond + 30
-        return LiveWorkoutReadModel(
-            programId = timeline.programId,
-            elapsedSeconds = elapsed,
-            remainingSeconds = timeline.totalDurationSeconds - elapsed,
-            currentSegment = LiveWorkoutSegment(index, segment.name, effort = segment.effort),
-            nextSegment = LiveWorkoutSegment(index + 1, next.name, effort = next.effort),
-            secondsUntilNextSegment = segment.endSecond - elapsed,
-            targetSpeed = segment.targetSpeed,
-            targetIncline = segment.targetIncline,
-            isPaused = false,
-            programTitle = "FAT BURN",
-            previewMode = ProgramPreviewMode.FIXED_PROFILE_PREVIEW,
-            plan = timeline.segments,
-            canSkipSegment = true,
-            isVoiceOn = true,
-        )
-    }
+/** FAT BURN in its first Push block: a skippable middle segment. */
+internal fun fatBurnPush(): LiveWorkoutReadModel {
+    val detail = checkNotNull(StaticProgramCatalog().findProgramDetail(ProgramId("FAT_BURN")))
+    val timeline = (WorkoutTimelineCompiler.compile(detail, detail.defaultSettings) as WorkoutTimelineCompileResult.Valid)
+        .timeline
+    val index = 3
+    val segment = timeline.segments[index]
+    val next = timeline.segments[index + 1]
+    val elapsed = segment.startSecond + 30
+    return LiveWorkoutReadModel(
+        programId = timeline.programId,
+        elapsedSeconds = elapsed,
+        remainingSeconds = timeline.totalDurationSeconds - elapsed,
+        currentSegment = LiveWorkoutSegment(index, segment.name, effort = segment.effort),
+        nextSegment = LiveWorkoutSegment(index + 1, next.name, effort = next.effort),
+        secondsUntilNextSegment = segment.endSecond - elapsed,
+        targetSpeed = segment.targetSpeed,
+        targetIncline = segment.targetIncline,
+        isPaused = false,
+        programTitle = "FAT BURN",
+        previewMode = ProgramPreviewMode.FIXED_PROFILE_PREVIEW,
+        plan = timeline.segments,
+        canSkipSegment = true,
+        isVoiceOn = true,
+    )
 }

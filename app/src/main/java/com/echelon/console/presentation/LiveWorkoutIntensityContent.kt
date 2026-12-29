@@ -1,13 +1,12 @@
 package com.echelon.console.presentation
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,15 +17,16 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -153,7 +153,7 @@ private fun LiveHeader(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(Modifier.size(10.dp).background(if (workout.isPaused) MutedText else Blue, CircleShape))
+                ConsoleStatusDot(if (workout.isPaused) MutedText else Blue)
                 HeaderText(workout.programTitle, PrimaryText)
                 if (workout.isPaused) {
                     HeaderText("PAUSED", SecondaryText)
@@ -295,7 +295,10 @@ private fun LiveSegmentCard(workout: LiveWorkoutReadModel, countdown: Boolean, m
             countdown -> LiveProgressTrack(segmentLeft / SEGMENT_CHANGE_WARNING_SECONDS.toFloat(), Amber)
             workout.isPaused -> ConsoleLabel("TIME LEFT IN $segmentName")
             else -> {
-                LiveProgressTrack(segmentElapsed / (segment?.durationSeconds ?: 1).toFloat(), Blue)
+                // A new segment starts a new bar instead of running the finished one backwards.
+                key(workout.currentSegment.index) {
+                    LiveProgressTrack(segmentElapsed / (segment?.durationSeconds ?: 1).toFloat(), Blue)
+                }
                 ConsoleLabel(
                     "${formatWorkoutClock(segmentElapsed)} ELAPSED · ${formatWorkoutClock(segmentLeft)} LEFT",
                 )
@@ -328,22 +331,11 @@ private fun ChangeLine(text: String, delta: Int) {
 
 @Composable
 private fun LiveProgressTrack(fraction: Float, fill: Color) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(8.dp)
-            .background(LiveSecondaryFill, RoundedCornerShape(4.dp)),
-    ) {
-        val clamped = fraction.coerceIn(0f, 1f)
-        if (clamped > 0f) {
-            Box(
-                modifier = Modifier
-                    .weight(clamped)
-                    .fillMaxHeight()
-                    .background(fill, RoundedCornerShape(4.dp)),
-            )
-        }
-        if (clamped < 1f) Spacer(modifier = Modifier.weight(1f - clamped))
+    val progress = animatedProgress(fraction)
+    Canvas(Modifier.fillMaxWidth().height(8.dp)) {
+        val corner = CornerRadius(4.dp.toPx())
+        drawRoundRect(LiveSecondaryFill, cornerRadius = corner)
+        drawRoundRect(fill, size = Size(size.width * progress.value, size.height), cornerRadius = corner)
     }
 }
 

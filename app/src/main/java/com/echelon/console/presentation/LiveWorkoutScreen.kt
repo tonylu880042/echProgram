@@ -28,11 +28,13 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.echelon.console.domain.EquipmentConnection
 import com.echelon.console.domain.EquipmentReadState
 import com.echelon.console.domain.ProgramId
 import com.echelon.console.presentation.LiveWorkoutRoute
 import com.echelon.console.presentation.LiveWorkoutViewModel
 import java.util.Locale
+import kotlinx.coroutines.delay
 
 @Composable
 fun LiveWorkoutRoute(
@@ -89,12 +91,80 @@ fun LiveWorkoutScreen(
     onOpenNextProgram: ((ProgramId) -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
+    val active = state is LiveWorkoutUiState.Active
+    // Forgotten when the session ends, so an unanswered question never meets the next workout.
+    var confirmingEnd by remember(active) { mutableStateOf(false) }
+    Box(modifier = modifier.fillMaxSize()) {
+        LiveWorkoutStateContent(
+            state = state,
+            equipmentState = equipmentState,
+            onAction = { if (it == LiveWorkoutAction.End) confirmingEnd = true else onAction(it) },
+            onBackToPrograms = onBackToPrograms,
+            onOpenNextProgram = onOpenNextProgram,
+        )
+        ConsoleTopMessage(
+            visible = active && justLostTreadmill(equipmentState.connection),
+            icon = ConsoleIcon.UNPLUGGED,
+            title = "Treadmill connection lost",
+            message = "Speed and incline stay where they are. Reconnecting…",
+        )
+        ConsoleDialog(
+            visible = confirmingEnd,
+            tone = ConsoleAlertTone.DANGER,
+            icon = ConsoleIcon.STOP_CIRCLE,
+            eyebrow = "END WORKOUT",
+            title = "End this workout?",
+            // Without a connection the stop command never reaches the belt.
+            message = if (equipmentState.connection.isConnected()) {
+                "The belt will slow to a stop. You will still get a report for what you finished."
+            } else {
+                "Stop the belt on the treadmill yourself. You will still get a report for what you finished."
+            },
+            dismissLabel = "Keep Going",
+            onDismiss = { confirmingEnd = false },
+            confirmLabel = "End Workout",
+            onConfirm = {
+                confirmingEnd = false
+                onAction(LiveWorkoutAction.End)
+            },
+            confirmStyle = ConsoleButtonStyle.DANGER,
+            confirmSound = ConsoleSoundKind.END,
+        )
+    }
+}
+
+/** True for four seconds after a treadmill that was connected goes away. */
+@Composable
+private fun justLostTreadmill(connection: EquipmentConnection): Boolean {
+    val connected = connection.isConnected()
+    var wasConnected by remember { mutableStateOf(connected) }
+    var lost by remember { mutableStateOf(false) }
+    LaunchedEffect(connected) {
+        lost = wasConnected && !connected
+        wasConnected = connected
+        if (lost) {
+            delay(TOP_MESSAGE_MILLIS)
+            lost = false
+        }
+    }
+    return lost
+}
+
+private const val TOP_MESSAGE_MILLIS = 4_000L
+
+@Composable
+private fun LiveWorkoutStateContent(
+    state: LiveWorkoutUiState,
+    equipmentState: EquipmentReadState,
+    onAction: (LiveWorkoutAction) -> Unit,
+    onBackToPrograms: () -> Unit,
+    onOpenNextProgram: ((ProgramId) -> Unit)?,
+) {
     if (state is LiveWorkoutUiState.Active && state.workout.usesIntensityPlanLayout()) {
         LiveWorkoutIntensityContent(
             workout = state.workout,
             equipmentState = equipmentState,
             onAction = onAction,
-            modifier = modifier,
         )
         return
     }
@@ -119,7 +189,6 @@ fun LiveWorkoutScreen(
             state.workout.isPaused -> MutedText
             else -> Blue
         },
-        modifier = modifier,
         trailing = {
             if (state is LiveWorkoutUiState.Active) {
                 state.workout.isVoiceOn?.let { LiveVoiceToggle(it, onAction) }

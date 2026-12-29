@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -20,6 +22,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -86,6 +94,57 @@ internal fun ConsoleNoticeCard(
 @Composable
 internal fun ConsoleCardLine(text: String, color: Color = MutedText, weight: FontWeight = FontWeight.Normal) {
     Text(text = text, color = color, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = weight)
+}
+
+/** One-line entry. A rejected value turns the border red and shakes the field once. */
+@Composable
+internal fun ConsoleEntryField(
+    text: String,
+    onTextChange: (String) -> Unit,
+    placeholder: String,
+    description: String,
+    invalid: Boolean,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+) {
+    BasicTextField(
+        value = text,
+        onValueChange = onTextChange,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp)
+            .shakeWhen(invalid)
+            .background(CarbonHigh, ControlShape)
+            .border(if (invalid) 2.dp else 1.dp, if (invalid) Red else ControlRule, ControlShape)
+            .padding(horizontal = 14.dp, vertical = 14.dp)
+            .semantics { contentDescription = description },
+        textStyle = TextStyle(
+            color = PrimaryText,
+            fontSize = 20.sp,
+            fontWeight = FontWeight.SemiBold,
+            lineHeight = 24.sp,
+        ),
+        keyboardOptions = keyboardOptions,
+        singleLine = true,
+        cursorBrush = SolidColor(Sky),
+        decorationBox = { innerTextField ->
+            if (text.isEmpty()) {
+                Text(text = placeholder, color = MutedText, fontSize = 18.sp, lineHeight = 24.sp)
+            }
+            innerTextField()
+        },
+    )
+}
+
+/** What to fix, right under the field it belongs to. */
+@Composable
+internal fun ConsoleEntryError(message: String) {
+    Text(
+        text = message,
+        color = Red,
+        fontSize = 15.sp,
+        lineHeight = 20.sp,
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    )
 }
 
 @Composable

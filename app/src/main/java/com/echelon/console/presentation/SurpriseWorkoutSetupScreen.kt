@@ -85,9 +85,6 @@ internal fun SurpriseWorkoutDraftPreviewScreen(
     ) {
         ConsoleSetupBody(intro = state.detail.title) {
             GuidedWorkoutBanner()
-            state.errorMessage?.let { message ->
-                Text(text = message, color = Red, fontSize = 14.sp)
-            }
             SurpriseDraftMetadataCard(state.detail.title, state.draft)
             SurpriseProfileCard(state.draft)
             PlanActions(

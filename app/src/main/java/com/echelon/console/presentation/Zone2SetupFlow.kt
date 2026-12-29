@@ -60,18 +60,18 @@ internal class Zone2SetupFlow(
         duration: DurationMinutes,
     ): ProgramSetupUiState {
         if (duration !in Zone2DurationOptions) return current
-        return current.copy(duration = duration, errorMessage = null)
+        return current.copy(duration = duration, errorMessage = null, invalidBounds = emptySet())
     }
 
     fun setLowerBpm(
         current: ProgramSetupUiState.Zone2Configuring,
         text: String,
-    ): ProgramSetupUiState = current.copy(lowerBpmText = text, errorMessage = null)
+    ): ProgramSetupUiState = current.copy(lowerBpmText = text, errorMessage = null, invalidBounds = emptySet())
 
     fun setUpperBpm(
         current: ProgramSetupUiState.Zone2Configuring,
         text: String,
-    ): ProgramSetupUiState = current.copy(upperBpmText = text, errorMessage = null)
+    ): ProgramSetupUiState = current.copy(upperBpmText = text, errorMessage = null, invalidBounds = emptySet())
 
     fun start(current: ProgramSetupUiState.Zone2Configuring): ProgramSetupUiState {
         val deviceCapabilities = capabilities
@@ -79,11 +79,7 @@ internal class Zone2SetupFlow(
             return ProgramSetupUiState.DeviceUnavailable
         }
 
-        val targetResult = HeartRateTargetRange.createUserConfirmed(
-            lowerBpm = current.lowerBpmText.trim().toIntOrNull(),
-            upperBpm = current.upperBpmText.trim().toIntOrNull(),
-        )
-        val target = when (targetResult) {
+        val target = when (val targetResult = current.targetRange()) {
             is HeartRateTargetRangeResult.Accepted -> targetResult.target
             is HeartRateTargetRangeResult.Rejected -> {
                 return current.copy(
@@ -92,6 +88,7 @@ internal class Zone2SetupFlow(
                         current.lowerBpmText,
                         current.upperBpmText,
                     ),
+                    invalidBounds = targetResult.failure.bounds(),
                 )
             }
         }
@@ -135,24 +132,37 @@ internal class Zone2SetupFlow(
     }
 }
 
+internal fun ProgramSetupUiState.Zone2Configuring.targetRange(): HeartRateTargetRangeResult =
+    HeartRateTargetRange.createUserConfirmed(
+        lowerBpm = lowerBpmText.trim().toIntOrNull(),
+        upperBpm = upperBpmText.trim().toIntOrNull(),
+    )
+
+private fun HeartRateTargetRangeFailure.bounds(): Set<HeartRateTargetBound> = when (this) {
+    HeartRateTargetRangeFailure.MissingLowerBound -> setOf(HeartRateTargetBound.LOWER)
+    HeartRateTargetRangeFailure.MissingUpperBound -> setOf(HeartRateTargetBound.UPPER)
+    is HeartRateTargetRangeFailure.NonPositiveBound -> setOf(bound)
+    is HeartRateTargetRangeFailure.LowerAboveUpper -> HeartRateTargetBound.entries.toSet()
+}
+
 private fun zone2TargetError(
     failure: HeartRateTargetRangeFailure,
     lowerBpmText: String,
     upperBpmText: String,
 ): String = when (failure) {
     HeartRateTargetRangeFailure.MissingLowerBound ->
-        if (lowerBpmText.isBlank()) "LOWER BPM IS REQUIRED" else "LOWER BPM MUST BE A WHOLE NUMBER"
+        if (lowerBpmText.isBlank()) "Enter the lower number." else "Enter a whole number for the lower number."
 
     HeartRateTargetRangeFailure.MissingUpperBound ->
-        if (upperBpmText.isBlank()) "UPPER BPM IS REQUIRED" else "UPPER BPM MUST BE A WHOLE NUMBER"
+        if (upperBpmText.isBlank()) "Enter the upper number." else "Enter a whole number for the upper number."
 
     is HeartRateTargetRangeFailure.NonPositiveBound -> when (failure.bound) {
-        HeartRateTargetBound.LOWER -> "LOWER BPM MUST BE GREATER THAN 0"
-        HeartRateTargetBound.UPPER -> "UPPER BPM MUST BE GREATER THAN 0"
+        HeartRateTargetBound.LOWER -> "The lower number must be above 0."
+        HeartRateTargetBound.UPPER -> "The upper number must be above 0."
     }
 
     is HeartRateTargetRangeFailure.LowerAboveUpper ->
-        "LOWER BPM MUST NOT EXCEED UPPER BPM"
+        "The lower number must be below the upper number."
 }
 
 private const val ZONE_2_PROGRAM_UNAVAILABLE_ERROR = "ZONE 2 IS UNAVAILABLE"

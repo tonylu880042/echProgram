@@ -112,4 +112,35 @@ class ProgramLibraryViewModelTest {
             Dispatchers.resetMain()
         }
     }
+
+    @Test
+    fun `retry after a failed load shows the programs`() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        Dispatchers.setMain(dispatcher)
+        try {
+            val catalog = StaticProgramCatalog()
+            var offline = true
+            val viewModel = ProgramLibraryViewModel(
+                listProgramLibrary = ListProgramLibrary(
+                    object : ProgramCatalog by catalog {
+                        override fun listPrograms() = if (offline) error("offline") else catalog.listPrograms()
+                    },
+                ),
+                dispatcher = dispatcher,
+            )
+            advanceUntilIdle()
+            assertTrue(viewModel.state.value is ProgramLibraryUiState.Error)
+
+            viewModel.onAction(ProgramLibraryAction.Retry)
+            advanceUntilIdle()
+            assertTrue(viewModel.state.value is ProgramLibraryUiState.Error)
+
+            offline = false
+            viewModel.onAction(ProgramLibraryAction.Retry)
+            advanceUntilIdle()
+            assertTrue(viewModel.state.value is ProgramLibraryUiState.Ready)
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
 }

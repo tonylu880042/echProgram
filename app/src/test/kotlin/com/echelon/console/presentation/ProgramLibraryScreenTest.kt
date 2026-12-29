@@ -183,30 +183,58 @@ class ProgramLibraryScreenTest {
     }
 
     @Test
-    fun `empty state is visible`() {
+    @Config(qualifiers = "w1280dp-h800dp-land")
+    fun `a filter with no matches offers all programs again`() {
+        val actions = mutableListOf<ProgramLibraryAction>()
         composeTestRule.activity.setContent {
             ProgramLibraryScreen(
-                state = ProgramLibraryUiState.Ready(
-                    heroPrograms = readyState().heroPrograms,
-                    visiblePrograms = emptyList(),
-                    activeCategory = ProgramCategory.SWEAT,
-                ),
-                onAction = {},
+                state = readyState().copy(visiblePrograms = emptyList(), activeCategory = ProgramCategory.SWEAT),
+                onAction = actions::add,
             )
         }
-        composeTestRule.onNodeWithText("NO MATCHING PROGRAMS").performScrollTo().assertIsDisplayed()
+
+        composeTestRule.onNodeWithText("What do you want today?").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Filter").assertIsDisplayed()
+        composeTestRule.onNodeWithText("No programs match this filter").assertIsDisplayed()
+        composeTestRule.onNodeWithText("FAT BURN").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Show All Programs").performClick()
+
+        assertEquals(listOf(ProgramLibraryAction.FilterPrograms(ProgramCategory.ALL)), actions)
     }
 
     @Test
-    fun `error state is visible`() {
+    fun `filter menu leaves out a category whose only program is featured`() {
+        composeTestRule.activity.setContent {
+            ProgramLibraryScreen(state = readyState(), onAction = {})
+        }
+
+        composeTestRule.onNodeWithText("Filter").performScrollTo().performClick()
+
+        composeTestRule.onNodeWithContentDescription("Filter SWEAT").assertExists()
+        composeTestRule.onNodeWithContentDescription("Filter SURPRISE").assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-land")
+    fun `load failure keeps the way out and offers another try`() {
+        val actions = mutableListOf<ProgramLibraryAction>()
+        var exited = false
         composeTestRule.activity.setContent {
             ProgramLibraryScreen(
                 state = ProgramLibraryUiState.Error("Catalog offline"),
-                onAction = {},
+                onAction = actions::add,
+                onExit = { exited = true },
             )
         }
-        composeTestRule.onNodeWithText("PROGRAM LIBRARY ERROR").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Catalog offline").assertIsDisplayed()
+
+        composeTestRule.onNodeWithText("What do you want today?").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Programs couldn't load").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Check the connection and try again.").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Try Again").performClick()
+        composeTestRule.onNodeWithContentDescription("Exit app").performClick()
+
+        assertEquals(listOf(ProgramLibraryAction.Retry), actions)
+        assertTrue(exited)
     }
 
     @Test

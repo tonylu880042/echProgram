@@ -187,8 +187,8 @@ private fun LadderRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .liveSurface(style.fill, style.edge, ControlShape)
             .then(interactiveModifier)
+            .liveSurface(style.fill, style.edge, ControlShape)
             .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

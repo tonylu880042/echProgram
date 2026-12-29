@@ -130,6 +130,22 @@ blue outline with 2dp offset. Every touch target is at least 44×44dp; during a
 running workout every control is at least 64×64dp and the action bar is 96dp
 tall.
 
+A disabled `ConsoleButton` keeps its label in Muted text on a Card fill and is
+announced as disabled. Disable a primary action only while a field on the same
+screen shows what to correct.
+
+### Dialogs and notices
+
+`ConsoleDialog` dims the screen and asks one question with two equal buttons:
+the safe choice on the left, the action on the right. Red is for ending a
+workout, amber for everything else. Back always means the safe choice. Use it
+only for ending a workout, starting without a treadmill, and a plan that could
+not be created.
+
+`ConsoleTopMessage` is for news that needs no answer (a lost connection). It
+stays four seconds and never covers the workout controls. `ConsoleEmptyState`
+fills a page that has nothing to list, with the one action that helps.
+
 Speed/incline controls show the value first, unit second, and `−`/`+` controls
 as labeled buttons. Do not rely on color alone to show an active state.
 
@@ -145,7 +161,8 @@ telemetry column so users never have to infer them from a graph.
 
 Labels sit above controls. Helper text follows the control; errors sit below it
 and state what to do next. “Adapt to you” is an explicit switch with `on/off`
-text. Loading uses structural skeletons matching the final shape, never a
+text. A rejected entry uses `ConsoleEntryField`: 2dp red edge, one short shake,
+and the correction in red right under the field. Loading uses structural skeletons matching the final shape, never a
 generic spinner. Empty states explain how to create or save a program. Errors
 are inline, concise, and safe: stop/hold commands must be visible when device
 state is unknown.
@@ -193,17 +210,24 @@ state is unknown.
 
 ## 7. Motion & Interaction
 
-- Default interaction feel: Compose spring-like `stiffness: 100`, `damping: 20`
-  where an animation is used; otherwise use a short `tween` with the platform
-  animator duration scale. Render motion through `graphicsLayer` translation
-  and alpha. Never animate layout size/position modifiers to communicate a
-  program state.
-- On entry, stagger goal tiles by 40–60ms so the scan path is evident; do not
-  delay safety controls or the primary action.
-- Live workout has a quiet marker pulse for the current segment and a subtle
-  trace update. The marker must remain legible with reduced motion enabled.
-- Active controls get a tactile press state. Avoid bouncing, confetti, and
-  perpetual decoration unrelated to workout progress.
+Timings follow the client's motion pages and live in `ConsoleMotion.kt`. The
+main easing is `CubicBezier(0.2, 0.8, 0.2, 1)`.
+
+| Motion | Timing |
+| --- | --- |
+| Press | shrink to 97% while held, 120ms |
+| Chart bars | grow from the bottom, 500ms each, 30ms apart, last one starts by 600ms |
+| Progress bars | fill in 700ms, then follow the value over 1s, linear |
+| Dialog | dim 200ms, card from 92% in 240ms; out in 160ms |
+| Notice | drop 24dp in 320ms, hold 4s, out in 200ms |
+| Live dot | fade to 35% and back, 800ms each way; still while paused |
+| Rejected entry | one shake, 400ms |
+
+- Draw motion with `graphicsLayer` or in the draw phase; never animate layout.
+- Android's "Remove animations" turns all of it off. Loops check the setting
+  themselves; one-shot tweens already honor it.
+- Never delay a safety control or the primary action. Avoid bouncing, confetti,
+  and decoration unrelated to workout progress.
 
 ## 8. Anti-Patterns — NEVER DO
 

@@ -245,9 +245,9 @@ private fun AdaptToYouControl(
     Column(
         modifier = Modifier
             .heightIn(min = 64.dp)
+            .consoleClickable { onAction(ProgramSetupAction.SetAdaptToYou(!settings.adaptToYou)) }
             .background(CarbonLow, CardShape)
             .border(width = 1.dp, color = RuleColor, shape = CardShape)
-            .consoleClickable { onAction(ProgramSetupAction.SetAdaptToYou(!settings.adaptToYou)) }
             .semantics {
                 role = Role.Switch
                 contentDescription = "Adapt to You"
@@ -517,9 +517,9 @@ private fun StepperButton(
     Box(
         modifier = Modifier
             .size(width = 64.dp, height = 52.dp)
+            .consoleClickable(onClick = onClick)
             .background(CarbonHigh, ControlShape)
             .border(width = 1.dp, color = ControlRule, shape = ControlShape)
-            .consoleClickable(onClick = onClick)
             .semantics {
                 role = Role.Button
                 contentDescription = description

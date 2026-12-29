@@ -292,13 +292,14 @@ private fun IntensityProfile(
 
 @Composable
 private fun IntensityProfileCanvas(detail: ProgramDetail) {
+    val clock = rememberBarClock()
     Canvas(modifier = Modifier.fillMaxSize()) {
         val maxSpeed = max(1f, detail.speedRange.max.value.toFloat())
         val count = max(1, detail.profile.size)
         val slotWidth = size.width / count
         detail.profile.forEachIndexed { index, segment ->
             val heightRatio = (segment.speed.value / maxSpeed).coerceIn(0.08f, 1f)
-            val barHeight = size.height * heightRatio
+            val barHeight = size.height * heightRatio * barGrowth(clock.value, index)
             val barWidth = (slotWidth * 0.7f).coerceAtLeast(8.dp.toPx())
             val x = index * slotWidth + (slotWidth - barWidth) / 2f
             drawRoundRect(

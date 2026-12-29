@@ -100,7 +100,7 @@ class LiveWorkoutIntensityScreenTest {
     }
 
     @Test
-    fun `end is visible as a large single tap action`() {
+    fun `end is visible as a large action that needs one confirmation`() {
         val actions = mutableListOf<LiveWorkoutAction>()
         setContent(fatBurnAt(PUSH_RUNNING_SECOND), onAction = actions::add)
 
@@ -109,6 +109,7 @@ class LiveWorkoutIntensityScreenTest {
             .assertIsDisplayed()
             .assertHeightIsAtLeast(64.dp)
             .performClick()
+        composeTestRule.onNodeWithContentDescription("End Workout").performClick()
 
         assertEquals(listOf(LiveWorkoutAction.End), actions)
     }

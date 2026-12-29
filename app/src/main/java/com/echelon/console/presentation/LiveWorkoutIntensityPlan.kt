@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -38,6 +39,7 @@ import java.util.Locale
 @Composable
 internal fun LiveIntensityPlan(workout: LiveWorkoutReadModel, countdown: Boolean, modifier: Modifier) {
     val rated = workout.plan.all { it.effort != null }
+    val clock = rememberBarClock()
     Column(
         modifier = modifier
             .liveSurface()
@@ -68,6 +70,7 @@ internal fun LiveIntensityPlan(workout: LiveWorkoutReadModel, countdown: Boolean
                     segment = segment,
                     rated = rated,
                     countdown = countdown,
+                    clock = clock,
                     modifier = Modifier.weight(segment.durationSeconds.toFloat()).fillMaxHeight(),
                 )
             }
@@ -106,6 +109,7 @@ private fun PlanColumn(
     segment: WorkoutTimelineSegment,
     rated: Boolean,
     countdown: Boolean,
+    clock: State<Float>,
     modifier: Modifier,
 ) {
     val current = workout.currentSegment.index
@@ -143,6 +147,7 @@ private fun PlanColumn(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(barHeight)
+                        .growBar(clock, index)
                         .background(barFill(workout, index, isNext, countdown), RoundedCornerShape(4.dp))
                         .testTag(INTENSITY_PLAN_BAR_TAG),
                 ) {

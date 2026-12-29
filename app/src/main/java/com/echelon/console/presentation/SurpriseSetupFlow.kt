@@ -77,6 +77,7 @@ internal class SurpriseSetupFlow(
             duration = duration,
             regenerationIndex = 0,
             errorMessage = null,
+            generationFailed = false,
         )
     }
 
@@ -87,6 +88,7 @@ internal class SurpriseSetupFlow(
         effort = effort,
         regenerationIndex = 0,
         errorMessage = null,
+        generationFailed = false,
     )
 
     fun generatePreview(current: ProgramSetupUiState.Configuring): ProgramSetupUiState {
@@ -101,7 +103,7 @@ internal class SurpriseSetupFlow(
                 machineMaxIncline = current.machineMaxIncline,
             )
         } else {
-            current.copy(errorMessage = SURPRISE_GENERATION_ERROR)
+            current.copy(generationFailed = true)
         }
     }
 
@@ -127,7 +129,7 @@ internal class SurpriseSetupFlow(
                 machineMaxIncline = current.machineMaxIncline,
             )
         } else {
-            current.copy(errorMessage = SURPRISE_GENERATION_ERROR)
+            current.copy(generationFailed = true)
         }
     }
 
@@ -179,7 +181,6 @@ internal class SurpriseSetupFlow(
 }
 
 private const val SURPRISE_PROFILE_REVISION = "anonymous-baseline-r1"
-private const val SURPRISE_GENERATION_ERROR = "Unable to create this plan"
 private const val SURPRISE_ACCEPT_ERROR = "Unable to start this plan"
 private const val SURPRISE_UNSUPPORTED_DURATION_ERROR =
     "Default duration unavailable; using 20 minutes"

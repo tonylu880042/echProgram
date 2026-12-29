@@ -2,6 +2,7 @@ package com.echelon.console.presentation
 
 import androidx.activity.compose.setContent
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -13,6 +14,8 @@ import com.echelon.console.MainActivity
 import com.echelon.console.application.usecase.GenerateFiveKReadySessionDraft
 import com.echelon.console.application.usecase.GenerateFiveKReadySessionDraftRequest
 import com.echelon.console.data.StaticProgramCatalog
+import com.echelon.console.domain.EquipmentConnection
+import com.echelon.console.domain.EquipmentReadState
 import com.echelon.console.domain.DeviceCapabilities
 import com.echelon.console.domain.DurationLimits
 import com.echelon.console.domain.DurationMinutes
@@ -79,6 +82,37 @@ class FiveKReadySetupScreenTest {
     }
 
     @Test
+    @Config(qualifiers = "w1280dp-h800dp-land")
+    fun `a rejected pace explains the fix and holds the preview until it changes`() {
+        val actions = mutableListOf<ProgramSetupAction>()
+        setContent(
+            ProgramSetupUiState.FiveKReadyConfiguring(
+                detail = detail(),
+                duration = DurationMinutes(30),
+                baselinePaceText = "6.5",
+                userMaxSpeed = SpeedTenths(60),
+                machineMaxSpeed = SpeedTenths(120),
+                userMaxIncline = InclineTenths(60),
+                machineMaxIncline = InclineTenths(150),
+                errorMessage = "Enter a pace up to 6.0 MPH, the limit used for this workout.",
+                paceRejected = true,
+            ),
+            actions::add,
+        )
+
+        val field = composeTestRule.onNodeWithContentDescription("RUN PACE (MPH)")
+        val message = composeTestRule.onNodeWithText("Enter a pace up to 6.0 MPH", substring = true).performScrollTo()
+        val gap = message.fetchSemanticsNode().boundsInRoot.top - field.fetchSemanticsNode().boundsInRoot.bottom
+        assertTrue("the message sits right under the field, gap $gap", gap in 0f..24f)
+        composeTestRule.onNodeWithContentDescription("Generate 5K Preview")
+            .performScrollTo()
+            .assertIsNotEnabled()
+            .performClick()
+
+        assertEquals(emptyList<ProgramSetupAction>(), actions)
+    }
+
+    @Test
     @Config(qualifiers = "w1280dp-h720dp-land")
     fun `preview screen is scrollable and discloses typed profile before accept`() {
         val actions = mutableListOf<ProgramSetupAction>()
@@ -126,6 +160,7 @@ class FiveKReadySetupScreenTest {
                 state = state,
                 onAction = onAction,
                 onShowLibrary = {},
+                equipmentState = EquipmentReadState(connection = EquipmentConnection.Ready),
             )
         }
     }

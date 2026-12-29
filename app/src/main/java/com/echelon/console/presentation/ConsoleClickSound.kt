@@ -3,8 +3,11 @@ package com.echelon.console.presentation
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
@@ -154,14 +157,18 @@ internal fun withClickSound(
     }
 }
 
-/** `clickable` that plays the console key tone before acting. */
+/**
+ * `clickable` that plays the console key tone before acting and shrinks while held. Put it before
+ * the fill and border, so the whole control shrinks and not only its label.
+ */
 internal fun Modifier.consoleClickable(
     role: Role? = null,
     sound: ConsoleSoundKind = ConsoleSoundKind.TAP,
     onClick: () -> Unit,
 ): Modifier = composed {
     val click = clickSound(sound)
-    clickable(role = role) {
+    val source = remember { MutableInteractionSource() }
+    pressScale(source).clickable(interactionSource = source, indication = LocalIndication.current, role = role) {
         click()
         onClick()
     }

@@ -35,23 +35,34 @@ sealed interface ProgramLibraryAction {
     data class SelectHero(val id: ProgramId) : ProgramLibraryAction
 
     data class FilterPrograms(val category: ProgramCategory) : ProgramLibraryAction
+
+    data object Retry : ProgramLibraryAction
 }
 
 class ProgramLibraryViewModel(
     private val listProgramLibrary: ListProgramLibrary,
-    dispatcher: CoroutineDispatcher = Dispatchers.Main.immediate,
+    private val dispatcher: CoroutineDispatcher = Dispatchers.Main.immediate,
 ) : ViewModel() {
     private val _state = MutableStateFlow<ProgramLibraryUiState>(ProgramLibraryUiState.Loading)
 
     val state: StateFlow<ProgramLibraryUiState> = _state.asStateFlow()
 
     init {
+        load()
+    }
+
+    private fun load() {
+        _state.value = ProgramLibraryUiState.Loading
         viewModelScope.launch(dispatcher) {
             loadProgramLibrary()
         }
     }
 
     fun onAction(action: ProgramLibraryAction) {
+        if (action == ProgramLibraryAction.Retry) {
+            if (_state.value is ProgramLibraryUiState.Error) load()
+            return
+        }
         val ready = _state.value as? ProgramLibraryUiState.Ready ?: return
 
         _state.value = when (action) {
@@ -60,6 +71,7 @@ class ProgramLibraryViewModel(
                 visiblePrograms = ready.allPrograms.filterBy(action.category),
                 activeCategory = action.category,
             )
+            ProgramLibraryAction.Retry -> ready
         }
     }
 

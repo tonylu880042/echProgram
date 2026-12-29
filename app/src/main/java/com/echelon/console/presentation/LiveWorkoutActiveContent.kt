@@ -1,6 +1,5 @@
 package com.echelon.console.presentation
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -21,6 +20,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -92,6 +94,10 @@ internal fun LiveWorkoutActiveContent(
         LiveActionBar(isPaused = workout.isPaused, endLabel = "End Workout", onAction = onAction)
     }
 }
+
+/** Late readings still come from a connected treadmill. */
+internal fun EquipmentConnection.isConnected(): Boolean =
+    this is EquipmentConnection.Ready || this is EquipmentConnection.Stale
 
 internal fun equipmentConnectionTitle(connection: EquipmentConnection): String = when (connection) {
     EquipmentConnection.Connecting -> "CONNECTING TO TREADMILL"
@@ -255,18 +261,20 @@ private fun LiveClock(text: String, size: TextUnit, color: Color = PrimaryText) 
 @Composable
 private fun LiveElapsedBar(workout: LiveWorkoutReadModel, label: String) {
     val total = (workout.elapsedSeconds + workout.remainingSeconds).coerceAtLeast(1)
+    val progress = animatedProgress(workout.elapsedSeconds / total.toFloat())
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .height(56.dp)
             .clip(ControlShape)
-            .liveSurface(CarbonHigh, ControlRule, ControlShape),
+            .liveSurface(CarbonHigh, ControlRule, ControlShape)
+            .drawBehind {
+                val end = size.width * progress.value
+                drawRect(ActionFill, size = Size(end, size.height))
+                drawRect(Blue, topLeft = Offset(end, 0f), size = Size(3.dp.toPx(), size.height))
+            },
         contentAlignment = Alignment.Center,
     ) {
-        Row(Modifier.fillMaxSize()) {
-            Box(Modifier.fillMaxHeight().fillMaxWidth(workout.elapsedSeconds / total.toFloat()).background(ActionFill))
-            Box(Modifier.fillMaxHeight().width(3.dp).background(Blue))
-        }
         ConsoleLabel(label, color = SecondaryText)
     }
 }

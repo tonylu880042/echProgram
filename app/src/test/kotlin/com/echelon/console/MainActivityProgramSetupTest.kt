@@ -50,6 +50,7 @@ class MainActivityProgramSetupTest {
         waitForText("PROJECTED TRAJECTORY")
         composeTestRule.onNodeWithContentDescription("Select duration 45 minutes").performScrollTo().performClick()
         composeTestRule.onNodeWithText("Start Workout").performScrollTo().performClick()
+        startWithoutTreadmill()
 
         waitForText("NOT CONNECTED")
         composeTestRule.onNodeWithText("WORKOUT READY").assertDoesNotExist()
@@ -69,6 +70,7 @@ class MainActivityProgramSetupTest {
 
         waitForText("Start Workout")
         composeTestRule.onNodeWithText("Start Workout").performScrollTo().performClick()
+        startWithoutTreadmill()
 
         waitForText("NOT CONNECTED")
         composeTestRule.onNodeWithText("WORKOUT READY").assertDoesNotExist()
@@ -95,6 +97,7 @@ class MainActivityProgramSetupTest {
         )
 
         composeTestRule.onNodeWithContentDescription("End workout").performClick()
+        composeTestRule.onNodeWithContentDescription("End Workout").performClick()
         waitForText("WORKOUT STOPPED")
         assertTrue(
             composeTestRule.activity.workoutSessionCoordinator.currentState()
@@ -107,6 +110,7 @@ class MainActivityProgramSetupTest {
         composeTestRule.onNodeWithText("FAT BURN").performClick()
         waitForText("Start Workout")
         composeTestRule.onNodeWithText("Start Workout").performScrollTo().performClick()
+        startWithoutTreadmill()
 
         waitForText("NOT CONNECTED")
         composeTestRule.onNodeWithText("WORKOUT STOPPED").assertDoesNotExist()
@@ -124,6 +128,7 @@ class MainActivityProgramSetupTest {
 
         waitForText("Start Workout")
         composeTestRule.onNodeWithText("Start Workout").performScrollTo().performClick()
+        startWithoutTreadmill()
 
         waitForText("NOT CONNECTED")
         composeTestRule.onNodeWithText("WORKOUT READY").assertDoesNotExist()
@@ -149,6 +154,7 @@ class MainActivityProgramSetupTest {
             .performScrollTo()
             .performClick()
         composeTestRule.onNodeWithText("Start Workout").performScrollTo().performClick()
+        startWithoutTreadmill()
 
         waitForText("NOT CONNECTED")
         composeTestRule.onNodeWithText("90 MIN TOTAL").assertIsDisplayed()
@@ -185,6 +191,7 @@ class MainActivityProgramSetupTest {
         composeTestRule.onNodeWithContentDescription("Accept 5K Plan")
             .performScrollTo()
             .performClick()
+        startWithoutTreadmill()
 
         waitForText("LIVE WORKOUT")
         composeTestRule.onNodeWithText("WORKOUT READY").assertDoesNotExist()
@@ -265,6 +272,7 @@ class MainActivityProgramSetupTest {
         composeTestRule.onNodeWithContentDescription("Accept Vertical Plan")
             .performScrollTo()
             .performClick()
+        startWithoutTreadmill()
 
         waitForText("LIVE WORKOUT")
         composeTestRule.onNodeWithText("TARGET 2,000 FT").performScrollTo().assertIsDisplayed()
@@ -329,6 +337,7 @@ class MainActivityProgramSetupTest {
         composeTestRule.onNodeWithContentDescription("Regenerate").performScrollTo().performClick()
         composeTestRule.onNodeWithText("1").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithContentDescription("Accept Plan").performScrollTo().performClick()
+        startWithoutTreadmill()
 
         waitForText("INTENSITY PLAN", substring = true)
         composeTestRule.onNodeWithText("SURPRISE ME").assertIsDisplayed()
@@ -373,10 +382,21 @@ class MainActivityProgramSetupTest {
         )
 
         composeTestRule.onNodeWithContentDescription("End workout").performClick()
+        composeTestRule.onNodeWithContentDescription("End Workout").performClick()
         waitForText("WORKOUT STOPPED")
         composeTestRule.onNodeWithText("Done").performClick()
         waitForText("What do you want today?")
     }
+
+    private fun startWithoutTreadmill() {
+        waitForText("The treadmill isn't connected")
+        assertNotRunning()
+        composeTestRule.onNodeWithText("Start Guided Workout").performClick()
+    }
+
+    private fun assertNotRunning() = assertTrue(
+        composeTestRule.activity.workoutSessionCoordinator.currentState() !is WorkoutSessionState.Running,
+    )
 
     private fun waitForText(text: String, substring: Boolean = false) {
         composeTestRule.waitUntil(timeoutMillis = 5_000) {

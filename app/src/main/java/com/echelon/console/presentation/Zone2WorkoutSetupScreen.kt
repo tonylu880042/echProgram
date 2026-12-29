@@ -1,7 +1,5 @@
 package com.echelon.console.presentation
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -10,19 +8,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -30,6 +23,7 @@ import androidx.compose.ui.unit.sp
 import com.echelon.console.domain.EquipmentConnection
 import com.echelon.console.domain.EquipmentReadState
 import com.echelon.console.domain.EquipmentType
+import com.echelon.console.domain.HeartRateTargetBound
 
 @Composable
 internal fun Zone2WorkoutSetupScreen(
@@ -90,7 +84,7 @@ internal fun Zone2WorkoutSetupScreen(
                     }
                 }
             }
-            state.errorMessage?.let { message ->
+            state.errorMessage?.takeIf { state.invalidBounds.isEmpty() }?.let { message ->
                 Text(
                     text = message,
                     color = Red,
@@ -105,6 +99,7 @@ internal fun Zone2WorkoutSetupScreen(
                 style = ConsoleButtonStyle.PRIMARY,
                 size = ConsoleButtonSize.LARGE,
                 icon = ConsoleIcon.PLAY,
+                enabled = state.invalidBounds.isEmpty(),
             )
         }
     }
@@ -141,16 +136,19 @@ private fun Zone2TargetCard(
             Zone2BpmField(
                 label = "LOWER TARGET BPM",
                 text = state.lowerBpmText,
+                invalid = HeartRateTargetBound.LOWER in state.invalidBounds,
                 onTextChange = { onAction(ProgramSetupAction.SetZone2LowerBpm(it)) },
                 modifier = Modifier.weight(1f),
             )
             Zone2BpmField(
                 label = "UPPER TARGET BPM",
                 text = state.upperBpmText,
+                invalid = HeartRateTargetBound.UPPER in state.invalidBounds,
                 onTextChange = { onAction(ProgramSetupAction.SetZone2UpperBpm(it)) },
                 modifier = Modifier.weight(1f),
             )
         }
+        state.errorMessage?.takeIf { state.invalidBounds.isNotEmpty() }?.let { ConsoleEntryError(it) }
     }
 }
 
@@ -158,36 +156,19 @@ private fun Zone2TargetCard(
 private fun Zone2BpmField(
     label: String,
     text: String,
+    invalid: Boolean,
     onTextChange: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(5.dp)) {
         ConsoleLabel(label)
-        BasicTextField(
-            value = text,
-            onValueChange = onTextChange,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 52.dp)
-                .background(CarbonHigh, ControlShape)
-                .border(1.dp, ControlRule, ControlShape)
-                .padding(horizontal = 14.dp, vertical = 14.dp)
-                .semantics { contentDescription = label },
-            textStyle = TextStyle(
-                color = PrimaryText,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.SemiBold,
-                lineHeight = 24.sp,
-            ),
+        ConsoleEntryField(
+            text = text,
+            onTextChange = onTextChange,
+            placeholder = "BPM",
+            description = label,
+            invalid = invalid,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            singleLine = true,
-            cursorBrush = SolidColor(Sky),
-            decorationBox = { innerTextField ->
-                if (text.isEmpty()) {
-                    Text(text = "BPM", color = MutedText, fontSize = 18.sp, lineHeight = 24.sp)
-                }
-                innerTextField()
-            },
         )
     }
 }

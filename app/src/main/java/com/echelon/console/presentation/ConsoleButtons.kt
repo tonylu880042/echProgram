@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -62,6 +63,30 @@ internal enum class ConsoleIcon(private val pathData: String) {
             "c0,-4.42 -3.58,-8 -8,-8zM12,18c-3.31,0 -6,-2.69 -6,-6 0,-1.01 0.25,-1.97 0.7,-2.8L5.24,7.74" +
             "C4.46,8.97 4,10.43 4,12c0,4.42 3.58,8 8,8v3l4,-4 -4,-4v3z",
     ),
+    STOP_CIRCLE(
+        "M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM12,20c-4.42,0 -8,-3.58 -8,-8" +
+            "s3.58,-8 8,-8 8,3.58 8,8 -3.58,8 -8,8zM8,8h8v8H8z",
+    ),
+    UNPLUGGED(
+        "M18,14.49V9c0,-1 -1.01,-2.01 -2,-2V3h-2v4h-4V3H8v2.48l9.51,9.5 0.49,-0.49zM16.24,16.26L7.2,7.2l-0.01,0.01" +
+            "L3.98,4 2.71,5.25l3.36,3.36C6.04,8.74 6,8.87 6,9v5.48L9.5,18v3h5v-3l0.48,-0.48L19.45,22l1.26,-1.28 -4.47,-4.46z",
+    ),
+    CLOUD_OFF(
+        "M19.35,10.04C18.67,6.59 15.64,4 12,4c-1.48,0 -2.85,0.43 -4.01,1.17l1.46,1.46C10.21,6.23 11.08,6 12,6" +
+            "c3.04,0 5.5,2.46 5.5,5.5v0.5H19c1.66,0 3,1.34 3,3 0,1.13 -0.64,2.11 -1.56,2.62l1.45,1.45" +
+            "C23.16,18.16 24,16.68 24,15c0,-2.64 -2.05,-4.78 -4.65,-4.96zM3,5.27l2.75,2.74C2.56,8.15 0,10.77 0,14" +
+            "c0,3.31 2.69,6 6,6h11.73l2,2L21,20.73 4.27,4 3,5.27zM7.73,10l8,8H6c-2.21,0 -4,-1.79 -4,-4s1.79,-4 4,-4h1.73z",
+    ),
+    ALERT(
+        "M11,15h2v2h-2zM11,7h2v6h-2zM11.99,2C6.47,2 2,6.48 2,12s4.47,10 9.99,10C17.52,22 22,17.52 22,12" +
+            "S17.52,2 11.99,2zM12,20c-4.42,0 -8,-3.58 -8,-8s3.58,-8 8,-8 8,3.58 8,8 -3.58,8 -8,8z",
+    ),
+    NO_MATCH(
+        "M15.5,14h-0.79l-0.28,-0.27C15.41,12.59 16,11.11 16,9.5 16,5.91 13.09,3 9.5,3S3,5.91 3,9.5 5.91,16 9.5,16" +
+            "c1.61,0 3.09,-0.59 4.23,-1.57l0.27,0.28v0.79l5,4.99L20.49,19l-4.99,-5zM9.5,14C7.01,14 5,11.99 5,9.5" +
+            "S7.01,5 9.5,5 14,7.01 14,9.5 11.99,14 9.5,14zM11.27,6.79L9.5,8.56 7.73,6.79 6.79,7.73 8.56,9.5" +
+            " 6.79,11.27 7.73,12.21 9.5,10.44 11.27,12.21 12.21,11.27 10.44,9.5 12.21,7.73z",
+    ),
     ;
 
     val image: ImageVector by lazy {
@@ -81,26 +106,29 @@ internal fun ConsoleButton(
     size: ConsoleButtonSize = ConsoleButtonSize.REGULAR,
     icon: ConsoleIcon? = null,
     description: String = label,
+    enabled: Boolean = true,
 ) {
+    val textColor = if (enabled) style.text else MutedText
     val shape = if (size == ConsoleButtonSize.REGULAR) ControlShape else CardShape
     Row(
         modifier = modifier
             .heightIn(min = size.minHeight)
-            .background(style.fill, shape)
-            .border(1.dp, style.border, shape)
-            .consoleClickable(sound = sound, onClick = onClick)
-            .semantics {
+            .then(if (enabled) Modifier.consoleClickable(sound = sound, onClick = onClick) else Modifier)
+            .background(if (enabled) style.fill else CarbonLow, shape)
+            .border(1.dp, if (enabled) style.border else RuleColor, shape)
+            .semantics(mergeDescendants = true) {
                 role = Role.Button
                 contentDescription = description
+                if (!enabled) disabled()
             }
             .padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        icon?.let { Icon(it.image, contentDescription = null, Modifier.size(size.icon), tint = style.text) }
+        icon?.let { Icon(it.image, contentDescription = null, Modifier.size(size.icon), tint = textColor) }
         Text(
             text = label,
-            color = style.text,
+            color = textColor,
             fontSize = size.text,
             fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center,
@@ -120,9 +148,9 @@ internal fun ConsoleChoiceButton(
     Box(
         modifier = modifier
             .heightIn(min = 56.dp)
+            .consoleClickable(onClick = onClick)
             .background(if (selected) SelectedFill else CarbonHigh, ControlShape)
             .border(1.dp, if (selected) ActionBorder else ControlRule, ControlShape)
-            .consoleClickable(onClick = onClick)
             .semantics {
                 role = Role.Button
                 contentDescription = description

@@ -166,6 +166,7 @@ private fun RowScope.ReportTile(
 /** Width follows planned time, height follows effort; only completed time is filled blue. */
 @Composable
 private fun SegmentBars(report: WorkoutReport, modifier: Modifier) {
+    val clock = rememberBarClock()
     Column(
         modifier = modifier
             .liveSurface()
@@ -181,13 +182,14 @@ private fun SegmentBars(report: WorkoutReport, modifier: Modifier) {
             horizontalArrangement = Arrangement.spacedBy(3.dp),
             verticalAlignment = Alignment.Bottom,
         ) {
-            report.segments.forEach { segment ->
+            report.segments.forEachIndexed { index, segment ->
                 val level = segment.segment.effort?.level ?: EffortLevel.EASY.level
                 val doneShare = segment.activeSeconds.toFloat() / segment.segment.durationSeconds
                 Column(
                     modifier = Modifier
                         .weight(segment.segment.durationSeconds.toFloat())
                         .fillMaxHeight(level.toFloat() / EffortLevel.entries.size)
+                        .growBar(clock, index)
                         .background(LiveSecondaryFill, BarShape),
                     verticalArrangement = Arrangement.Bottom,
                 ) {

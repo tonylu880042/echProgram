@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.onAllNodesWithText
@@ -16,6 +17,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import com.echelon.console.MainActivity
 import com.echelon.console.data.StaticProgramCatalog
+import com.echelon.console.domain.HeartRateTargetBound
 import com.echelon.console.domain.DurationMinutes
 import com.echelon.console.domain.EquipmentControlState
 import com.echelon.console.domain.EquipmentConnection
@@ -115,11 +117,12 @@ class Zone2WorkoutSetupScreenTest {
 
     @Test
     @Config(qualifiers = "w1280dp-h720dp-land")
-    fun `zone 2 setup exposes error and exact caps with scrollable primary action`() {
+    fun `zone 2 setup exposes error and exact caps and waits for a correction`() {
         val actions = mutableListOf<ProgramSetupAction>()
         setContent(
             state = zone2State(
-                errorMessage = "LOWER BPM IS REQUIRED",
+                errorMessage = "Enter the lower number.",
+                invalidBounds = setOf(HeartRateTargetBound.LOWER),
                 userMaxSpeed = SpeedTenths(50),
                 machineMaxSpeed = SpeedTenths(120),
                 userMaxIncline = InclineTenths(80),
@@ -128,17 +131,18 @@ class Zone2WorkoutSetupScreenTest {
             onAction = actions::add,
         )
 
-        composeTestRule.onNodeWithText("LOWER BPM IS REQUIRED").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("Enter the lower number.").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithText("YOUR LIMIT").performScrollTo().assertIsDisplayed()
         composeTestRule.onAllNodesWithText("5.0 MPH / 8.0%").assertCountEquals(2)
-        composeTestRule.onNodeWithText("TREADMILL LIMIT").assertIsDisplayed()
-        composeTestRule.onNodeWithText("12.0 MPH / 15.0%").assertIsDisplayed()
-        composeTestRule.onNodeWithText("LIMIT USED").assertIsDisplayed()
+        composeTestRule.onNodeWithText("TREADMILL LIMIT").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("12.0 MPH / 15.0%").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("LIMIT USED").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithContentDescription("Start Zone 2")
             .performScrollTo()
+            .assertIsNotEnabled()
             .performClick()
 
-        assertEquals(listOf(ProgramSetupAction.StartZone2Preview), actions)
+        assertEquals(emptyList<ProgramSetupAction>(), actions)
     }
 
     @Test
@@ -234,7 +238,7 @@ class Zone2WorkoutSetupScreenTest {
                     }
                 },
                 onShowLibrary = {},
-                equipmentState = EquipmentReadState(),
+                equipmentState = EquipmentReadState(connection = EquipmentConnection.Ready),
             )
         }
     }
@@ -242,6 +246,7 @@ class Zone2WorkoutSetupScreenTest {
     private fun zone2State(
         duration: DurationMinutes = DurationMinutes(30),
         errorMessage: String? = null,
+        invalidBounds: Set<HeartRateTargetBound> = emptySet(),
         userMaxSpeed: SpeedTenths = SpeedTenths(50),
         machineMaxSpeed: SpeedTenths = SpeedTenths(120),
         userMaxIncline: InclineTenths = InclineTenths(80),
@@ -258,6 +263,7 @@ class Zone2WorkoutSetupScreenTest {
         userMaxIncline = userMaxIncline,
         machineMaxIncline = machineMaxIncline,
         errorMessage = errorMessage,
+        invalidBounds = invalidBounds,
     )
 
     private fun descriptor(type: EquipmentType): EquipmentDescriptor = EquipmentDescriptor(

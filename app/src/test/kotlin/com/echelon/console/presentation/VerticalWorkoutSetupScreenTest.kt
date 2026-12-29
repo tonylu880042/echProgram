@@ -12,6 +12,8 @@ import com.echelon.console.MainActivity
 import com.echelon.console.application.usecase.GenerateVerticalWorkoutDraft
 import com.echelon.console.application.usecase.GenerateVerticalWorkoutDraftRequest
 import com.echelon.console.data.StaticProgramCatalog
+import com.echelon.console.domain.EquipmentConnection
+import com.echelon.console.domain.EquipmentReadState
 import com.echelon.console.domain.DeviceCapabilities
 import com.echelon.console.domain.DurationLimits
 import com.echelon.console.domain.DurationMinutes
@@ -140,6 +142,7 @@ class VerticalWorkoutSetupScreenTest {
                 state = state,
                 onAction = onAction,
                 onShowLibrary = {},
+                equipmentState = EquipmentReadState(connection = EquipmentConnection.Ready),
             )
         }
     }

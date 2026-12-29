@@ -21,6 +21,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -141,14 +142,22 @@ class FiveKReadySetupViewModelTest {
 
             viewModel.onAction(ProgramSetupAction.GenerateFiveKReadyPreview)
             val missing = viewModel.state.value as ProgramSetupUiState.FiveKReadyConfiguring
-            assertTrue(missing.errorMessage!!.contains("RUN PACE"))
+            assertEquals("Enter your run pace in MPH, for example 4.0.", missing.errorMessage)
+            assertTrue(missing.paceRejected)
             assertNull(coordinator.currentState())
 
             viewModel.onAction(ProgramSetupAction.SetFiveKReadyBaselinePace("2.8"))
             viewModel.onAction(ProgramSetupAction.GenerateFiveKReadyPreview)
             val unsafe = viewModel.state.value as ProgramSetupUiState.FiveKReadyConfiguring
-            assertTrue(unsafe.errorMessage!!.contains("recovery", ignoreCase = true))
+            assertEquals("Enter a pace of 2.9 MPH or more, so the recovery walks can be slower.", unsafe.errorMessage)
+            assertTrue(unsafe.paceRejected)
             assertNull(coordinator.currentState())
+
+            viewModel.onAction(ProgramSetupAction.SetFiveKReadyBaselinePace("6.5"))
+            assertFalse((viewModel.state.value as ProgramSetupUiState.FiveKReadyConfiguring).paceRejected)
+            viewModel.onAction(ProgramSetupAction.GenerateFiveKReadyPreview)
+            val fast = viewModel.state.value as ProgramSetupUiState.FiveKReadyConfiguring
+            assertEquals("Enter a pace up to 6.0 MPH, the limit used for this workout.", fast.errorMessage)
         } finally {
             Dispatchers.resetMain()
         }
@@ -170,7 +179,7 @@ class FiveKReadySetupViewModelTest {
             viewModel.onAction(ProgramSetupAction.GenerateFiveKReadyPreview)
 
             val state = viewModel.state.value as ProgramSetupUiState.FiveKReadyConfiguring
-            assertTrue(state.errorMessage!!.contains("RUN PACE"))
+            assertEquals("Enter your run pace in MPH, for example 4.0.", state.errorMessage)
             assertNull(coordinator.currentState())
         } finally {
             Dispatchers.resetMain()
@@ -200,6 +209,7 @@ class FiveKReadySetupViewModelTest {
 
             val state = viewModel.state.value as ProgramSetupUiState.FiveKReadyConfiguring
             assertEquals("THIS PLAN DOES NOT FIT YOUR SPEED AND INCLINE LIMITS", state.errorMessage)
+            assertFalse("the pace is not what needs fixing", state.paceRejected)
             assertNull(coordinator.currentState())
         } finally {
             Dispatchers.resetMain()

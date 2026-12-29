@@ -74,7 +74,7 @@ internal class FiveKReadySetupFlow(
         duration: DurationMinutes,
     ): ProgramSetupUiState {
         if (duration !in FiveKReadyDurationOptions) return current
-        return current.copy(duration = duration, errorMessage = null)
+        return current.copy(duration = duration, errorMessage = null, paceRejected = false)
     }
 
     fun setBaselinePace(
@@ -84,12 +84,13 @@ internal class FiveKReadySetupFlow(
         baselinePaceText = text,
         baselineSource = FiveKReadyBaselineSource.USER_ENTERED,
         errorMessage = null,
+        paceRejected = false,
     )
 
     fun generatePreview(current: ProgramSetupUiState.FiveKReadyConfiguring): ProgramSetupUiState {
         val baseline = parseFiveKBaseline(current.baselinePaceText, current.baselineSource)
         if (baseline == null) {
-            return current.copy(errorMessage = FIVE_K_READY_BASELINE_INPUT_ERROR)
+            return current.copy(errorMessage = FIVE_K_READY_BASELINE_INPUT_ERROR, paceRejected = true)
         }
 
         return when (
@@ -116,7 +117,8 @@ internal class FiveKReadySetupFlow(
             )
 
             is FiveKReadySessionGenerationResult.Rejected -> current.copy(
-                errorMessage = fiveKGenerationError(result.failure),
+                errorMessage = fiveKGenerationError(result.failure, current),
+                paceRejected = result.failure.isAboutPace(),
             )
         }
     }
@@ -160,18 +162,42 @@ private fun parseFiveKBaseline(
     )
 }
 
+private fun FiveKReadySessionGenerationFailure.isAboutPace(): Boolean = when (this) {
+    FiveKReadySessionGenerationFailure.BaselineRequired,
+    is FiveKReadySessionGenerationFailure.BaselineSourceNotUserEntered,
+    is FiveKReadySessionGenerationFailure.BaselineOutsideGlobalEnvelope,
+    is FiveKReadySessionGenerationFailure.BaselineExceedsEffectiveSpeedCap,
+    is FiveKReadySessionGenerationFailure.BaselineLeavesNoRecoveryMargin,
+    -> true
+
+    is FiveKReadySessionGenerationFailure.InvalidSpeedCap,
+    is FiveKReadySessionGenerationFailure.SpeedCapsDoNotIntersect,
+    is FiveKReadySessionGenerationFailure.InvalidInclineCap,
+    is FiveKReadySessionGenerationFailure.InclineCapsDoNotIntersect,
+    is FiveKReadySessionGenerationFailure.UnsupportedDuration,
+    -> false
+}
+
+private fun paceLimitError(limit: SpeedTenths): String =
+    "Enter a pace up to ${limit.oneDecimal()} MPH, the limit used for this workout."
+
 private fun fiveKGenerationError(
     failure: FiveKReadySessionGenerationFailure,
+    current: ProgramSetupUiState.FiveKReadyConfiguring,
 ): String = when (failure) {
     FiveKReadySessionGenerationFailure.BaselineRequired -> FIVE_K_READY_BASELINE_INPUT_ERROR
     is FiveKReadySessionGenerationFailure.BaselineSourceNotUserEntered ->
         FIVE_K_READY_BASELINE_INPUT_ERROR
     is FiveKReadySessionGenerationFailure.BaselineOutsideGlobalEnvelope ->
-        "RUN PACE MUST BE BETWEEN 2.8 AND 6.0 MPH"
+        if (failure.speed.value > FIVE_K_READY_MAX_PACE.value) {
+            paceLimitError(SpeedTenths(minOf(FIVE_K_READY_MAX_PACE.value, current.userMaxSpeed.value, current.machineMaxSpeed.value)))
+        } else {
+            FIVE_K_READY_SLOW_PACE_ERROR
+        }
     is FiveKReadySessionGenerationFailure.BaselineExceedsEffectiveSpeedCap ->
-        "RUN PACE IS ABOVE YOUR SPEED LIMIT"
+        paceLimitError(failure.effectiveCap)
     is FiveKReadySessionGenerationFailure.BaselineLeavesNoRecoveryMargin ->
-        "RUN PACE 2.8 MPH LEAVES NO RECOVERY MARGIN; ENTER AT LEAST 2.9 MPH"
+        FIVE_K_READY_SLOW_PACE_ERROR
     is FiveKReadySessionGenerationFailure.InvalidSpeedCap,
     is FiveKReadySessionGenerationFailure.SpeedCapsDoNotIntersect,
     -> FIVE_K_READY_CAPABILITIES_ERROR
@@ -183,10 +209,13 @@ private fun fiveKGenerationError(
 }
 
 private const val FIVE_K_READY_BASELINE_INPUT_ERROR =
-    "SET YOUR RUN PACE FIRST (MPH, FOR EXAMPLE 4.0)"
+    "Enter your run pace in MPH, for example 4.0."
+private const val FIVE_K_READY_SLOW_PACE_ERROR =
+    "Enter a pace of 2.9 MPH or more, so the recovery walks can be slower."
 private const val FIVE_K_READY_CAPABILITIES_ERROR =
     "THIS PLAN DOES NOT FIT YOUR SPEED AND INCLINE LIMITS"
 private const val FIVE_K_READY_ACCEPT_ERROR = "Unable to start this plan"
 
+private val FIVE_K_READY_MAX_PACE = SpeedTenths(60)
 private val fiveKReadyPacePattern = Regex("""^\d+(?:\.\d)?$""")
 private val fiveKReadyDefaultDuration = DurationMinutes(30)

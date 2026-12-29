@@ -2,7 +2,6 @@ package com.echelon.console.presentation
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -14,11 +13,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -29,13 +29,13 @@ import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.echelon.console.domain.DurationMinutes
 import com.echelon.console.domain.FitnessSettingsSuggestion
 import com.echelon.console.domain.ProgramDetail
 import com.echelon.console.domain.ProgramSegmentSummary
-import com.echelon.console.domain.SpeedTenths
 import java.util.Locale
 import kotlin.math.max
 
@@ -195,12 +195,12 @@ private fun DetailMetrics(detail: ProgramDetail) {
         )
         DetailMetric(
             label = "SPEED RANGE (MPH)",
-            value = "${detail.speedRange.min.asDecimal()} - ${detail.speedRange.max.asDecimal()}",
+            value = "${detail.speedRange.min.oneDecimal()} – ${detail.speedRange.max.oneDecimal()}",
             modifier = Modifier.weight(1f),
         )
         DetailMetric(
             label = "INCLINE RANGE (%)",
-            value = "${detail.inclineRange.min.asDecimal()} - ${detail.inclineRange.max.asDecimal()}",
+            value = "${detail.inclineRange.min.oneDecimal()} – ${detail.inclineRange.max.oneDecimal()}",
             modifier = Modifier.weight(1f),
         )
     }
@@ -222,20 +222,15 @@ private fun DetailMetric(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 10.dp),
+                .padding(horizontal = 14.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text(
-                text = label,
-                color = MutedText,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold,
-            )
+            ConsoleLabel(label)
             Text(
                 text = value,
                 color = Sky,
-                fontSize = if (label == "TOTAL DURATION") 30.sp else 24.sp,
-                fontWeight = FontWeight.SemiBold,
+                fontSize = 28.sp,
+                fontWeight = FontWeight.Bold,
             )
         }
     }
@@ -255,15 +250,7 @@ private fun IntensityProfile(
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            Text(
-                text = "INTENSITY PROFILE",
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                color = MutedText,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold,
-            )
+            ConsoleLabel("INTENSITY PROFILE", Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp))
             Box(
                 modifier = if (fillHeight) {
                     Modifier
@@ -339,24 +326,11 @@ private fun SegmentBreakdown(
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            Text(
-                text = "SEGMENT BREAKDOWN",
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
-                color = MutedText,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold,
-            )
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 14.dp, vertical = 6.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                ConsoleLabel("PHASE")
-                ConsoleLabel("TIME")
-                ConsoleLabel("TARGET")
+            ConsoleLabel("SEGMENT BREAKDOWN", Modifier.padding(start = 24.dp, top = 14.dp, end = 24.dp))
+            Row(modifier = Modifier.padding(start = 24.dp, top = 12.dp, end = 24.dp, bottom = 8.dp)) {
+                ConsoleLabel("PHASE", Modifier.weight(PHASE_WEIGHT))
+                ConsoleLabel("TIME", Modifier.weight(TIME_WEIGHT))
+                ConsoleLabel("TARGET", Modifier.weight(TARGET_WEIGHT).wrapContentWidth(Alignment.End))
             }
             Column(
                 modifier = if (scrollable) {
@@ -368,6 +342,7 @@ private fun SegmentBreakdown(
                 },
             ) {
                 segments.forEach { segment ->
+                    HorizontalDivider(Modifier.padding(horizontal = 10.dp), color = RuleColor)
                     SegmentRow(segment)
                 }
             }
@@ -380,32 +355,37 @@ private fun SegmentRow(segment: ProgramSegmentSummary) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 34.dp)
-            .border(width = 1.dp, color = RuleColor)
-            .padding(horizontal = 14.dp, vertical = 5.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
+            .heightIn(min = 36.dp)
+            .padding(horizontal = 24.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = segment.name,
-            modifier = Modifier.weight(1.4f),
+            modifier = Modifier.weight(PHASE_WEIGHT),
             color = PrimaryText,
             fontSize = 15.sp,
+            fontWeight = FontWeight.Medium,
         )
         Text(
             text = segment.duration.asClock(),
-            modifier = Modifier.weight(0.6f),
-            color = MutedText,
-            fontSize = 14.sp,
+            modifier = Modifier.weight(TIME_WEIGHT),
+            color = SecondaryText,
+            fontSize = 15.sp,
         )
         Text(
-            text = "${segment.speed.asDecimal()} MPH / ${segment.incline.asDecimal()}%",
-            modifier = Modifier.weight(1.2f),
+            text = targetText(segment.speed, segment.incline),
+            modifier = Modifier.weight(TARGET_WEIGHT),
             color = Sky,
-            fontSize = 14.sp,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Medium,
+            textAlign = TextAlign.End,
         )
     }
 }
+
+private const val PHASE_WEIGHT = 1.25f
+private const val TIME_WEIGHT = 0.5f
+private const val TARGET_WEIGHT = 1.1f
 
 @Composable
 private fun DetailActions(
@@ -415,18 +395,22 @@ private fun DetailActions(
     Column(
         modifier = Modifier
             .fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         ConsoleButton(
             label = "Start Workout",
             onClick = onStartDefault,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 84.dp),
             style = ConsoleButtonStyle.PRIMARY,
+            size = ConsoleButtonSize.LARGE,
+            icon = ConsoleIcon.PLAY,
         )
         ConsoleButton(
             label = "Make It Yours",
             onClick = onMakeItYours,
             modifier = Modifier.fillMaxWidth(),
+            size = ConsoleButtonSize.MEDIUM,
+            icon = ConsoleIcon.TUNE,
         )
     }
 }
@@ -437,8 +421,3 @@ private fun DurationMinutes.asHalfClock(): String {
     val totalSeconds = value * 60 / 2
     return String.format(Locale.US, "%d:%02d", totalSeconds / 60, totalSeconds % 60)
 }
-
-private fun SpeedTenths.asDecimal(): String = String.format(Locale.US, "%.1f", value / 10f)
-
-private fun com.echelon.console.domain.InclineTenths.asDecimal(): String =
-    String.format(Locale.US, "%.1f", value / 10f)

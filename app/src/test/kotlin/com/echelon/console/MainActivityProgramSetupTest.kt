@@ -41,7 +41,7 @@ class MainActivityProgramSetupTest {
 
     @Test
     fun `fat burn customized workout starts live preview`() {
-        waitForText("WHAT DO YOU WANT TODAY?")
+        waitForText("What do you want today?")
         composeTestRule.onNodeWithText("FAT BURN").performClick()
 
         waitForText("Make It Yours")
@@ -64,7 +64,7 @@ class MainActivityProgramSetupTest {
 
     @Test
     fun `fat burn default workout controls live session and returns to library`() {
-        waitForText("WHAT DO YOU WANT TODAY?")
+        waitForText("What do you want today?")
         composeTestRule.onNodeWithText("FAT BURN").performClick()
 
         waitForText("Start Workout")
@@ -102,7 +102,7 @@ class MainActivityProgramSetupTest {
         )
 
         composeTestRule.onNodeWithText("Done").performClick()
-        waitForText("WHAT DO YOU WANT TODAY?")
+        waitForText("What do you want today?")
 
         composeTestRule.onNodeWithText("FAT BURN").performClick()
         waitForText("Start Workout")
@@ -119,7 +119,7 @@ class MainActivityProgramSetupTest {
 
     @Test
     fun `glute blast default workout starts live preview`() {
-        waitForText("WHAT DO YOU WANT TODAY?")
+        waitForText("What do you want today?")
         composeTestRule.onNodeWithText("GLUTE BLAST").performClick()
 
         waitForText("Start Workout")
@@ -138,7 +138,7 @@ class MainActivityProgramSetupTest {
 
     @Test
     fun `endurance offers and starts the reviewed 90 minute preview`() {
-        waitForText("WHAT DO YOU WANT TODAY?")
+        waitForText("What do you want today?")
         composeTestRule.onNodeWithContentDescription("Open ENDURANCE")
             .performScrollTo()
             .performClick()
@@ -159,7 +159,7 @@ class MainActivityProgramSetupTest {
 
     @Test
     fun `5K ready enters user pace preview and accepts exact draft into live route`() {
-        waitForText("WHAT DO YOU WANT TODAY?")
+        waitForText("What do you want today?")
         composeTestRule.onNodeWithText("5K READY").performScrollTo().performClick()
 
         waitForText("Start Workout")
@@ -176,7 +176,7 @@ class MainActivityProgramSetupTest {
         composeTestRule.onNodeWithText("SINGLE SESSION").performScrollTo().assertIsDisplayed()
         assertTrue(composeTestRule.onAllNodesWithText("GUIDED WORKOUT").fetchSemanticsNodes().isNotEmpty())
         assertTrue(composeTestRule.onAllNodesWithText("AUTO ADJUSTS WHEN CONNECTED").fetchSemanticsNodes().isNotEmpty())
-        composeTestRule.onNodeWithText("YOUR RUN PACE:", substring = true)
+        composeTestRule.onNodeWithText("YOUR RUN PACE")
             .performScrollTo()
             .assertIsDisplayed()
         composeTestRule.onNodeWithText("RUN 1 OF 3").performScrollTo().assertIsDisplayed()
@@ -238,7 +238,7 @@ class MainActivityProgramSetupTest {
 
     @Test
     fun `vertical target preview accepts exact profile into live route with safe context`() {
-        waitForText("WHAT DO YOU WANT TODAY?")
+        waitForText("What do you want today?")
         composeTestRule.onNodeWithText("VERTICAL").performClick()
 
         waitForText("Start Workout")
@@ -298,7 +298,7 @@ class MainActivityProgramSetupTest {
 
     @Test
     fun `surprise me default start opens a draft preview before live workout`() {
-        waitForText("WHAT DO YOU WANT TODAY?")
+        waitForText("What do you want today?")
         composeTestRule.onNodeWithText("SURPRISE ME").performClick()
 
         waitForText("Start Workout")
@@ -310,7 +310,7 @@ class MainActivityProgramSetupTest {
 
     @Test
     fun `surprise customized draft regenerates and accepts exact profile into live`() {
-        waitForText("WHAT DO YOU WANT TODAY?")
+        waitForText("What do you want today?")
         composeTestRule.onNodeWithText("SURPRISE ME").performClick()
 
         waitForText("Make It Yours")
@@ -375,7 +375,7 @@ class MainActivityProgramSetupTest {
         composeTestRule.onNodeWithContentDescription("End workout").performClick()
         waitForText("WORKOUT STOPPED")
         composeTestRule.onNodeWithText("Done").performClick()
-        waitForText("WHAT DO YOU WANT TODAY?")
+        waitForText("What do you want today?")
     }
 
     private fun waitForText(text: String, substring: Boolean = false) {

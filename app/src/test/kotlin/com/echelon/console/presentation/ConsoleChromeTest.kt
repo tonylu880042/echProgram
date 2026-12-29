@@ -103,6 +103,15 @@ class ConsoleChromeTest {
     }
 
     @Test
+    fun `large icon button keeps one accessible label and the design height`() {
+        composeTestRule.activity.setContent {
+            ConsoleButton("Start Workout", onClick = {}, icon = ConsoleIcon.PLAY, size = ConsoleButtonSize.LARGE)
+        }
+
+        composeTestRule.onNodeWithContentDescription("Start Workout").assertHeightIsAtLeast(76.dp)
+    }
+
+    @Test
     fun `text stays readable on every console surface`() {
         val pairs = mapOf(
             "primary button" to (Sky to ActionFill),
@@ -110,6 +119,7 @@ class ConsoleChromeTest {
             "secondary button" to (PrimaryText to CarbonHigh),
             "danger button" to (Red to RedFill),
             "notice" to (Amber to AmberWell),
+            "notice detail" to (NoticeText to AmberWell),
             "muted card label" to (MutedText to CarbonLow),
             "muted control label" to (MutedText to CarbonHigh),
         )

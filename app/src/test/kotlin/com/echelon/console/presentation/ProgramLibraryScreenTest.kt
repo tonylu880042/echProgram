@@ -1,11 +1,15 @@
 package com.echelon.console.presentation
 
+import android.view.WindowManager
+import android.view.inspector.WindowInspector
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -44,7 +48,7 @@ class ProgramLibraryScreenTest {
             )
         }
 
-        composeTestRule.onNodeWithText("WHAT DO YOU WANT TODAY?").assertIsDisplayed()
+        composeTestRule.onNodeWithText("What do you want today?").assertIsDisplayed()
         val expectedHeroOrder = listOf("FAT BURN", "GLUTE BLAST", "VERTICAL", "SURPRISE ME")
         expectedHeroOrder.forEach { title ->
             composeTestRule.onNodeWithText(title).assertIsDisplayed()
@@ -56,7 +60,7 @@ class ProgramLibraryScreenTest {
             .mapNotNull { it.textValue() }
             .filter { it in expectedHeroOrder }
         assertEquals(expectedHeroOrder, renderedHeroOrder)
-        composeTestRule.onNodeWithText("ALL PROGRAMS").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("All Programs").performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -83,7 +87,7 @@ class ProgramLibraryScreenTest {
             )
         }
 
-        composeTestRule.onNodeWithText("22 PROGRAMS (4 FEATURED + 18 BELOW)").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("22 programs (4 featured + 18 below)").performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -118,7 +122,7 @@ class ProgramLibraryScreenTest {
             )
         }
 
-        composeTestRule.onNodeWithText("ALL PROGRAMS").performScrollTo()
+        composeTestRule.onNodeWithText("All Programs").performScrollTo()
         composeTestRule.onNodeWithText("SUMMIT").performScrollTo().performClick()
 
         assertEquals(listOf(ProgramId("SUMMIT")), opened)
@@ -134,7 +138,7 @@ class ProgramLibraryScreenTest {
             )
         }
 
-        composeTestRule.onNodeWithText("FILTER").performScrollTo().performClick()
+        composeTestRule.onNodeWithText("Filter").performScrollTo().performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithContentDescription("Filter SWEAT").performScrollTo().performClick()
 
@@ -142,6 +146,29 @@ class ProgramLibraryScreenTest {
             listOf(ProgramLibraryAction.FilterPrograms(ProgramCategory.SWEAT)),
             actions,
         )
+    }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-land")
+    fun `filter menu floats above the cards and marks the active category`() {
+        composeTestRule.activity.setContent {
+            ProgramLibraryScreen(
+                state = readyState().copy(activeCategory = ProgramCategory.SWEAT),
+                onAction = {},
+            )
+        }
+        val before = composeTestRule.onNodeWithText("SUMMIT").fetchSemanticsNode().boundsInRoot
+
+        composeTestRule.onNodeWithText("Filter").performClick()
+
+        composeTestRule.onNodeWithContentDescription("Filter SWEAT").assertIsSelected()
+        composeTestRule.onNodeWithContentDescription("Filter ALL").assertIsNotSelected()
+        val buttonBottom = composeTestRule.onNodeWithText("Filter").fetchSemanticsNode().boundsInRoot.bottom
+        val menu = WindowInspector.getGlobalWindowViews()
+            .single { it !== composeTestRule.activity.window.decorView }
+            .layoutParams as WindowManager.LayoutParams
+        assertTrue("menu at ${menu.y} covers its button ending at $buttonBottom", menu.y >= buttonBottom)
+        assertEquals(before, composeTestRule.onNodeWithText("SUMMIT").fetchSemanticsNode().boundsInRoot)
     }
 
     @Test
@@ -215,9 +242,9 @@ class ProgramLibraryScreenTest {
         }
         composeTestRule.waitForIdle()
 
-        val heading = composeTestRule.onNodeWithText("WHAT DO YOU WANT TODAY?")
+        val heading = composeTestRule.onNodeWithText("What do you want today?")
             .fetchSemanticsNode()
-        val allPrograms = composeTestRule.onNodeWithText("ALL PROGRAMS")
+        val allPrograms = composeTestRule.onNodeWithText("All Programs")
             .performScrollTo()
             .fetchSemanticsNode()
         val root = composeTestRule.onRoot().fetchSemanticsNode()
@@ -227,7 +254,7 @@ class ProgramLibraryScreenTest {
             "all programs overlaps navigation bar",
             allPrograms.boundsInRoot.bottom <= root.boundsInRoot.bottom - 24f,
         )
-        composeTestRule.onNodeWithText("ALL PROGRAMS").assertIsDisplayed()
+        composeTestRule.onNodeWithText("All Programs").assertIsDisplayed()
     }
 
     @Test

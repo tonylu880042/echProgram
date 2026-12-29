@@ -99,7 +99,7 @@ class FiveKReadySetupScreenTest {
         composeTestRule.onNodeWithText("SINGLE SESSION").performScrollTo().assertIsDisplayed()
         assertTrue(composeTestRule.onAllNodesWithText("GUIDED WORKOUT").fetchSemanticsNodes().isNotEmpty())
         assertTrue(composeTestRule.onAllNodesWithText("AUTO ADJUSTS WHEN CONNECTED").fetchSemanticsNodes().isNotEmpty())
-        composeTestRule.onNodeWithText("YOUR RUN PACE:", substring = true).performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("YOUR RUN PACE").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithText("RUN 1 OF 3").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithText("DOES NOT GUARANTEE 5K COMPLETION", substring = true)
             .performScrollTo()

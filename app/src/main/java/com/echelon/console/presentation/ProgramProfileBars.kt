@@ -51,3 +51,35 @@ internal fun profileDescription(title: String, profile: List<ProgramSegmentSumma
     val peak = profile.peakEffort()?.let { ", peak effort ${it.level} of ${EffortLevel.entries.size}" }.orEmpty()
     return "$title intensity profile, ${profile.size} segments$peak"
 }
+
+/** A plan peaking below this load (about 5.4 MPH at 2%) stays visibly low instead of filling the chart. */
+private const val FULL_HEIGHT_LOAD = 6.5f
+
+/**
+ * Bar heights for a generated plan, which carries no effort rating: speed plus a tenth for every
+ * percent of incline, against the plan's peak. It is a drawing of the targets, not an effort level.
+ */
+internal fun planShape(profile: List<ProgramSegmentSummary>): List<Float> {
+    val loads = profile.map { it.speed.value / 10f * (1f + it.incline.value / 100f) }
+    val full = maxOf(FULL_HEIGHT_LOAD, loads.maxOrNull() ?: 0f)
+    return loads.map { it / full }
+}
+
+@Composable
+internal fun PlanShapeBars(title: String, profile: List<ProgramSegmentSummary>, modifier: Modifier = Modifier) {
+    val shape = planShape(profile)
+    Row(
+        modifier = modifier.semantics { contentDescription = "$title plan shape, ${profile.size} segments" },
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
+        verticalAlignment = Alignment.Bottom,
+    ) {
+        profile.zip(shape).forEach { (segment, height) ->
+            Box(
+                modifier = Modifier
+                    .weight(segment.duration.value.toFloat().coerceAtLeast(1f))
+                    .fillMaxHeight(height.coerceAtLeast(0.1f))
+                    .background(if (height > 0.7f) Blue else ActionFill, RoundedCornerShape(3.dp)),
+            )
+        }
+    }
+}

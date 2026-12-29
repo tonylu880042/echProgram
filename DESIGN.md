@@ -52,6 +52,7 @@ carry status only and are never decoration.
   chart bars.
 - **Selected Fill** (`#1A3A59`, edge `#2A6195`) — chosen option, `NOW` rows.
 - **Amber** (`#F4C779` on `#332613`, edge `#8F6524`) — notices and countdowns.
+- **Notice Text** (`#CDBB98`) — supporting lines inside an amber notice.
 - **Red** (`#E06C65` on `#3A2224`, edge `#593135`) — errors, stop, end, exit.
 - **Green** (`#4ADE80`) — completed status.
 
@@ -105,6 +106,16 @@ accessible label — never an emoji. Selected tiles use a 1dp
 action-coloured edge; inactive tiles stay neutral.
 
 ### Buttons and controls
+
+The action that moves a setup or preview forward is `ConsoleButtonSize.LARGE`
+(76dp, 26sp); a preview closes with `PlanActions`, where accepting is twice as
+wide as going back. Icons come from `ConsoleIcon` and never replace the label.
+Option labels are Title Case (`More Incline`); summaries keep console capitals.
+Setup and preview screens share `ConsoleSetupBody`, `ConsoleNoticeCard`,
+`ConsoleLimitsCard`, `PlanSummaryCard`, and `PlanSegmentRow`.
+
+The small chart in `PlanSummaryCard` draws the plan's speed and incline targets.
+Generated plans have no effort rating, so never label it as effort.
 
 Use `ConsoleButton` (`PRIMARY`, `SECONDARY`, `DANGER`) and `ConsoleChoiceButton`
 for pick-one rows; do not restyle buttons per screen. Primary actions are Action

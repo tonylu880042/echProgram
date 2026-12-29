@@ -19,12 +19,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Surface
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,6 +34,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -44,13 +43,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.echelon.console.domain.HeroProgram
-import com.echelon.console.domain.InclineTenths
 import com.echelon.console.domain.Program
 import com.echelon.console.domain.ProgramCategory
 import com.echelon.console.domain.ProgramId
 import com.echelon.console.domain.averageIncline
 import com.echelon.console.domain.peakEffort
-import java.util.Locale
 
 @Composable
 fun ProgramLibraryRoute(
@@ -167,9 +164,9 @@ private fun ProgramLibraryReadyContent(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "WHAT DO YOU WANT TODAY?",
+                    text = "What do you want today?",
                     color = PrimaryText,
-                    fontSize = 24.sp,
+                    fontSize = 28.sp,
                     fontWeight = FontWeight.Bold,
                 )
                 Row(
@@ -182,7 +179,14 @@ private fun ProgramLibraryReadyContent(
                         fontSize = 14.sp,
                     )
                     if (onExit != null) {
-                        ExitAppButton(onExit = onExit)
+                        ConsoleButton(
+                            label = "Exit",
+                            onClick = onExit,
+                            style = ConsoleButtonStyle.DANGER,
+                            sound = ConsoleSoundKind.END,
+                            icon = ConsoleIcon.CLOSE,
+                            description = "Exit app",
+                        )
                     }
                 }
             }
@@ -204,28 +208,6 @@ private fun ProgramLibraryReadyContent(
                 onOpenProgram = onOpenProgram,
             )
         }
-    }
-}
-
-@Composable
-private fun ExitAppButton(onExit: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .heightIn(min = 48.dp)
-            .widthIn(min = 96.dp)
-            .background(RedFill, ControlShape)
-            .border(1.dp, RedBorder, ControlShape)
-            .consoleClickable(role = Role.Button, sound = ConsoleSoundKind.END, onClick = onExit)
-            .semantics { contentDescription = "Exit app" }
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = "Exit",
-            color = Red,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Bold,
-        )
     }
 }
 
@@ -373,7 +355,7 @@ private fun HeroCard(
             if (size == HeroCardSize.Large) {
                 Text(
                     text = program.promise,
-                    color = MutedText,
+                    color = SecondaryText,
                     fontSize = 14.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -382,7 +364,7 @@ private fun HeroCard(
             if (size == HeroCardSize.Large && program.profile.isNotEmpty()) {
                 Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
                     Metric(label = "SEGMENTS", value = program.profile.size.toString())
-                    program.profile.averageIncline()?.let { Metric(label = "AVG INCLINE", value = "${it.asDecimal()}%") }
+                    program.profile.averageIncline()?.let { Metric(label = "AVG INCLINE", value = "${it.oneDecimal()}%") }
                     program.profile.peakEffort()?.let { Metric(label = "PEAK EFFORT", value = it.label) }
                 }
             }
@@ -396,8 +378,8 @@ private fun HeroCaption(text: String) {
         text = text,
         color = MutedText,
         fontSize = 13.sp,
-        fontWeight = FontWeight.Bold,
-        letterSpacing = 0.5.sp,
+        fontWeight = FontWeight.Medium,
+        letterSpacing = 1.sp,
     )
 }
 
@@ -405,7 +387,7 @@ private fun HeroCaption(text: String) {
 private fun Metric(label: String, value: String) {
     Column {
         ConsoleLabel(label)
-        Text(text = value, color = PrimaryText, fontSize = 22.sp)
+        Text(text = value, color = PrimaryText, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -430,58 +412,36 @@ private fun AllProgramsSection(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(text = "ALL PROGRAMS", color = PrimaryText, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Text(text = "All Programs", color = PrimaryText, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
                 val countLabel = if (activeCategory == ProgramCategory.ALL) {
                     val total = heroCount + programs.size
-                    "$total PROGRAMS ($heroCount FEATURED + ${programs.size} BELOW)"
+                    "$total programs ($heroCount featured + ${programs.size} below)"
                 } else {
-                    "${programs.size} ${activeCategory.label}"
+                    "${programs.size} ${activeCategory.label.lowercase()}"
                 }
                 Text(
                     text = countLabel,
                     color = MutedText,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium,
+                    fontSize = 15.sp,
                 )
             }
-            Column(horizontalAlignment = Alignment.End) {
-                TextButton(
-                    onClick = withClickSound { filterOpen = !filterOpen },
-                    colors = ButtonDefaults.textButtonColors(contentColor = Sky),
-                    modifier = Modifier.heightIn(min = 48.dp),
-                ) {
-                    Text(text = "FILTER", fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                }
-                if (filterOpen) {
-                    Surface(
-                        modifier = Modifier.width(180.dp),
-                        shape = CardShape,
-                        border = BorderStroke(1.dp, RuleColor),
-                        color = CarbonHigh,
-                    ) {
-                        Column {
-                            ProgramCategory.values().forEach { category ->
-                                Text(
-                                    text = category.label,
-                                    color = PrimaryText,
-                                    fontSize = 15.sp,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .heightIn(min = 48.dp)
-                                        .consoleClickable {
-                                            filterOpen = false
-                                            onFilter(category)
-                                        }
-                                        .semantics {
-                                            role = Role.Button
-                                            contentDescription = "Filter ${category.label}"
-                                        }
-                                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                                )
-                            }
-                        }
-                    }
-                }
+            Box {
+                val filtering = filterOpen || activeCategory != ProgramCategory.ALL
+                ConsoleButton(
+                    label = "Filter",
+                    onClick = { filterOpen = !filterOpen },
+                    style = if (filtering) ConsoleButtonStyle.SELECTED else ConsoleButtonStyle.SECONDARY,
+                    icon = ConsoleIcon.TUNE,
+                )
+                FilterMenu(
+                    open = filterOpen,
+                    activeCategory = activeCategory,
+                    onDismiss = { filterOpen = false },
+                    onFilter = {
+                        filterOpen = false
+                        onFilter(it)
+                    },
+                )
             }
         }
         if (programs.isEmpty()) {
@@ -518,6 +478,54 @@ private fun AllProgramsSection(
                         Spacer(modifier = Modifier.weight(1f))
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FilterMenu(
+    open: Boolean,
+    activeCategory: ProgramCategory,
+    onDismiss: () -> Unit,
+    onFilter: (ProgramCategory) -> Unit,
+) {
+    DropdownMenu(
+        expanded = open,
+        onDismissRequest = onDismiss,
+        modifier = Modifier
+            .width(230.dp)
+            // Short enough to open below the button on the 800dp console.
+            .heightIn(max = 280.dp),
+        shape = CardShape,
+        containerColor = CarbonHigh,
+        tonalElevation = 0.dp,
+        border = BorderStroke(1.dp, ControlRule),
+    ) {
+        ProgramCategory.entries.forEach { category ->
+            val active = category == activeCategory
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp)
+                    .heightIn(min = 48.dp)
+                    .background(if (active) SelectedFill else CarbonHigh, ControlShape)
+                    .consoleClickable { onFilter(category) }
+                    .semantics {
+                        role = Role.Button
+                        contentDescription = "Filter ${category.label}"
+                        selected = active
+                    }
+                    .padding(horizontal = 14.dp),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                Text(
+                    text = category.label,
+                    color = if (active) Sky else PrimaryText,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Medium,
+                    letterSpacing = 0.5.sp,
+                )
             }
         }
     }
@@ -562,7 +570,8 @@ private fun ProgramCard(
                     text = program.category.label,
                     color = MutedText,
                     fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.Medium,
+                    letterSpacing = 0.5.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
@@ -573,7 +582,7 @@ private fun ProgramCard(
                 )
                 Text(
                     text = program.durationLabel,
-                    color = PrimaryText,
+                    color = Sky,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
@@ -603,6 +612,4 @@ private fun ProgramCard(
 }
 
 private val HERO_HEIGHT = 300.dp
-private val PROGRAM_CARD_HEIGHT = 108.dp
-
-private fun InclineTenths.asDecimal(): String = String.format(Locale.US, "%.1f", value / 10f)
+private val PROGRAM_CARD_HEIGHT = 116.dp

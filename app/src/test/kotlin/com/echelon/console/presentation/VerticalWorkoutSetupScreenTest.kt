@@ -108,6 +108,14 @@ class VerticalWorkoutSetupScreenTest {
             assertTrue(composeTestRule.onAllNodesWithText(name).fetchSemanticsNodes().isNotEmpty())
         }
         assertTrue(composeTestRule.onAllNodesWithText("TARGET IS A GOAL, NOT A MEASUREMENT").fetchSemanticsNodes().isNotEmpty())
+        composeTestRule.onNodeWithContentDescription("VERTICAL plan shape", substring = true)
+            .performScrollTo()
+            .assertIsDisplayed()
+        val back = composeTestRule.onNodeWithContentDescription("Back to Vertical Settings")
+            .performScrollTo().fetchSemanticsNode().boundsInRoot
+        val accept = composeTestRule.onNodeWithContentDescription("Accept Vertical Plan").fetchSemanticsNode().boundsInRoot
+        assertTrue("accept sits to the right of back", accept.left > back.right && accept.top == back.top)
+        assertTrue("accept is the larger action", accept.width > back.width * 1.5f)
         composeTestRule.onNodeWithContentDescription("Back to Vertical Settings").performScrollTo().performClick()
         composeTestRule.onNodeWithContentDescription("Accept Vertical Plan").performScrollTo().performClick()
 

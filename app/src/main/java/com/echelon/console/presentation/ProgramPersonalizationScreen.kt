@@ -48,7 +48,6 @@ import com.echelon.console.domain.PlanValidationError
 import com.echelon.console.domain.ProgramDetail
 import com.echelon.console.domain.ProgramSegmentSummary
 import com.echelon.console.domain.SpeedTenths
-import java.util.Locale
 import kotlin.math.max
 
 @Composable
@@ -95,20 +94,21 @@ fun ProgramPersonalizationScreen(
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                             verticalAlignment = Alignment.Top,
                         ) {
-                            PersonalizationControls(
-                                state = state,
-                                onAction = onAction,
-                                compactLandscape = true,
-                                modifier = Modifier
-                                    .weight(1.3f)
-                                    .fillMaxHeight()
-                                    .verticalScroll(rememberScrollState()),
-                            )
+                            BoxWithConstraints(modifier = Modifier.weight(1.45f).fillMaxHeight()) {
+                                PersonalizationControls(
+                                    state = state,
+                                    onAction = onAction,
+                                    compactLandscape = true,
+                                    // Four rows share the height; field errors can still push it to scroll.
+                                    cardModifier = Modifier.heightIn(min = (maxHeight - CARD_GAP * 3) / 4),
+                                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                                )
+                            }
                             Column(
                                 modifier = Modifier
                                     .weight(1f)
                                     .fillMaxHeight(),
-                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                                verticalArrangement = Arrangement.spacedBy(CARD_GAP),
                             ) {
                                 PersonalizationPreview(
                                     detail = state.detail,
@@ -117,11 +117,14 @@ fun ProgramPersonalizationScreen(
                                     fillHeight = true,
                                     modifier = Modifier.weight(1f),
                                 )
+                                SelectedConfiguration(settings = state.settings)
                                 ConsoleButton(
                                     label = "Start Workout",
                                     onClick = { onAction(ProgramSetupAction.StartCustomized) },
                                     modifier = Modifier.fillMaxWidth(),
                                     style = ConsoleButtonStyle.PRIMARY,
+                                    size = ConsoleButtonSize.LARGE,
+                                    icon = ConsoleIcon.PLAY,
                                 )
                             }
                         }
@@ -151,11 +154,14 @@ fun ProgramPersonalizationScreen(
                         settings = state.settings,
                         fitnessSuggestion = state.fitnessSuggestion,
                     )
+                    SelectedConfiguration(settings = state.settings)
                     ConsoleButton(
                         label = "Start Workout",
                         onClick = { onAction(ProgramSetupAction.StartCustomized) },
                         modifier = Modifier.fillMaxWidth(),
                         style = ConsoleButtonStyle.PRIMARY,
+                        size = ConsoleButtonSize.LARGE,
+                        icon = ConsoleIcon.PLAY,
                     )
                 }
             }
@@ -253,12 +259,7 @@ private fun AdaptToYouControl(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(
-                text = "ADAPT TO YOU",
-                color = MutedText,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold,
-            )
+            ConsoleLabel("ADAPT TO YOU")
             Switch(
                 checked = settings.adaptToYou,
                 onCheckedChange = { checked ->
@@ -275,16 +276,16 @@ private fun AdaptToYouControl(
                 ),
             )
             Text(
-                text = if (settings.adaptToYou) "ON" else "OFF",
-                color = if (settings.adaptToYou) Sky else MutedText,
-                fontSize = 14.sp,
+                text = if (settings.adaptToYou) "On" else "Off",
+                color = if (settings.adaptToYou) Sky else SecondaryText,
+                fontSize = 15.sp,
                 fontWeight = FontWeight.Bold,
             )
         }
         Text(
             text = statusText,
             color = if (settings.adaptToYou && fitnessSuggestion != null) Sky else MutedText,
-            fontSize = 12.sp,
+            fontSize = 13.sp,
         )
     }
 }
@@ -295,23 +296,25 @@ private fun PersonalizationControls(
     onAction: (ProgramSetupAction) -> Unit,
     compactLandscape: Boolean,
     modifier: Modifier = Modifier,
+    cardModifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(CARD_GAP)) {
         DurationOptionsCard(
             detail = state.detail,
             settings = state.settings,
             onAction = onAction,
             error = state.fieldErrors.firstOrNull { it.field == PlanField.DURATION },
+            modifier = cardModifier,
         )
-        IntensityCard(settings = state.settings, onAction = onAction)
+        IntensityCard(settings = state.settings, onAction = onAction, modifier = cardModifier)
         if (compactLandscape) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(CARD_GAP),
             ) {
                 StepperCard(
                     label = "MAX SPEED (MPH)",
-                    value = state.settings.maxSpeed.asDecimal(),
+                    value = state.settings.maxSpeed.oneDecimal(),
                     decrementDescription = "Decrease max speed",
                     incrementDescription = "Increase max speed",
                     onDecrement = {
@@ -321,11 +324,11 @@ private fun PersonalizationControls(
                         onAction(ProgramSetupAction.SetMaxSpeed(SpeedTenths(state.settings.maxSpeed.value + 5)))
                     },
                     error = state.fieldErrors.firstOrNull { it.field == PlanField.MAX_SPEED },
-                    modifier = Modifier.weight(1f),
+                    modifier = cardModifier.weight(1f),
                 )
                 StepperCard(
                     label = "MAX INCLINE (%)",
-                    value = state.settings.maxIncline.asDecimal(),
+                    value = state.settings.maxIncline.oneDecimal(),
                     decrementDescription = "Decrease max incline",
                     incrementDescription = "Increase max incline",
                     onDecrement = {
@@ -335,13 +338,13 @@ private fun PersonalizationControls(
                         onAction(ProgramSetupAction.SetMaxIncline(InclineTenths(state.settings.maxIncline.value + 10)))
                     },
                     error = state.fieldErrors.firstOrNull { it.field == PlanField.MAX_INCLINE },
-                    modifier = Modifier.weight(1f),
+                    modifier = cardModifier.weight(1f),
                 )
             }
         } else {
             StepperCard(
                 label = "MAX SPEED (MPH)",
-                value = state.settings.maxSpeed.asDecimal(),
+                value = state.settings.maxSpeed.oneDecimal(),
                 decrementDescription = "Decrease max speed",
                 incrementDescription = "Increase max speed",
                 onDecrement = {
@@ -354,7 +357,7 @@ private fun PersonalizationControls(
             )
             StepperCard(
                 label = "MAX INCLINE (%)",
-                value = state.settings.maxIncline.asDecimal(),
+                value = state.settings.maxIncline.oneDecimal(),
                 decrementDescription = "Decrease max incline",
                 incrementDescription = "Increase max incline",
                 onDecrement = {
@@ -370,6 +373,7 @@ private fun PersonalizationControls(
             settings = state.settings,
             onAction = onAction,
             horizontal = compactLandscape,
+            modifier = cardModifier,
         )
     }
 }
@@ -380,8 +384,9 @@ private fun DurationOptionsCard(
     settings: PlanSettings,
     onAction: (ProgramSetupAction) -> Unit,
     error: PlanValidationError?,
+    modifier: Modifier = Modifier,
 ) {
-    SettingCard(label = "DURATION (MIN)", error = error) {
+    SettingCard(label = "DURATION (MIN)", error = error, modifier = modifier) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -419,9 +424,9 @@ private fun StepperCard(
             StepperButton(description = decrementDescription, symbol = "−", onClick = onDecrement)
             Text(
                 text = value,
-                color = Sky,
-                fontSize = 26.sp,
-                fontWeight = FontWeight.SemiBold,
+                color = PrimaryText,
+                fontSize = 34.sp,
+                fontWeight = FontWeight.Bold,
             )
             StepperButton(description = incrementDescription, symbol = "+", onClick = onIncrement)
         }
@@ -432,12 +437,13 @@ private fun StepperCard(
 private fun IntensityCard(
     settings: PlanSettings,
     onAction: (ProgramSetupAction) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    SettingCard(label = "TARGET INTENSITY") {
+    SettingCard(label = "TARGET INTENSITY", modifier = modifier) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             PlanIntensity.entries.forEach { intensity ->
                 ConsoleChoiceButton(
-                    label = intensity.label(),
+                    label = intensity.optionLabel(),
                     selected = settings.intensity == intensity,
                     description = "Select intensity ${intensity.label()}",
                     modifier = Modifier.weight(1f),
@@ -453,8 +459,9 @@ private fun FocusCard(
     settings: PlanSettings,
     onAction: (ProgramSetupAction) -> Unit,
     horizontal: Boolean = false,
+    modifier: Modifier = Modifier,
 ) {
-    SettingCard(label = "FOCUS") {
+    SettingCard(label = "FOCUS", modifier = modifier) {
         if (horizontal) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -462,7 +469,7 @@ private fun FocusCard(
             ) {
                 PlanFocus.entries.forEach { focus ->
                     ConsoleChoiceButton(
-                        label = focus.label(),
+                        label = focus.optionLabel(),
                         selected = settings.focus == focus,
                         description = "Select focus ${focus.label()}",
                         modifier = Modifier.weight(1f),
@@ -474,7 +481,7 @@ private fun FocusCard(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 PlanFocus.entries.forEach { focus ->
                     ConsoleChoiceButton(
-                        label = focus.label(),
+                        label = focus.optionLabel(),
                         selected = settings.focus == focus,
                         description = "Select focus ${focus.label()}",
                         modifier = Modifier.fillMaxWidth(),
@@ -493,24 +500,10 @@ private fun SettingCard(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = CardShape,
-        border = BorderStroke(1.dp, RuleColor),
-        colors = CardDefaults.cardColors(containerColor = CarbonLow),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            ConsoleLabel(label)
-            content()
-            error?.let {
-                Text(text = it.asMessage(), color = Red, fontSize = 14.sp)
-            }
+    ConsoleSetupCard(label = label, modifier = modifier) {
+        content()
+        error?.let {
+            Text(text = it.asMessage(), color = Red, fontSize = 14.sp)
         }
     }
 }
@@ -523,7 +516,7 @@ private fun StepperButton(
 ) {
     Box(
         modifier = Modifier
-            .size(48.dp)
+            .size(width = 64.dp, height = 52.dp)
             .background(CarbonHigh, ControlShape)
             .border(width = 1.dp, color = ControlRule, shape = ControlShape)
             .consoleClickable(onClick = onClick)
@@ -567,22 +560,17 @@ private fun PersonalizationPreview(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                    .padding(start = 16.dp, top = 16.dp, end = 16.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                ConsoleLabel("PROJECTED TRAJECTORY")
                 Text(
-                    text = "PROJECTED TRAJECTORY",
-                    color = MutedText,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold,
-                )
-                Text(
-                    text = "${SpeedTenths(speedMin).asDecimal()}–${SpeedTenths(speedMax).asDecimal()} MPH · " +
-                        "${InclineTenths(inclineMin).asDecimal()}–${InclineTenths(inclineMax).asDecimal()}%",
+                    text = "${SpeedTenths(speedMin).oneDecimal()}–${SpeedTenths(speedMax).oneDecimal()} MPH · " +
+                        "${InclineTenths(inclineMin).oneDecimal()}–${InclineTenths(inclineMax).oneDecimal()}%",
                     color = Sky,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
                 )
             }
             Box(
@@ -590,7 +578,7 @@ private fun PersonalizationPreview(
                     Modifier
                         .fillMaxWidth()
                         .weight(1f)
-                        .padding(12.dp)
+                        .padding(16.dp)
                         .semantics { contentDescription = "Projected trajectory profile" }
                 } else {
                     Modifier
@@ -613,7 +601,6 @@ private fun PersonalizationPreview(
                     ),
                 )
             }
-            SelectedConfiguration(settings = settings)
         }
     }
 }
@@ -631,6 +618,14 @@ private fun ProjectedTrajectoryCanvas(
     ) {
         val canvasWidth = size.width
         val canvasHeight = size.height
+        listOf(0.33f, 0.66f, 1f).forEach { fraction ->
+            drawLine(
+                color = RuleColor,
+                start = Offset(0f, canvasHeight * fraction),
+                end = Offset(canvasWidth, canvasHeight * fraction),
+                strokeWidth = 1.dp.toPx(),
+            )
+        }
         fun toOffsets(segments: List<ProgramSegmentSummary>): List<Offset> = segments.mapIndexed { index, segment ->
             val x = if (segments.size <= 1) 0f else canvasWidth * index / (segments.lastIndex)
             val y = canvasHeight * (1f - (segment.speed.value / scaleMaxSpeed).coerceIn(0.08f, 1f))
@@ -663,32 +658,17 @@ private fun ProjectedTrajectoryCanvas(
 
 @Composable
 private fun SelectedConfiguration(settings: PlanSettings) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(5.dp),
-    ) {
-        ConsoleLabel("SELECTED CONFIGURATION")
-        ConfigurationRow("DURATION", "${settings.duration.value} MIN")
-        ConfigurationRow("INTENSITY", settings.intensity.label())
-        ConfigurationRow("MAX SPEED", "${settings.maxSpeed.asDecimal()} MPH")
-        ConfigurationRow("MAX INCLINE", "${settings.maxIncline.asDecimal()}%")
-        ConfigurationRow("FOCUS", settings.focus.label())
-        ConfigurationRow("ADAPT TO YOU", if (settings.adaptToYou) "ON" else "OFF")
+    ConsoleSetupCard(label = "SELECTED CONFIGURATION") {
+        ConsoleSetupReadoutRow("DURATION", "${settings.duration.value} MIN")
+        ConsoleSetupReadoutRow("INTENSITY", settings.intensity.label())
+        ConsoleSetupReadoutRow("MAX SPEED", "${settings.maxSpeed.oneDecimal()} MPH")
+        ConsoleSetupReadoutRow("MAX INCLINE", "${settings.maxIncline.oneDecimal()}%")
+        ConsoleSetupReadoutRow("FOCUS", settings.focus.label())
+        ConsoleSetupReadoutRow("ADAPT TO YOU", if (settings.adaptToYou) "ON" else "OFF")
     }
 }
 
-@Composable
-private fun ConfigurationRow(label: String, value: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Text(text = label, color = MutedText, fontSize = 14.sp)
-        Text(text = value, color = PrimaryText, fontSize = 15.sp)
-    }
-}
+private val CARD_GAP = 12.dp
 
 private fun PlanIntensity.label(): String = when (this) {
     PlanIntensity.LOW -> "LOW"
@@ -710,11 +690,7 @@ private fun PlanValidationError.asMessage(): String = when (this) {
     is PlanValidationError.DurationNotSupported ->
         "Select one of: ${supportedDurations.joinToString { "${it.value} min" }}."
     is PlanValidationError.MaxSpeedOutOfRange ->
-        "Speed must be between ${limits.min.asDecimal()} and ${limits.max.asDecimal()} MPH."
+        "Speed must be between ${limits.min.oneDecimal()} and ${limits.max.oneDecimal()} MPH."
     is PlanValidationError.MaxInclineOutOfRange ->
-        "Incline must be between ${limits.min.asDecimal()} and ${limits.max.asDecimal()}%."
+        "Incline must be between ${limits.min.oneDecimal()} and ${limits.max.oneDecimal()}%."
 }
-
-private fun SpeedTenths.asDecimal(): String = String.format(Locale.US, "%.1f", value / 10f)
-
-private fun InclineTenths.asDecimal(): String = String.format(Locale.US, "%.1f", value / 10f)

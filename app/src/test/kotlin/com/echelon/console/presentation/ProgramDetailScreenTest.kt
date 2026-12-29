@@ -53,9 +53,9 @@ class ProgramDetailScreenTest {
         composeTestRule.onNodeWithText("TOTAL DURATION").assertIsDisplayed()
         composeTestRule.onAllNodesWithText("45:00").assertCountEquals(2)
         composeTestRule.onNodeWithText("SPEED RANGE (MPH)").assertIsDisplayed()
-        composeTestRule.onNodeWithText("2.8 - 5.5").assertIsDisplayed()
+        composeTestRule.onNodeWithText("2.8 – 5.5").assertIsDisplayed()
         composeTestRule.onNodeWithText("INCLINE RANGE (%)").assertIsDisplayed()
-        composeTestRule.onNodeWithText("1.0 - 12.0").assertIsDisplayed()
+        composeTestRule.onNodeWithText("1.0 – 12.0").assertIsDisplayed()
         composeTestRule.onNodeWithText("22:30").performScrollTo().assertIsDisplayed()
 
         val expectedSegments = listOf("Warm Up", "Steady Burn", "Climb", "Push", "Recovery", "Cool Down")

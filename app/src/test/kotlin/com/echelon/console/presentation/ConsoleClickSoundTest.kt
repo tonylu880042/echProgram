@@ -46,7 +46,7 @@ class ConsoleClickSoundTest {
         }
 
         composeTestRule.onNodeWithText("FAT BURN").performClick()
-        composeTestRule.onNodeWithText("FILTER").performScrollTo().performClick()
+        composeTestRule.onNodeWithText("Filter").performScrollTo().performClick()
 
         assertEquals(2, clicks)
     }

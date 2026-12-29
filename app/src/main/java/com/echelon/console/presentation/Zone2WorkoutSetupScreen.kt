@@ -5,19 +5,20 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -29,9 +30,6 @@ import androidx.compose.ui.unit.sp
 import com.echelon.console.domain.EquipmentConnection
 import com.echelon.console.domain.EquipmentReadState
 import com.echelon.console.domain.EquipmentType
-import com.echelon.console.domain.InclineTenths
-import com.echelon.console.domain.SpeedTenths
-import java.util.Locale
 
 @Composable
 internal fun Zone2WorkoutSetupScreen(
@@ -47,24 +45,26 @@ internal fun Zone2WorkoutSetupScreen(
         subtitle = state.detail.title,
         modifier = modifier,
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            Text(text = state.detail.promise, color = PrimaryText, fontSize = 16.sp)
-            Zone2Disclosure()
+        ConsoleSetupBody(intro = state.detail.promise) {
+            ConsoleNoticeCard(
+                label = "HOW IT WORKS",
+                lead = "GUIDED WORKOUT",
+                strong = listOf("YOUR CONFIRMED TARGET"),
+                details = listOf(
+                    "NOT CALCULATED FROM AGE OR MAX HEART RATE",
+                    "GUIDANCE ONLY",
+                    "AUTO ADJUSTS WHEN CONNECTED",
+                    "You choose the target range. It is not set by the treadmill.",
+                ),
+            )
             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
                 if (maxWidth >= 720.dp) {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                         horizontalArrangement = Arrangement.spacedBy(14.dp),
-                        verticalAlignment = Alignment.Top,
                     ) {
-                        Zone2TargetCard(state, onAction, Modifier.weight(1f))
-                        Zone2DurationCard(state, onAction, Modifier.weight(1f))
+                        Zone2TargetCard(state, onAction, Modifier.weight(1f).fillMaxHeight())
+                        Zone2DurationCard(state, onAction, Modifier.weight(1f).fillMaxHeight())
                     }
                 } else {
                     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -81,12 +81,12 @@ internal fun Zone2WorkoutSetupScreen(
                         verticalAlignment = Alignment.Top,
                     ) {
                         Zone2SourceCard(equipmentState, Modifier.weight(1f))
-                        Zone2CapsCard(state, Modifier.weight(1f))
+                        Zone2LimitsCard(state, Modifier.weight(1f))
                     }
                 } else {
                     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         Zone2SourceCard(equipmentState)
-                        Zone2CapsCard(state)
+                        Zone2LimitsCard(state)
                     }
                 }
             }
@@ -103,25 +103,22 @@ internal fun Zone2WorkoutSetupScreen(
                 onClick = { onAction(ProgramSetupAction.StartZone2Preview) },
                 modifier = Modifier.fillMaxWidth(),
                 style = ConsoleButtonStyle.PRIMARY,
+                size = ConsoleButtonSize.LARGE,
+                icon = ConsoleIcon.PLAY,
             )
         }
     }
 }
 
 @Composable
-private fun Zone2Disclosure() {
-    ConsoleSetupCard(label = "HOW IT WORKS", notice = true) {
-        Text(text = "GUIDED WORKOUT", color = Amber, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-        Text(text = "YOUR CONFIRMED TARGET", color = PrimaryText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-        Text(text = "NOT CALCULATED FROM AGE OR MAX HEART RATE", color = MutedText, fontSize = 12.sp)
-        Text(text = "GUIDANCE ONLY", color = MutedText, fontSize = 12.sp)
-        Text(text = "AUTO ADJUSTS WHEN CONNECTED", color = MutedText, fontSize = 12.sp)
-        Text(
-            text = "You choose the target range. It is not set by the treadmill.",
-            color = MutedText,
-            fontSize = 12.sp,
-        )
-    }
+private fun Zone2LimitsCard(state: ProgramSetupUiState.Zone2Configuring, modifier: Modifier = Modifier) {
+    ConsoleLimitsCard(
+        userMaxSpeed = state.userMaxSpeed,
+        machineMaxSpeed = state.machineMaxSpeed,
+        userMaxIncline = state.userMaxIncline,
+        machineMaxIncline = state.machineMaxIncline,
+        modifier = modifier,
+    )
 }
 
 @Composable
@@ -134,8 +131,8 @@ private fun Zone2TargetCard(
         Text(
             text = "ENTER YOUR TARGET RANGE",
             color = Amber,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Bold,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Medium,
         )
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -171,20 +168,23 @@ private fun Zone2BpmField(
             onValueChange = onTextChange,
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 48.dp)
+                .heightIn(min = 52.dp)
                 .background(CarbonHigh, ControlShape)
                 .border(1.dp, ControlRule, ControlShape)
-                .padding(horizontal = 12.dp, vertical = 12.dp)
+                .padding(horizontal = 14.dp, vertical = 14.dp)
                 .semantics { contentDescription = label },
             textStyle = TextStyle(
                 color = PrimaryText,
-                fontSize = 16.sp,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.SemiBold,
+                lineHeight = 24.sp,
             ),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
+            cursorBrush = SolidColor(Sky),
             decorationBox = { innerTextField ->
                 if (text.isEmpty()) {
-                    Text(text = "BPM", color = MutedText, fontSize = 14.sp)
+                    Text(text = "BPM", color = MutedText, fontSize = 18.sp, lineHeight = 24.sp)
                 }
                 innerTextField()
             },
@@ -224,9 +224,9 @@ private fun Zone2SourceCard(
     modifier: Modifier = Modifier,
 ) {
     ConsoleSetupCard(label = "HEART RATE SOURCE", modifier = modifier) {
-        Zone2ReadoutRow(label = "TARGET", value = "SET BY YOU")
-        Zone2ReadoutRow(label = "HEART RATE FROM", value = "TREADMILL READING")
-        Zone2ReadoutRow(label = "TREADMILL STATUS", value = equipmentState.connection.zone2Status())
+        ConsoleSetupReadoutRow(label = "TARGET", value = "SET BY YOU")
+        ConsoleSetupReadoutRow(label = "HEART RATE FROM", value = "TREADMILL READING")
+        ConsoleSetupReadoutRow(label = "TREADMILL STATUS", value = equipmentState.connection.zone2Status())
         val bpm = equipmentState.telemetry
             ?.heartRateBpm
             ?.takeIf {
@@ -234,52 +234,12 @@ private fun Zone2SourceCard(
                     equipmentState.equipment?.equipmentType == EquipmentType.RUN &&
                     it > 0
             }
-        Zone2ReadoutRow(label = "CURRENT HEART RATE", value = bpm?.let { "$it BPM" } ?: "NOT AVAILABLE")
+        ConsoleSetupReadoutRow(label = "CURRENT HEART RATE", value = bpm?.let { "$it BPM" } ?: "NOT AVAILABLE")
         Text(
             text = "Heart rate readings do not change your target.",
             color = MutedText,
-            fontSize = 12.sp,
+            fontSize = 14.sp,
         )
-    }
-}
-
-@Composable
-private fun Zone2CapsCard(
-    state: ProgramSetupUiState.Zone2Configuring,
-    modifier: Modifier = Modifier,
-) {
-    val effectiveSpeed = SpeedTenths(minOf(state.userMaxSpeed.value, state.machineMaxSpeed.value))
-    val effectiveIncline = InclineTenths(minOf(state.userMaxIncline.value, state.machineMaxIncline.value))
-    ConsoleSetupCard(label = "SPEED AND INCLINE LIMITS", modifier = modifier) {
-        Zone2ReadoutRow(
-            label = "YOUR LIMIT",
-            value = "${state.userMaxSpeed.zone2Speed()} MPH / ${state.userMaxIncline.zone2Incline()}%",
-        )
-        Zone2ReadoutRow(
-            label = "TREADMILL LIMIT",
-            value = "${state.machineMaxSpeed.zone2Speed()} MPH / ${state.machineMaxIncline.zone2Incline()}%",
-        )
-        Zone2ReadoutRow(
-            label = "LIMIT USED",
-            value = "${effectiveSpeed.zone2Speed()} MPH / ${effectiveIncline.zone2Incline()}%",
-        )
-    }
-}
-
-@Composable
-private fun Zone2ReadoutRow(
-    label: String,
-    value: String,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 32.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(text = label, color = MutedText, fontSize = 11.sp)
-        Text(text = value, color = PrimaryText, fontSize = 12.sp)
     }
 }
 
@@ -292,7 +252,3 @@ private fun EquipmentConnection.zone2Status(): String = when (this) {
     is EquipmentConnection.UnsupportedApi -> "TREADMILL UPDATE REQUIRED"
     is EquipmentConnection.Stale -> "TREADMILL DATA DELAYED"
 }
-
-private fun SpeedTenths.zone2Speed(): String = String.format(Locale.US, "%.1f", value / 10f)
-
-private fun InclineTenths.zone2Incline(): String = String.format(Locale.US, "%.1f", value / 10f)

@@ -62,6 +62,17 @@ class ProgramPersonalizationScreenTest {
     }
 
     @Test
+    @Config(qualifiers = "w1280dp-h800dp-land")
+    fun `options read in title case and the summary keeps console capitals`() {
+        setContent()
+
+        listOf("Low", "Medium", "High", "More Incline", "Balanced", "More Speed", "Off").forEach {
+            composeTestRule.onNodeWithText(it).assertIsDisplayed()
+        }
+        listOf("BALANCED", "OFF").forEach { composeTestRule.onNodeWithText(it).assertIsDisplayed() }
+    }
+
+    @Test
     fun `controls emit typed actions and every primary control keeps a touch target`() {
         val actions = mutableListOf<ProgramSetupAction>()
         setContent(onAction = actions::add)

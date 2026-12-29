@@ -62,6 +62,7 @@ internal val Green = Color(0xFF4ADE80)
 internal val Amber = Color(0xFFF4C779)
 internal val AmberBorder = Color(0xFF8F6524)
 internal val AmberWell = Color(0xFF332613)
+internal val NoticeText = Color(0xFFCDBB98)
 internal val Red = Color(0xFFE06C65)
 internal val RedFill = Color(0xFF3A2224)
 internal val RedBorder = Color(0xFF593135)
@@ -201,6 +202,7 @@ internal fun ConsoleLabel(
         modifier = modifier,
         color = color,
         fontSize = 13.sp,
+        lineHeight = 18.sp,
         fontWeight = FontWeight.Medium,
         letterSpacing = 1.sp,
     )

@@ -2,6 +2,7 @@ package com.echelon.console.presentation
 
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
@@ -82,7 +83,7 @@ class ConsoleChromeTest {
         }
 
         composeTestRule.onNodeWithContentDescription("Set 20").assertIsNotSelected()
-        composeTestRule.onNodeWithContentDescription("Set 30").assertIsSelected().assertHeightIsAtLeast(48.dp)
+        composeTestRule.onNodeWithContentDescription("Set 30").assertIsSelected().assertHeightIsAtLeast(44.dp)
     }
 
     @Test
@@ -97,7 +98,7 @@ class ConsoleChromeTest {
         }
 
         ConsoleButtonStyle.entries.forEach {
-            composeTestRule.onNodeWithContentDescription(it.name).assertHeightIsAtLeast(48.dp).performClick()
+            composeTestRule.onNodeWithContentDescription(it.name).assertHeightIsAtLeast(44.dp).performClick()
         }
         assertEquals(ConsoleButtonStyle.entries.map { it.name }, clicked)
     }
@@ -119,7 +120,8 @@ class ConsoleChromeTest {
             "secondary button" to (PrimaryText to CarbonHigh),
             "danger button" to (Red to RedFill),
             "notice" to (Amber to AmberWell),
-            "notice detail" to (NoticeText to AmberWell),
+            "body text on a notice" to (SecondaryText to AmberWell),
+            "body text on a card" to (SecondaryText to CarbonLow),
             "muted card label" to (MutedText to CarbonLow),
             "muted control label" to (MutedText to CarbonHigh),
         )
@@ -127,6 +129,32 @@ class ConsoleChromeTest {
             val ratio = contrast(colors.first, colors.second)
             assertTrue("$name contrast is $ratio", ratio >= 4.5f)
         }
+    }
+
+    /** Values from the client style guide pages SG1 (colors) and SG3 (corner radius, button heights). */
+    @Test
+    fun `tokens match the client style guide`() {
+        val colors = mapOf(
+            "screen" to (0xFF0F1115 to ConsoleCanvas),
+            "panel" to (0xFF1A1D22 to CarbonLow),
+            "tile" to (0xFF21252C to CarbonHigh),
+            "track" to (0xFF252931 to TrackFill),
+            "disabled" to (0xFF16191E to DisabledFill),
+            "panel border" to (0xFF282C34 to RuleColor),
+            "tile border" to (0xFF313640 to ControlRule),
+            "disabled border" to (0xFF242831 to DisabledRule),
+            "action" to (0xFF1D4368 to ActionFill),
+            "selected" to (0xFF1A3A59 to SelectedFill),
+            "blue border" to (0xFF2A6296 to ActionBorder),
+            "bar fill" to (0xFF1E4469 to BarFill),
+            "body text" to (0xFFB5BCC8 to SecondaryText),
+            "label text" to (0xFF8A929E to MutedText),
+            "disabled text" to (0xFF565D68 to DisabledText),
+        )
+        colors.forEach { (name, pair) -> assertEquals(name, Color(pair.first), pair.second) }
+        assertEquals(RoundedCornerShape(13.dp), CardShape)
+        assertEquals(RoundedCornerShape(9.dp), ControlShape)
+        assertEquals(listOf(44.dp, 58.dp, 60.dp, 76.dp, 92.dp), ConsoleButtonSize.entries.map { it.minHeight })
     }
 
     private fun contrast(a: Color, b: Color): Float {

@@ -41,7 +41,7 @@ internal fun ProgramProfileBars(
                     .fillMaxHeight(level.toFloat() / EffortLevel.entries.size)
                     .growBar(clock, index)
                     .background(
-                        color = if (level >= HARD_EFFORT_LEVEL) Blue else ActionFill,
+                        color = if (level >= HARD_EFFORT_LEVEL) Blue else BarFill,
                         shape = BarShape,
                     ),
             )
@@ -82,7 +82,7 @@ internal fun PlanShapeBars(title: String, profile: List<ProgramSegmentSummary>, 
                     .weight(segment.duration.value.toFloat().coerceAtLeast(1f))
                     .fillMaxHeight(height.coerceAtLeast(0.1f))
                     .growBar(clock, index)
-                    .background(if (height > 0.7f) Blue else ActionFill, RoundedCornerShape(3.dp)),
+                    .background(if (height > 0.7f) Blue else BarFill, RoundedCornerShape(3.dp)),
             )
         }
     }

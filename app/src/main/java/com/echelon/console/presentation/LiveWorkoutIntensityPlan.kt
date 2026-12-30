@@ -208,17 +208,16 @@ private fun barFill(workout: LiveWorkoutReadModel, index: Int, isNext: Boolean, 
     val current = workout.currentSegment.index
     return if (workout.isPaused) {
         when {
-            index < current -> LivePausedDoneFill
-            index == current -> LiveDoneFill
-            else -> LiveSecondaryFill
+            index < current -> LiveNowWash
+            index == current -> BarFill
+            else -> ControlRule
         }
     } else {
         when {
-            index < current -> LiveDoneFill
+            index < current -> BarFill
             index == current -> Blue
             isNext && countdown -> Amber
-            isNext -> LiveNextFill
-            else -> LiveSecondaryFill
+            else -> ControlRule
         }
     }
 }
@@ -264,4 +263,3 @@ internal const val INTENSITY_PLAN_BAR_TAG = "IntensityPlanBar"
 
 private val PLAN_LABEL_HEIGHT = 40.dp
 private val PLAN_TAG_SPACE = 24.dp
-internal val LiveNowWash = Color(0xFF1A2D40)

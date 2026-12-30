@@ -92,9 +92,9 @@ private fun LiveTargetLadder(
     val interactive = workout.deviceControlEnabled && !workout.isPaused
     val lowercaseTitle = title.lowercase(Locale.US)
     Column(
-        modifier = modifier.liveSurface().padding(10.dp),
+        modifier = modifier.liveSurface().padding(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(9.dp),
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             ConsoleLabel(title)
@@ -103,7 +103,7 @@ private fun LiveTargetLadder(
         }
         Column(
             modifier = Modifier.weight(1f).fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(9.dp),
         ) {
             ladderWindow(values, target, next).forEach { value ->
                 val formatted = format(value)
@@ -127,21 +127,21 @@ private fun LiveTargetLadder(
             workout.isPaused -> "PAUSED"
             else -> "TAP LEVEL OR − / +"
         }
-        ConsoleLabel(controlHint, color = if (interactive) MutedText else LiveDisabledText)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ConsoleLabel(controlHint, color = MutedText)
+        Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             LiveStepButton(
                 symbol = "−",
                 description = "Decrease $lowercaseTitle",
                 sound = ConsoleSoundKind.STEP_DOWN,
                 onClick = if (interactive) onDecrease else null,
-                modifier = Modifier.weight(1f).height(64.dp),
+                modifier = Modifier.weight(1f).height(50.dp),
             )
             LiveStepButton(
                 symbol = "+",
                 description = "Increase $lowercaseTitle",
                 sound = ConsoleSoundKind.STEP_UP,
                 onClick = if (interactive) onIncrease else null,
-                modifier = Modifier.weight(1f).height(64.dp),
+                modifier = Modifier.weight(1f).height(50.dp),
             )
         }
     }
@@ -164,7 +164,7 @@ private fun ladderRowStyle(
         AmberBorder,
         Amber,
     )
-    workout.isPaused -> LadderRowStyle("", CarbonLow, RuleColor, LiveDisabledText)
+    workout.isPaused -> LadderRowStyle("", DisabledFill, DisabledRule, DisabledText)
     else -> LadderRowStyle("", CarbonHigh, ControlRule, PrimaryText)
 }
 

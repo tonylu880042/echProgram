@@ -42,34 +42,38 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import java.util.Locale
 
-// Client palette (Zeplin "HIIT", sampled from the exported screens). Roles are described in DESIGN.md.
+// Client palette (Zeplin "HIIT", style guide page SG1). Roles are described in DESIGN.md.
 internal val ConsoleCanvas = Color(0xFF0F1115)
 internal val CarbonLow = Color(0xFF1A1D22)
 internal val CarbonHigh = Color(0xFF21252C)
 internal val RuleColor = Color(0xFF282C34)
 internal val ControlRule = Color(0xFF313640)
+internal val TrackFill = Color(0xFF252931)
+internal val DisabledFill = Color(0xFF16191E)
+internal val DisabledRule = Color(0xFF242831)
 internal val PrimaryText = Color(0xFFFFFFFF)
-internal val SecondaryText = Color(0xFFB9C0CA)
+internal val SecondaryText = Color(0xFFB5BCC8)
 internal val MutedText = Color(0xFF8A929E)
+internal val DisabledText = Color(0xFF565D68)
 
 /** Blue fills chart marks and progress; Sky is the same accent for text on dark surfaces. */
 internal val Blue = Color(0xFF1282F6)
 internal val Sky = Color(0xFF7CB9F5)
-internal val ActionFill = Color(0xFF1E4469)
-internal val ActionBorder = Color(0xFF2A6195)
+internal val ActionFill = Color(0xFF1D4368)
+internal val BarFill = Color(0xFF1E4469)
+internal val ActionBorder = Color(0xFF2A6296)
 internal val SelectedFill = Color(0xFF1A3A59)
 
 internal val Green = Color(0xFF4ADE80)
 internal val Amber = Color(0xFFF4C779)
 internal val AmberBorder = Color(0xFF8F6524)
 internal val AmberWell = Color(0xFF332613)
-internal val NoticeText = Color(0xFFCDBB98)
 internal val Red = Color(0xFFE06C65)
 internal val RedFill = Color(0xFF3A2224)
 internal val RedBorder = Color(0xFF593135)
 
-internal val CardShape = RoundedCornerShape(12.dp)
-internal val ControlShape = RoundedCornerShape(8.dp)
+internal val CardShape = RoundedCornerShape(13.dp)
+internal val ControlShape = RoundedCornerShape(9.dp)
 
 internal const val CONSOLE_CLOCK_TAG = "console-clock"
 
@@ -141,7 +145,7 @@ private fun ConsoleHeader(
                         color = PrimaryText,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.SemiBold,
-                        letterSpacing = 1.sp,
+                        letterSpacing = 1.7.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -213,7 +217,7 @@ internal fun ConsoleLabel(
         fontSize = 13.sp,
         lineHeight = 18.sp,
         fontWeight = FontWeight.Medium,
-        letterSpacing = 1.sp,
+        letterSpacing = 1.1.sp,
     )
 }
 

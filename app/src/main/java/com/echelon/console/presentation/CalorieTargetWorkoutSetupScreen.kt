@@ -82,7 +82,7 @@ private fun CalorieTargetChoices(
     ConsoleSetupCard(label = "SELECT TARGET") {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(9.dp),
         ) {
             CalorieTargetOptions.forEach { option ->
                 ConsoleChoiceButton(

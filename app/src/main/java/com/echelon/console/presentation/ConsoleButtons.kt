@@ -38,10 +38,11 @@ internal enum class ConsoleButtonStyle(val fill: Color, val border: Color, val t
 }
 
 internal enum class ConsoleButtonSize(val minHeight: Dp, val text: TextUnit, val icon: Dp) {
-    REGULAR(48.dp, 16.sp, 20.dp),
+    REGULAR(44.dp, 16.sp, 20.dp),
+    POPUP(58.dp, 17.sp, 22.dp),
     MEDIUM(60.dp, 20.sp, 24.dp),
     LARGE(76.dp, 26.sp, 34.dp),
-    LIVE(96.dp, 30.sp, 32.dp),
+    LIVE(92.dp, 30.sp, 32.dp),
 }
 
 /** Material Symbols outlines on a 24-unit grid. */
@@ -108,14 +109,14 @@ internal fun ConsoleButton(
     description: String = label,
     enabled: Boolean = true,
 ) {
-    val textColor = if (enabled) style.text else MutedText
-    val shape = if (size == ConsoleButtonSize.REGULAR) ControlShape else CardShape
+    val textColor = if (enabled) style.text else DisabledText
+    val shape = if (size <= ConsoleButtonSize.POPUP) ControlShape else CardShape
     Row(
         modifier = modifier
             .heightIn(min = size.minHeight)
             .then(if (enabled) Modifier.consoleClickable(sound = sound, onClick = onClick) else Modifier)
-            .background(if (enabled) style.fill else CarbonLow, shape)
-            .border(1.dp, if (enabled) style.border else RuleColor, shape)
+            .background(if (enabled) style.fill else DisabledFill, shape)
+            .border(1.dp, if (enabled) style.border else DisabledRule, shape)
             .semantics(mergeDescendants = true) {
                 role = Role.Button
                 contentDescription = description

@@ -107,7 +107,7 @@ private fun VerticalTargetCard(
         SuggestedMaxTime(state.target.proposedTimeLimit.minutes)
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(9.dp),
         ) {
             VerticalTargetOptions.forEach { target ->
                 ConsoleChoiceButton(

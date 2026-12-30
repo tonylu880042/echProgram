@@ -105,7 +105,7 @@ private fun SurpriseDurationCard(
     modifier: Modifier = Modifier,
 ) {
     ConsoleSetupCard(label = "DURATION", modifier = modifier) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             SurpriseWorkoutDurationOptions.forEach { duration ->
                 ConsoleChoiceButton(
                     label = "${duration.value} MIN",
@@ -126,8 +126,8 @@ private fun SurpriseEffortCard(
     modifier: Modifier = Modifier,
 ) {
     ConsoleSetupCard(label = "EFFORT", modifier = modifier) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                 SurpriseWorkoutEffort.entries.take(2).forEach { effort ->
                     ConsoleChoiceButton(
                         label = effort.optionLabel(),
@@ -138,7 +138,7 @@ private fun SurpriseEffortCard(
                     )
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                 SurpriseWorkoutEffort.entries.drop(2).forEach { effort ->
                     ConsoleChoiceButton(
                         label = effort.optionLabel(),

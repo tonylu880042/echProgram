@@ -64,7 +64,7 @@ fun ProgramPersonalizationScreen(
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 20.dp, vertical = 14.dp),
+                .padding(start = 20.dp, top = 16.dp, end = 20.dp, bottom = 20.dp),
         ) {
             val viewportHeight = maxHeight
             val isWideLandscape = maxWidth >= 920.dp && viewportHeight >= 560.dp
@@ -78,7 +78,7 @@ fun ProgramPersonalizationScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(viewportHeight),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp),
                     ) {
                         PersonalizationHeading(
                             detail = state.detail,
@@ -91,7 +91,7 @@ fun ProgramPersonalizationScreen(
                             modifier = Modifier
                                 .weight(1f)
                                 .fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(14.dp),
                             verticalAlignment = Alignment.Top,
                         ) {
                             BoxWithConstraints(modifier = Modifier.weight(1.45f).fillMaxHeight()) {
@@ -99,8 +99,11 @@ fun ProgramPersonalizationScreen(
                                     state = state,
                                     onAction = onAction,
                                     compactLandscape = true,
-                                    // Four rows share the height; field errors can still push it to scroll.
-                                    cardModifier = Modifier.heightIn(min = (maxHeight - CARD_GAP * 3) / 4),
+                                    // The limits row is shorter; the other three share the rest. Field
+                                    // errors can still push it to scroll.
+                                    cardModifier = Modifier.heightIn(
+                                        min = (maxHeight - CARD_GAP * 3 - STEPPER_CARD_HEIGHT) / 3,
+                                    ),
                                     modifier = Modifier.verticalScroll(rememberScrollState()),
                                 )
                             }
@@ -117,11 +120,14 @@ fun ProgramPersonalizationScreen(
                                     fillHeight = true,
                                     modifier = Modifier.weight(1f),
                                 )
-                                SelectedConfiguration(settings = state.settings)
+                                SelectedConfiguration(
+                                    settings = state.settings,
+                                    modifier = Modifier.heightIn(min = this@BoxWithConstraints.maxHeight * 0.46f),
+                                )
                                 ConsoleButton(
                                     label = "Start Workout",
                                     onClick = { onAction(ProgramSetupAction.StartCustomized) },
-                                    modifier = Modifier.fillMaxWidth(),
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 80.dp),
                                     style = ConsoleButtonStyle.PRIMARY,
                                     size = ConsoleButtonSize.LARGE,
                                     icon = ConsoleIcon.PLAY,
@@ -181,7 +187,7 @@ private fun PersonalizationHeading(
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.Top,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             HeadingCopy(detail = detail, fitnessSuggestion = fitnessSuggestion)
             AdaptToYouControl(
@@ -233,7 +239,6 @@ private fun AdaptToYouControl(
     fitnessSuggestion: FitnessSettingsSuggestion?,
     onAction: (ProgramSetupAction) -> Unit,
 ) {
-    val click = clickSound()
     val statusText = when {
         settings.adaptToYou && fitnessSuggestion != null ->
             "Auto-scaling to Fit Level ${fitnessSuggestion.profile.fitLevel}"
@@ -244,7 +249,7 @@ private fun AdaptToYouControl(
     }
     Column(
         modifier = Modifier
-            .heightIn(min = 64.dp)
+            .heightIn(min = 71.dp)
             .consoleClickable { onAction(ProgramSetupAction.SetAdaptToYou(!settings.adaptToYou)) }
             .background(CarbonLow, CardShape)
             .border(width = 1.dp, color = RuleColor, shape = CardShape)
@@ -262,16 +267,14 @@ private fun AdaptToYouControl(
             ConsoleLabel("ADAPT TO YOU")
             Switch(
                 checked = settings.adaptToYou,
-                onCheckedChange = { checked ->
-                    click()
-                    onAction(ProgramSetupAction.SetAdaptToYou(checked))
-                },
+                // The whole box is the switch, so the track needs no touch target of its own.
+                onCheckedChange = null,
                 modifier = Modifier.clearAndSetSemantics { },
                 colors = SwitchDefaults.colors(
                     checkedThumbColor = PrimaryText,
                     checkedTrackColor = Blue,
                     uncheckedThumbColor = MutedText,
-                    uncheckedTrackColor = LiveSecondaryFill,
+                    uncheckedTrackColor = ControlRule,
                     uncheckedBorderColor = MutedText,
                 ),
             )
@@ -324,7 +327,7 @@ private fun PersonalizationControls(
                         onAction(ProgramSetupAction.SetMaxSpeed(SpeedTenths(state.settings.maxSpeed.value + 5)))
                     },
                     error = state.fieldErrors.firstOrNull { it.field == PlanField.MAX_SPEED },
-                    modifier = cardModifier.weight(1f),
+                    modifier = Modifier.weight(1f).heightIn(min = STEPPER_CARD_HEIGHT),
                 )
                 StepperCard(
                     label = "MAX INCLINE (%)",
@@ -338,7 +341,7 @@ private fun PersonalizationControls(
                         onAction(ProgramSetupAction.SetMaxIncline(InclineTenths(state.settings.maxIncline.value + 10)))
                     },
                     error = state.fieldErrors.firstOrNull { it.field == PlanField.MAX_INCLINE },
-                    modifier = cardModifier.weight(1f),
+                    modifier = Modifier.weight(1f).heightIn(min = STEPPER_CARD_HEIGHT),
                 )
             }
         } else {
@@ -389,7 +392,7 @@ private fun DurationOptionsCard(
     SettingCard(label = "DURATION (MIN)", error = error, modifier = modifier) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(9.dp),
         ) {
             detail.supportedDurations.forEach { duration ->
                 ConsoleChoiceButton(
@@ -440,7 +443,7 @@ private fun IntensityCard(
     modifier: Modifier = Modifier,
 ) {
     SettingCard(label = "TARGET INTENSITY", modifier = modifier) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             PlanIntensity.entries.forEach { intensity ->
                 ConsoleChoiceButton(
                     label = intensity.optionLabel(),
@@ -465,7 +468,7 @@ private fun FocusCard(
         if (horizontal) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(9.dp),
             ) {
                 PlanFocus.entries.forEach { focus ->
                     ConsoleChoiceButton(
@@ -478,7 +481,7 @@ private fun FocusCard(
                 }
             }
         } else {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 PlanFocus.entries.forEach { focus ->
                     ConsoleChoiceButton(
                         label = focus.optionLabel(),
@@ -657,18 +660,21 @@ private fun ProjectedTrajectoryCanvas(
 }
 
 @Composable
-private fun SelectedConfiguration(settings: PlanSettings) {
-    ConsoleSetupCard(label = "SELECTED CONFIGURATION") {
-        ConsoleSetupReadoutRow("DURATION", "${settings.duration.value} MIN")
-        ConsoleSetupReadoutRow("INTENSITY", settings.intensity.label())
-        ConsoleSetupReadoutRow("MAX SPEED", "${settings.maxSpeed.oneDecimal()} MPH")
-        ConsoleSetupReadoutRow("MAX INCLINE", "${settings.maxIncline.oneDecimal()}%")
-        ConsoleSetupReadoutRow("FOCUS", settings.focus.label())
-        ConsoleSetupReadoutRow("ADAPT TO YOU", if (settings.adaptToYou) "ON" else "OFF")
+private fun SelectedConfiguration(settings: PlanSettings, modifier: Modifier = Modifier) {
+    ConsoleSetupCard(label = "SELECTED CONFIGURATION", modifier = modifier) {
+        Column {
+            ConsoleSetupReadoutRow("DURATION", "${settings.duration.value} MIN")
+            ConsoleSetupReadoutRow("INTENSITY", settings.intensity.label())
+            ConsoleSetupReadoutRow("MAX SPEED", "${settings.maxSpeed.oneDecimal()} MPH")
+            ConsoleSetupReadoutRow("MAX INCLINE", "${settings.maxIncline.oneDecimal()}%")
+            ConsoleSetupReadoutRow("FOCUS", settings.focus.label())
+            ConsoleSetupReadoutRow("ADAPT TO YOU", if (settings.adaptToYou) "ON" else "OFF")
+        }
     }
 }
 
-private val CARD_GAP = 12.dp
+private val CARD_GAP = 13.dp
+private val STEPPER_CARD_HEIGHT = 120.dp
 
 private fun PlanIntensity.label(): String = when (this) {
     PlanIntensity.LOW -> "LOW"

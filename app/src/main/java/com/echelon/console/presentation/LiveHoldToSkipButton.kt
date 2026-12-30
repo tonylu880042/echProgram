@@ -50,8 +50,8 @@ internal fun LiveHoldToSkipButton(
             .fillMaxHeight()
             .clip(CardShape)
             .liveSurface(
-                fill = if (enabled) CarbonHigh else CarbonLow,
-                edge = if (enabled) ControlRule else RuleColor,
+                fill = if (enabled) CarbonHigh else DisabledFill,
+                edge = if (enabled) ControlRule else DisabledRule,
             )
             .semantics {
                 role = Role.Button
@@ -87,12 +87,12 @@ internal fun LiveHoldToSkipButton(
                 .align(Alignment.CenterStart)
                 .fillMaxHeight()
                 .fillMaxWidth(progress.value)
-                .background(LiveDoneFill),
+                .background(BarFill),
         )
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = "Skip Segment",
-                color = if (enabled) PrimaryText else LiveDisabledText,
+                color = if (enabled) PrimaryText else DisabledText,
                 fontSize = 20.sp,
                 lineHeight = 26.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -100,7 +100,7 @@ internal fun LiveHoldToSkipButton(
             )
             Text(
                 text = if (enabled) "HOLD 1S" else "NOT AVAILABLE",
-                color = if (enabled) SecondaryText else LiveDisabledText,
+                color = if (enabled) SecondaryText else DisabledText,
                 fontSize = 13.sp,
             )
         }

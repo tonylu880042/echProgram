@@ -54,7 +54,7 @@ fun ProgramDetailScreen(
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 20.dp, vertical = 14.dp),
+                .padding(start = 20.dp, top = 14.dp, end = 20.dp, bottom = 20.dp),
         ) {
             val viewportHeight = maxHeight
             val isWideLandscape = maxWidth >= 920.dp && viewportHeight >= 560.dp
@@ -105,7 +105,7 @@ private fun ProgramDetailHeading(
     detail: ProgramDetail,
     fitnessSuggestion: FitnessSettingsSuggestion?,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(text = detail.promise, color = PrimaryText, fontSize = 16.sp)
         if (fitnessSuggestion != null) {
             Text(
@@ -136,7 +136,7 @@ private fun ProgramDetailBody(
     if (isWideLandscape) {
         Row(
             modifier = modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalAlignment = Alignment.Top,
         ) {
             Column(
@@ -156,7 +156,7 @@ private fun ProgramDetailBody(
                 modifier = Modifier
                     .weight(1.15f)
                     .fillMaxHeight(),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 SegmentBreakdown(
                     segments = detail.profile,
@@ -303,7 +303,7 @@ private fun IntensityProfileCanvas(detail: ProgramDetail) {
             val barWidth = (slotWidth * 0.7f).coerceAtLeast(8.dp.toPx())
             val x = index * slotWidth + (slotWidth - barWidth) / 2f
             drawRoundRect(
-                color = if (heightRatio > 0.7f) Blue else ActionFill,
+                color = if (heightRatio > 0.7f) Blue else BarFill,
                 topLeft = Offset(x, size.height - barHeight),
                 size = Size(barWidth, barHeight),
                 cornerRadius = androidx.compose.ui.geometry.CornerRadius(4.dp.toPx()),

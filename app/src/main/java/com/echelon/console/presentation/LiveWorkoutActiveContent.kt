@@ -48,10 +48,10 @@ internal fun LiveWorkoutActiveContent(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         LiveWorkoutPreviewNotice(workout.previewMode, equipmentState)
-        BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
+        BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth().padding(bottom = 2.dp)) {
             if (maxWidth >= LIVE_WIDE_MIN) {
                 val short = maxHeight < 500.dp
-                val tileHeight = if (short) 76.dp else 92.dp
+                val tileHeight = if (short) 76.dp else LIVE_STAT_HEIGHT
                 Row(
                     modifier = Modifier.fillMaxSize(),
                     horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -87,7 +87,7 @@ internal fun LiveWorkoutActiveContent(
                     }
                     LiveProgramDetails(workout)
                     EquipmentTelemetryPanel(equipmentState)
-                    LiveSegmentTiles(workout, Modifier.fillMaxWidth().height(92.dp))
+                    LiveSegmentTiles(workout, Modifier.fillMaxWidth().height(LIVE_STAT_HEIGHT))
                 }
             }
         }
@@ -124,14 +124,14 @@ private fun LiveWorkoutPreviewNotice(
         ConsoleCardLine("GUIDED WORKOUT", Amber, FontWeight.Medium)
         Text(
             text = previewMode.disclosureMessage(),
-            color = NoticeText,
+            color = SecondaryText,
             fontSize = 15.sp,
-            lineHeight = 20.sp,
+            lineHeight = 22.5.sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
-        ConsoleCardLine(equipmentConnectionTitle(equipmentState.connection), NoticeText)
+        ConsoleCardLine(equipmentConnectionTitle(equipmentState.connection), SecondaryText)
     }
 }
 
@@ -180,9 +180,9 @@ private fun LiveTargetCard(
 ) {
     val interactive = workout.deviceControlEnabled && !workout.isPaused
     Column(
-        modifier = modifier.liveSurface().padding(10.dp),
+        modifier = modifier.liveSurface().padding(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(9.dp),
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             ConsoleLabel("TARGET ${name.uppercase(Locale.US)}")
@@ -208,7 +208,7 @@ private fun LiveTargetCard(
                 Modifier
                     .fillMaxWidth()
                     .liveSurface(CarbonHigh, ControlRule, ControlShape)
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                    .padding(horizontal = 12.dp, vertical = 12.dp),
             ) {
                 ConsoleLabel(label)
                 Text("$minutes MIN", color = PrimaryText, fontSize = 21.sp, lineHeight = 26.sp, fontWeight = FontWeight.SemiBold)
@@ -267,10 +267,10 @@ private fun LiveElapsedBar(workout: LiveWorkoutReadModel, label: String) {
             .fillMaxWidth()
             .height(56.dp)
             .clip(ControlShape)
-            .liveSurface(CarbonHigh, ControlRule, ControlShape)
+            .liveSurface(TrackFill, ControlRule, ControlShape)
             .drawBehind {
                 val end = size.width * progress.value
-                drawRect(ActionFill, size = Size(end, size.height))
+                drawRect(BarFill, size = Size(end, size.height))
                 drawRect(Blue, topLeft = Offset(end, 0f), size = Size(3.dp.toPx(), size.height))
             },
         contentAlignment = Alignment.Center,
@@ -281,7 +281,7 @@ private fun LiveElapsedBar(workout: LiveWorkoutReadModel, label: String) {
 
 @Composable
 private fun LiveSegmentTiles(workout: LiveWorkoutReadModel, modifier: Modifier) {
-    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(LIVE_STAT_GAP)) {
         LiveStatTile("CURRENT SEGMENT", workout.currentSegment.displayLabel.toTitleCase())
         LiveStatTile("NEXT SEGMENT", workout.nextSegment?.displayLabel?.toTitleCase() ?: "Finish")
         LiveStatTile("COUNTDOWN", workout.secondsUntilNextSegment?.let(::formatWorkoutClock) ?: "--")

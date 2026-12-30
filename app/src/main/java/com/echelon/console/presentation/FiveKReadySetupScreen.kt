@@ -135,7 +135,7 @@ private fun FiveKDurationCard(
     ConsoleSetupCard(label = "SESSION DURATION") {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(9.dp),
         ) {
             FiveKReadyDurationOptions.forEach { duration ->
                 ConsoleChoiceButton(

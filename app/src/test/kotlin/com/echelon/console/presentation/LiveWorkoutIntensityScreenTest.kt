@@ -104,7 +104,7 @@ class LiveWorkoutIntensityScreenTest {
         val actions = mutableListOf<LiveWorkoutAction>()
         setContent(fatBurnAt(PUSH_RUNNING_SECOND), onAction = actions::add)
 
-        composeTestRule.onNodeWithTag(LIVE_ACTION_BAR_TAG).assertHeightIsEqualTo(96.dp)
+        composeTestRule.onNodeWithTag(LIVE_ACTION_BAR_TAG).assertHeightIsEqualTo(92.dp)
         composeTestRule.onNodeWithContentDescription("End workout")
             .assertIsDisplayed()
             .assertHeightIsAtLeast(64.dp)
@@ -130,7 +130,7 @@ class LiveWorkoutIntensityScreenTest {
             composeTestRule.onNodeWithContentDescription(label, substring = true)
                 .assertIsNotEnabled()
                 .assert(SemanticsMatcher.keyNotDefined(SemanticsActions.OnClick))
-                .assertHeightIsAtLeast(64.dp)
+                .assertHeightIsEqualTo(50.dp)
         }
         composeTestRule.onAllNodesWithText("SET ON TREADMILL").assertCountEquals(2)
         composeTestRule.onAllNodes(hasClickAction()).assertCountEquals(2)

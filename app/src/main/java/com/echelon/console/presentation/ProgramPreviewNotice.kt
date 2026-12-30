@@ -40,7 +40,7 @@ internal fun ProgramPreviewNotice(
         )
         Text(
             text = message,
-            color = NoticeText,
+            color = SecondaryText,
             fontSize = 14.sp,
             modifier = Modifier.padding(top = 4.dp),
         )

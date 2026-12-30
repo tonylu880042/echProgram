@@ -62,7 +62,7 @@ internal fun WorkoutReportContent(
             modifier = Modifier
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 14.dp),
+                .padding(start = 20.dp, top = 16.dp, end = 20.dp, bottom = 14.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             ReportBody(summary, report, onSelectFeeling, onOpenNextProgram)
@@ -190,7 +190,7 @@ private fun SegmentBars(report: WorkoutReport, modifier: Modifier) {
                         .weight(segment.segment.durationSeconds.toFloat())
                         .fillMaxHeight(level.toFloat() / EffortLevel.entries.size)
                         .growBar(clock, index)
-                        .background(LiveSecondaryFill, BarShape),
+                        .background(ControlRule, BarShape),
                     verticalArrangement = Arrangement.Bottom,
                 ) {
                     if (doneShare > 0f) {
@@ -209,7 +209,7 @@ private fun SegmentBars(report: WorkoutReport, modifier: Modifier) {
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             LegendSwatch(Blue, "COMPLETED TIME")
-            LegendSwatch(LiveSecondaryFill, "SKIPPED OR NOT RUN")
+            LegendSwatch(ControlRule, "SKIPPED OR NOT RUN")
         }
     }
 }
@@ -399,7 +399,7 @@ private fun CoachInsightCard(
                     ConsoleButton(
                         label = "Try ${insight.nextProgram.title.toTitleCase()}",
                         onClick = { onOpenNextProgram(insight.nextProgram.programId) },
-                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
                         style = ConsoleButtonStyle.PRIMARY,
                     )
                 }

@@ -4,12 +4,15 @@ import androidx.activity.compose.setContent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.dp
 import com.echelon.console.MainActivity
 import com.echelon.console.data.StaticProgramCatalog
 import com.echelon.console.domain.EquipmentConnection
@@ -60,6 +63,17 @@ class ConsoleAlertsTest {
             composeTestRule.onNodeWithContentDescription("End Workout").performClick()
             composeTestRule.onNodeWithText("End this workout?").assertDoesNotExist()
             assertEquals(listOf(LiveWorkoutAction.End), actions)
+        }
+    }
+
+    @Test
+    fun `pop-up buttons share the design height and width`() {
+        setLive(LiveWorkoutUiState.Active(fatBurnPush()), mutableListOf())
+        composeTestRule.onNodeWithContentDescription("End workout").performClick()
+
+        // 640 wide with 28 padding and a 12 gap leaves 286 for each of the two buttons.
+        listOf("Keep Going", "End Workout").forEach { label ->
+            composeTestRule.onNodeWithContentDescription(label).assertHeightIsEqualTo(58.dp).assertWidthIsEqualTo(286.dp)
         }
     }
 

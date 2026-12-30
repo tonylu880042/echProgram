@@ -68,7 +68,7 @@ internal fun LiveWorkoutIntensityContent(
                 modifier = Modifier
                     .fillMaxSize()
                     .safeDrawingPadding()
-                    .padding(start = 20.dp, top = 16.dp, end = 20.dp, bottom = 20.dp),
+                    .padding(start = 20.dp, top = 14.dp, end = 20.dp, bottom = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 LiveHeader(workout, equipmentState, countdown, onAction)
@@ -94,7 +94,7 @@ internal fun LiveWorkoutIntensityContent(
                             if (!wide) LiveCompactTargets(workout, onAction)
                             LiveIntensityPlan(workout, countdown, Modifier.weight(1.2f).fillMaxWidth())
                             LiveSegmentCard(workout, countdown, Modifier.weight(1f).fillMaxWidth())
-                            LiveStatsRow(workout, equipmentState.telemetry, Modifier.fillMaxWidth().height(if (this@BoxWithConstraints.maxHeight < 540.dp) 76.dp else 92.dp))
+                            LiveStatsRow(workout, equipmentState.telemetry, Modifier.fillMaxWidth().height(if (this@BoxWithConstraints.maxHeight < 540.dp) 76.dp else LIVE_STAT_HEIGHT))
                         }
                         if (wide) {
                             LiveSpeedLadder(
@@ -111,7 +111,7 @@ internal fun LiveWorkoutIntensityContent(
                     LiveHoldToSkipButton(
                         enabled = workout.canSkipSegment,
                         onSkip = { onAction(LiveWorkoutAction.SkipSegment) },
-                        modifier = Modifier.weight(0.22f),
+                        modifier = Modifier.weight(0.226f),
                     )
                 }
             }
@@ -202,7 +202,7 @@ private fun HeaderText(text: String, color: Color) {
         color = color,
         fontSize = 18.sp,
         fontWeight = FontWeight.SemiBold,
-        letterSpacing = 1.sp,
+        letterSpacing = 1.7.sp,
         maxLines = 1,
     )
 }
@@ -250,7 +250,7 @@ private fun LiveSegmentCard(workout: LiveWorkoutReadModel, countdown: Boolean, m
                             next.targetIncline.value - segment.targetIncline.value,
                         )
                         workout.nextSegment?.effort?.let { effort ->
-                            Text(effort.talkTest, color = NoticeText, fontSize = 15.sp)
+                            Text(effort.talkTest, color = SecondaryText, fontSize = 15.sp)
                         }
                     }
                     workout.isPaused -> {
@@ -259,7 +259,7 @@ private fun LiveSegmentCard(workout: LiveWorkoutReadModel, countdown: Boolean, m
                             text = "$segmentName ${formatSpeed(workout.targetSpeed)} MPH / " +
                                 "${formatIncline(workout.targetIncline)} %",
                             color = PrimaryText,
-                            fontSize = 18.sp,
+                            fontSize = 20.sp,
                             fontWeight = FontWeight.SemiBold,
                         )
                     }
@@ -270,7 +270,7 @@ private fun LiveSegmentCard(workout: LiveWorkoutReadModel, countdown: Boolean, m
                                 " / ${formatIncline(next.targetIncline)} % " +
                                 arrow(next.targetIncline.value - segment.targetIncline.value),
                             color = PrimaryText,
-                            fontSize = 18.sp,
+                            fontSize = 20.sp,
                             fontWeight = FontWeight.SemiBold,
                         )
                         Text(
@@ -284,7 +284,7 @@ private fun LiveSegmentCard(workout: LiveWorkoutReadModel, countdown: Boolean, m
                         Text(
                             text = "FINISH IN ${formatWorkoutClock(workout.remainingSeconds)}",
                             color = PrimaryText,
-                            fontSize = 18.sp,
+                            fontSize = 20.sp,
                             fontWeight = FontWeight.SemiBold,
                         )
                     }
@@ -314,6 +314,7 @@ private fun BigClock(text: String, color: Color) {
         color = color,
         fontSize = 72.sp,
         lineHeight = 76.sp,
+        letterSpacing = (-1).sp,
         fontWeight = FontWeight.Bold,
         maxLines = 1,
     )
@@ -324,8 +325,8 @@ private fun ChangeLine(text: String, delta: Int) {
     Text(
         text = "$text ${arrow(delta)}",
         color = PrimaryText,
-        fontSize = 18.sp,
-        fontWeight = FontWeight.Bold,
+        fontSize = 20.sp,
+        fontWeight = FontWeight.SemiBold,
     )
 }
 
@@ -334,14 +335,14 @@ private fun LiveProgressTrack(fraction: Float, fill: Color) {
     val progress = animatedProgress(fraction)
     Canvas(Modifier.fillMaxWidth().height(8.dp)) {
         val corner = CornerRadius(4.dp.toPx())
-        drawRoundRect(LiveSecondaryFill, cornerRadius = corner)
+        drawRoundRect(TrackFill, cornerRadius = corner)
         drawRoundRect(fill, size = Size(size.width * progress.value, size.height), cornerRadius = corner)
     }
 }
 
 @Composable
 private fun LiveStatsRow(workout: LiveWorkoutReadModel, telemetry: EquipmentTelemetry?, modifier: Modifier) {
-    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(LIVE_STAT_GAP)) {
         LiveStatTile("ELAPSED", formatWorkoutClock(workout.elapsedSeconds), "")
         val distance = telemetry?.distance
         LiveStatTile(
@@ -434,8 +435,5 @@ internal fun formatCountdown(seconds: Int): String {
     return String.format(Locale.US, "%d:%02d", safe / 60, safe % 60)
 }
 
-internal val LiveSecondaryFill = Color(0xFF2C323C)
-internal val LiveDoneFill = ActionFill
-internal val LiveNextFill = Color(0xFF3B424E)
-internal val LiveDisabledText = Color(0xFF6B727D)
-internal val LivePausedDoneFill = Color(0xFF1A2D40)
+/** The current column behind its bar, and finished bars while paused. */
+internal val LiveNowWash = Color(0xFF1A2D40)

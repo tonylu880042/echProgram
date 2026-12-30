@@ -44,10 +44,10 @@ internal fun ConsoleSetupBody(intro: String, content: @Composable () -> Unit) {
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(start = 20.dp, top = 12.dp, end = 20.dp, bottom = 16.dp),
+            .padding(start = 20.dp, top = 15.dp, end = 20.dp, bottom = 20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Text(text = intro, color = SecondaryText, fontSize = 16.sp)
+        Text(text = intro, color = SecondaryText, fontSize = 16.sp, lineHeight = 24.sp)
         content()
     }
 }
@@ -70,7 +70,7 @@ internal fun ConsoleSetupCard(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            label?.let { ConsoleLabel(it, color = if (notice) NoticeText else MutedText) }
+            label?.let { ConsoleLabel(it, color = if (notice) SecondaryText else MutedText) }
             content()
         }
     }
@@ -87,13 +87,13 @@ internal fun ConsoleNoticeCard(
     ConsoleSetupCard(label = label, notice = true) {
         ConsoleCardLine(lead, Amber, FontWeight.Medium)
         strong.forEach { ConsoleCardLine(it, PrimaryText, FontWeight.Medium) }
-        details.forEach { ConsoleCardLine(it, NoticeText) }
+        details.forEach { ConsoleCardLine(it, SecondaryText) }
     }
 }
 
 @Composable
 internal fun ConsoleCardLine(text: String, color: Color = MutedText, weight: FontWeight = FontWeight.Normal) {
-    Text(text = text, color = color, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = weight)
+    Text(text = text, color = color, fontSize = 15.sp, lineHeight = 22.5.sp, fontWeight = weight)
 }
 
 /** One-line entry. A rejected value turns the border red and shakes the field once. */
@@ -152,7 +152,7 @@ internal fun ConsoleSetupReadoutRow(label: String, value: String, valueColor: Co
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 26.dp),
+            .heightIn(min = 34.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -172,16 +172,18 @@ internal fun ConsoleLimitsCard(
     footer: String? = null,
 ) {
     ConsoleSetupCard(label = "SPEED AND INCLINE LIMITS", modifier = modifier) {
-        ConsoleSetupReadoutRow("YOUR LIMIT", targetText(userMaxSpeed, userMaxIncline))
-        ConsoleSetupReadoutRow("TREADMILL LIMIT", targetText(machineMaxSpeed, machineMaxIncline))
-        ConsoleSetupReadoutRow(
-            label = "LIMIT USED",
-            value = targetText(
-                SpeedTenths(minOf(userMaxSpeed.value, machineMaxSpeed.value)),
-                InclineTenths(minOf(userMaxIncline.value, machineMaxIncline.value)),
-            ),
-            valueColor = Sky,
-        )
+        Column {
+            ConsoleSetupReadoutRow("YOUR LIMIT", targetText(userMaxSpeed, userMaxIncline))
+            ConsoleSetupReadoutRow("TREADMILL LIMIT", targetText(machineMaxSpeed, machineMaxIncline))
+            ConsoleSetupReadoutRow(
+                label = "LIMIT USED",
+                value = targetText(
+                    SpeedTenths(minOf(userMaxSpeed.value, machineMaxSpeed.value)),
+                    InclineTenths(minOf(userMaxIncline.value, machineMaxIncline.value)),
+                ),
+                valueColor = Sky,
+            )
+        }
         footer?.let { ConsoleCardLine(it) }
     }
 }
@@ -198,7 +200,7 @@ internal fun GuidedWorkoutBanner() {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ConsoleCardLine("GUIDED WORKOUT", Amber, FontWeight.Medium)
-        ConsoleCardLine("AUTO ADJUSTS WHEN CONNECTED", NoticeText)
+        ConsoleCardLine("AUTO ADJUSTS WHEN CONNECTED", SecondaryText)
     }
 }
 
@@ -214,7 +216,7 @@ internal fun PlanSummaryCard(
             ConsoleLabel("PLAN SUMMARY")
             PlanShapeBars(title, profile, Modifier.size(width = 230.dp, height = 40.dp))
         }
-        content()
+        Column { content() }
     }
 }
 

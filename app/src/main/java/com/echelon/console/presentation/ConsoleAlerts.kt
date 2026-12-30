@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -29,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -89,7 +89,7 @@ internal fun BoxScope.ConsoleDialog(
                         enter = scaleIn(tween(240, easing = PopEasing), initialScale = 0.92f),
                         exit = scaleOut(tween(160), targetScale = 0.96f),
                     )
-                    .widthIn(max = 660.dp)
+                    .widthIn(max = 640.dp)
                     .fillMaxWidth()
                     .liveSurface(CarbonLow, ControlRule, RoundedCornerShape(20.dp))
                     .padding(28.dp)
@@ -98,7 +98,7 @@ internal fun BoxScope.ConsoleDialog(
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(
-                        modifier = Modifier.size(72.dp).liveSurface(tone.fill, tone.border, RoundedCornerShape(16.dp)),
+                        modifier = Modifier.size(72.dp).liveSurface(tone.fill, tone.border),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(icon.image, contentDescription = null, Modifier.size(36.dp), tint = tone.text)
@@ -108,17 +108,17 @@ internal fun BoxScope.ConsoleDialog(
                         Text(title, color = PrimaryText, fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold)
                     }
                 }
-                Text(message, color = SecondaryText, fontSize = 18.sp, lineHeight = 26.sp)
+                Text(message, color = SecondaryText, fontSize = 18.sp, lineHeight = 27.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    val button = Modifier.weight(1f).heightIn(min = 64.dp)
-                    ConsoleButton(dismissLabel, onDismiss, button, size = ConsoleButtonSize.MEDIUM)
+                    val button = Modifier.weight(1f)
+                    ConsoleButton(dismissLabel, onDismiss, button, size = ConsoleButtonSize.POPUP)
                     ConsoleButton(
                         label = confirmLabel,
                         onClick = onConfirm,
                         modifier = button,
                         style = confirmStyle,
                         sound = confirmSound,
-                        size = ConsoleButtonSize.MEDIUM,
+                        size = ConsoleButtonSize.POPUP,
                     )
                 }
             }
@@ -132,14 +132,15 @@ internal fun BoxScope.ConsoleTopMessage(visible: Boolean, icon: ConsoleIcon, tit
     val drop = with(LocalDensity.current) { 24.dp.roundToPx() }
     AnimatedVisibility(
         visible = visible,
-        modifier = Modifier.align(Alignment.TopCenter).safeDrawingPadding().padding(top = 76.dp),
+        modifier = Modifier.align(Alignment.TopCenter).safeDrawingPadding().padding(top = 88.dp),
         enter = slideInVertically(tween(320, easing = PopEasing)) { -drop } + fadeIn(tween(320)),
         exit = slideOutVertically(tween(200)) { -drop } + fadeOut(tween(200)),
     ) {
         Row(
             modifier = Modifier
+                .shadow(10.dp, CardShape)
                 .liveSurface(AmberWell, AmberBorder)
-                .padding(horizontal = 18.dp, vertical = 12.dp)
+                .padding(horizontal = 18.dp, vertical = 13.dp)
                 .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -147,7 +148,7 @@ internal fun BoxScope.ConsoleTopMessage(visible: Boolean, icon: ConsoleIcon, tit
             Icon(icon.image, contentDescription = null, Modifier.size(26.dp), tint = Amber)
             Column {
                 Text(title, color = PrimaryText, fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold)
-                Text(message, color = NoticeText, fontSize = 15.sp, lineHeight = 20.sp)
+                Text(message, color = SecondaryText, fontSize = 15.sp, lineHeight = 20.sp)
             }
         }
     }
@@ -171,17 +172,17 @@ internal fun ConsoleEmptyState(
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
     ) {
         Icon(icon.image, contentDescription = null, Modifier.size(56.dp), tint = tint)
-        Text(title, color = PrimaryText, fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        Text(title, color = PrimaryText, fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         message?.let { Text(it, color = SecondaryText, fontSize = 18.sp, lineHeight = 24.sp, textAlign = TextAlign.Center) }
         ConsoleButton(
             label = actionLabel,
             onClick = onAction,
             modifier = Modifier.padding(top = 8.dp).widthIn(min = 220.dp),
             style = ConsoleButtonStyle.PRIMARY,
-            size = ConsoleButtonSize.MEDIUM,
+            size = ConsoleButtonSize.POPUP,
             icon = actionIcon,
         )
     }
 }
 
-private val Scrim = Color(0xD6060709)
+private val Scrim = Color(0x99000000)

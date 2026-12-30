@@ -16,7 +16,7 @@ space around the current workout state.
 - Motion: **5/10 — Fluid Compose**. Motion communicates treadmill state and control
   feedback; it never competes with the workout.
 - Material: thin structural rules, matte charcoal surfaces, compact telemetry
-  labels, and rounded cards (12dp) holding smaller-radius controls (8dp). This is
+  labels, and rounded cards (13dp) holding smaller-radius controls (9dp). This is
   hardware software, not a wellness scrapbook. The running workout uses the same surfaces and
   thin edges, with larger values and controls (see Buttons and controls).
 
@@ -43,20 +43,23 @@ carry status only and are never decoration.
 - **Card** (`#1A1D22`) — cards and panels, with a 1dp `#282C34` edge.
 - **Control** (`#21252C`) — secondary buttons, unselected options, input wells,
   back button, with a 1dp `#313640` edge.
-- **Primary Text** (`#FFFFFF`), **Secondary Text** (`#B9C0CA`), **Muted Text**
+- **Primary Text** (`#FFFFFF`), **Secondary Text** (`#B5BCC8`), **Muted Text**
   (`#8A929E`) — values, supporting copy and clock, captions.
 - **Blue** (`#1282F6`) — chart marks, progress, and the header status dot.
 - **Sky** (`#7CB9F5`) — the accent when it is text: highlighted values, primary
   button and selected-option labels.
-- **Action Fill** (`#1E4469`, edge `#2A6195`) — primary buttons and low-effort
-  chart bars.
-- **Selected Fill** (`#1A3A59`, edge `#2A6195`) — chosen option, `NOW` rows.
+- **Action Fill** (`#1D4368`, edge `#2A6296`) — primary buttons.
+- **Bar Fill** (`#1E4469`) — low-effort and completed chart bars.
+- **Track** (`#252931`) — the unfilled part of a progress bar.
+- **Disabled** (`#16191E`, edge `#242831`, text `#565D68`) — controls that cannot be
+  used now.
+- **Selected Fill** (`#1A3A59`, edge `#2A6296`) — chosen option, `NOW` rows.
 - **Amber** (`#F4C779` on `#332613`, edge `#8F6524`) — notices and countdowns.
-- **Notice Text** (`#CDBB98`) — supporting lines inside an amber notice.
 - **Red** (`#E06C65` on `#3A2224`, edge `#593135`) — errors, stop, end, exit.
 - **Green** (`#4ADE80`) — completed status.
 
-Text on each fill keeps at least 4.5:1 contrast (`ConsoleChromeTest`). Do not
+Supporting lines inside an amber notice use Secondary Text. Text on each fill,
+except Disabled, keeps at least 4.5:1 contrast (`ConsoleChromeTest`). Do not
 use gradients, glows, pure black, or tinted gray surfaces. If a workout chart
 has two metrics, use line style, opacity, dash pattern, and a labeled legend
 before introducing another color.
@@ -68,7 +71,7 @@ before introducing another color.
 - **Workout values:** bold and proportional, never monospace. The shared frame
   turns on tabular numerals so changing values do not shift.
 - **Body / controls:** 14–16sp minimum, 65ch maximum for explanatory copy.
-- **Captions and card titles:** `ConsoleLabel`, uppercase 13sp medium with 1sp
+- **Captions and card titles:** `ConsoleLabel`, uppercase 13sp medium with 1.1sp
   letter spacing, and clear unit suffixes.
 - Headings use weight and contrast for hierarchy. Never solve hierarchy with a
   huge all-caps headline or six-line wraps.
@@ -108,7 +111,8 @@ action-coloured edge; inactive tiles stay neutral.
 ### Buttons and controls
 
 The action that moves a setup or preview forward is `ConsoleButtonSize.LARGE`
-(76dp, 26sp); a preview closes with `PlanActions`, where accepting is twice as
+(76dp, 26sp). The other sizes are `REGULAR` 44dp, `POPUP` 58dp, `MEDIUM` 60dp, and
+`LIVE` 92dp. A preview closes with `PlanActions`, where accepting is twice as
 wide as going back. Icons come from `ConsoleIcon` and never replace the label.
 Option labels are Title Case (`More Incline`); summaries keep console capitals.
 Setup and preview screens share `ConsoleSetupBody`, `ConsoleNoticeCard`,
@@ -127,23 +131,23 @@ workout every card, ladder row, tag, and button is an opaque fill with a 1dp edg
 edge, and a text label (`NOW`, `NEXT`, `RESUME`). The colours are listed in
 `docs/LIVE_WORKOUT_V2.md` §3.1. Focus uses a 2dp
 blue outline with 2dp offset. Every touch target is at least 44×44dp; during a
-running workout every control is at least 64×64dp and the action bar is 96dp
-tall.
+running workout ladder rows are 64dp high, `−`/`+` are 50dp high, and the
+action bar is 92dp tall.
 
-A disabled `ConsoleButton` keeps its label in Muted text on a Card fill and is
+A disabled `ConsoleButton` uses the Disabled colours and is
 announced as disabled. Disable a primary action only while a field on the same
 screen shows what to correct.
 
 ### Dialogs and notices
 
-`ConsoleDialog` dims the screen and asks one question with two equal buttons:
+`ConsoleDialog` (640dp wide) dims the screen with 60% black and asks one question with two equal buttons:
 the safe choice on the left, the action on the right. Red is for ending a
 workout, amber for everything else. Back always means the safe choice. Use it
 only for ending a workout, starting without a treadmill, and a plan that could
 not be created.
 
 `ConsoleTopMessage` is for news that needs no answer (a lost connection). It
-stays four seconds and never covers the workout controls. `ConsoleEmptyState`
+stays four seconds, is the only surface with a shadow, and never covers the workout controls. `ConsoleEmptyState`
 fills a page that has nothing to list, with the one action that helps.
 
 Speed/incline controls show the value first, unit second, and `−`/`+` controls

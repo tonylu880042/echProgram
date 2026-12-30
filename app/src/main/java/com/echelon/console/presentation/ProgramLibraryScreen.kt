@@ -210,11 +210,12 @@ private fun ProgramLibraryReadyContent(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(start = 20.dp, top = 16.dp, end = 20.dp, bottom = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                // Two more than the gap below, so the featured cards start where the client draws them.
+                modifier = Modifier.fillMaxWidth().padding(bottom = 2.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -639,5 +640,5 @@ private fun ProgramCard(
     }
 }
 
-private val HERO_HEIGHT = 300.dp
+private val HERO_HEIGHT = 304.dp
 private val PROGRAM_CARD_HEIGHT = 116.dp

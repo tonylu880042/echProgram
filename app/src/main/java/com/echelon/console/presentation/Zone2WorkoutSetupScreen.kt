@@ -183,7 +183,7 @@ private fun Zone2DurationCard(
         Zone2DurationOptions.chunked(2).forEach { row ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(9.dp),
             ) {
                 row.forEach { duration ->
                     ConsoleChoiceButton(
@@ -205,17 +205,19 @@ private fun Zone2SourceCard(
     modifier: Modifier = Modifier,
 ) {
     ConsoleSetupCard(label = "HEART RATE SOURCE", modifier = modifier) {
-        ConsoleSetupReadoutRow(label = "TARGET", value = "SET BY YOU")
-        ConsoleSetupReadoutRow(label = "HEART RATE FROM", value = "TREADMILL READING")
-        ConsoleSetupReadoutRow(label = "TREADMILL STATUS", value = equipmentState.connection.zone2Status())
-        val bpm = equipmentState.telemetry
-            ?.heartRateBpm
-            ?.takeIf {
-                equipmentState.connection == EquipmentConnection.Ready &&
-                    equipmentState.equipment?.equipmentType == EquipmentType.RUN &&
-                    it > 0
-            }
-        ConsoleSetupReadoutRow(label = "CURRENT HEART RATE", value = bpm?.let { "$it BPM" } ?: "NOT AVAILABLE")
+        Column {
+            ConsoleSetupReadoutRow(label = "TARGET", value = "SET BY YOU")
+            ConsoleSetupReadoutRow(label = "HEART RATE FROM", value = "TREADMILL READING")
+            ConsoleSetupReadoutRow(label = "TREADMILL STATUS", value = equipmentState.connection.zone2Status())
+            val bpm = equipmentState.telemetry
+                ?.heartRateBpm
+                ?.takeIf {
+                    equipmentState.connection == EquipmentConnection.Ready &&
+                        equipmentState.equipment?.equipmentType == EquipmentType.RUN &&
+                        it > 0
+                }
+            ConsoleSetupReadoutRow(label = "CURRENT HEART RATE", value = bpm?.let { "$it BPM" } ?: "NOT AVAILABLE")
+        }
         Text(
             text = "Heart rate readings do not change your target.",
             color = MutedText,

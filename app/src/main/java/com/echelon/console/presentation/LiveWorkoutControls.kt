@@ -51,8 +51,8 @@ internal fun LiveValue(value: String, unit: String) {
         Text(
             text = value,
             color = PrimaryText,
-            fontSize = 54.sp,
-            lineHeight = 58.sp,
+            fontSize = 52.sp,
+            lineHeight = 64.sp,
             fontWeight = FontWeight.Bold,
             maxLines = 1,
             modifier = Modifier.alignByBaseline(),
@@ -115,13 +115,13 @@ internal fun LiveStepButton(
         modifier = modifier
             .then(interactionModifier)
             .liveSurface(
-                fill = if (active) CarbonHigh else CarbonLow,
-                edge = if (active) ControlRule else RuleColor,
+                fill = if (active) CarbonHigh else DisabledFill,
+                edge = if (active) ControlRule else DisabledRule,
                 shape = ControlShape,
             ),
         contentAlignment = Alignment.Center,
     ) {
-        Text(symbol, color = if (active) PrimaryText else LiveDisabledText, fontSize = 34.sp, lineHeight = 38.sp)
+        Text(symbol, color = if (active) PrimaryText else DisabledText, fontSize = 34.sp, lineHeight = 38.sp)
     }
 }
 
@@ -211,9 +211,9 @@ internal fun LiveActionBar(
     onAction: (LiveWorkoutAction) -> Unit,
     skip: (@Composable RowScope.() -> Unit)? = null,
 ) {
-    BoxWithConstraints(Modifier.fillMaxWidth().height(96.dp).testTag(LIVE_ACTION_BAR_TAG)) {
+    BoxWithConstraints(Modifier.fillMaxWidth().height(LIVE_ACTION_HEIGHT).testTag(LIVE_ACTION_BAR_TAG)) {
         val size = if (maxWidth >= LIVE_WIDE_MIN) ConsoleButtonSize.LIVE else ConsoleButtonSize.REGULAR
-        Row(modifier = Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Row(modifier = Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(13.dp)) {
             skip?.invoke(this)
             ConsoleButton(
                 label = if (isPaused) "Resume" else "Pause",
@@ -239,6 +239,9 @@ internal fun LiveActionBar(
 }
 
 internal const val LIVE_ACTION_BAR_TAG = "LiveActionBar"
+private val LIVE_ACTION_HEIGHT = ConsoleButtonSize.LIVE.minHeight
+internal val LIVE_STAT_HEIGHT = 94.dp
+internal val LIVE_STAT_GAP = 11.dp
 
 /** Narrower windows stack the live columns instead of showing three. */
 internal val LIVE_WIDE_MIN = 960.dp

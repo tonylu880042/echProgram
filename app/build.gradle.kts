@@ -14,10 +14,6 @@ val releaseSigning = rootProject.file("keystore.properties").takeIf { it.exists(
 val appVersionCode = 6
 val appVersionName = "0.1.5"
 
-base {
-    archivesName.set("echelon-console-v$appVersionName")
-}
-
 android {
     namespace = "com.echelon.console"
     compileSdk = 36
@@ -76,6 +72,16 @@ android {
 
     testOptions {
         unitTests.isIncludeAndroidResources = true
+    }
+}
+
+// Release: ech-program.0.1.5.apk. Debug keeps a suffix so the two are never mixed up.
+androidComponents.onVariants { variant ->
+    val suffix = if (variant.buildType == "release") "" else "-${variant.name}"
+    variant.outputs.forEach { output ->
+        // ponytail: AGP 8 has no public API for the file name; switch when one exists.
+        (output as com.android.build.api.variant.impl.VariantOutputImpl)
+            .outputFileName.set("ech-program.$appVersionName$suffix.apk")
     }
 }
 
